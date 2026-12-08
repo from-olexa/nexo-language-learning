@@ -33,8 +33,6 @@ export default function FlashcardsSession({ items, mode, onUpdate, onExit, allEn
     if (autoplayRef.current && current) speak(current.hangul);
   }, [idx]);
 
-  gradeRef.current = grade;
-
   useEffect(() => {
     const onKey = (e) => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
@@ -81,6 +79,9 @@ export default function FlashcardsSession({ items, mode, onUpdate, onExit, allEn
     setRevealed(false);
     setIdx(i => i + 1);
   };
+  // The keyboard handler reads the latest grade() through this ref. It must be assigned after
+  // grade is declared; assigning it earlier throws on every render and crashes the session.
+  gradeRef.current = grade;
 
   const autoplayToggle = (
     <label className="ks-check" style={{ fontSize: 12, gap: 6, cursor: 'pointer' }}>
