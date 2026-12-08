@@ -1,7 +1,6 @@
 import { useCallback } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/database';
-import { cloudPush, cloudPushMany, cloudDelete } from '../lib/cloudSync';
 
 export function useTracker() {
   const items = useLiveQuery(() => db.trackerItems.orderBy('order').toArray(), []) ?? [];
@@ -9,7 +8,6 @@ export function useTracker() {
   const importItems = useCallback(async (newItems) => {
     await db.trackerItems.clear();
     await db.trackerItems.bulkAdd(newItems);
-    cloudPushMany('trackerItems', newItems).catch(() => {});
   }, []);
 
   const toggleItem = useCallback(async (id, checked) => {
@@ -17,19 +15,14 @@ export function useTracker() {
       checked,
       date_checked: checked ? new Date().toISOString() : null,
     });
-    const item = await db.trackerItems.get(id);
-    if (item) cloudPush('trackerItems', item);
   }, []);
 
   const updateItem = useCallback(async (id, text) => {
     await db.trackerItems.update(id, { text });
-    const item = await db.trackerItems.get(id);
-    if (item) cloudPush('trackerItems', item);
   }, []);
 
   const deleteItem = useCallback(async (id) => {
     await db.trackerItems.delete(id);
-    cloudDelete('trackerItems', id);
   }, []);
 
   const addItem = useCallback(async (level, category, text) => {
@@ -46,7 +39,6 @@ export function useTracker() {
       date_checked: null,
     };
     await db.trackerItems.add(item);
-    cloudPush('trackerItems', item);
   }, []);
 
   const clearAll = useCallback(async () => {

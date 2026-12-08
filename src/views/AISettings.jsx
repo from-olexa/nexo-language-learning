@@ -142,7 +142,7 @@ export default function AISettings() {
             <button className="ks-btn-ghost" onClick={cancel}>Cancel</button>
           </div>
           <div style={{ fontSize: 11, color: 'var(--text-3)', lineHeight: 1.6 }}>
-            Stored locally in your browser only. Never synced to the cloud.
+            Stored locally in your browser only.
           </div>
         </div>
       )}

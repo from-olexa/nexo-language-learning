@@ -2,7 +2,6 @@ import { useCallback } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/database';
 import { uuid, nowISO } from '../lib/utils';
-import { cloudPush, cloudDelete } from '../lib/cloudSync';
 
 export function createSong(partial = {}) {
   return {
@@ -23,12 +22,10 @@ export function useSongs() {
 
   const saveSong = useCallback(async (song) => {
     await db.songs.put(song);
-    cloudPush('songs', song);
   }, []);
 
   const deleteSong = useCallback(async (id) => {
     await db.songs.delete(id);
-    cloudDelete('songs', id);
   }, []);
 
   return { songs, saveSong, deleteSong };

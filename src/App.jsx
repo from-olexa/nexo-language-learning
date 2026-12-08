@@ -16,11 +16,8 @@ import Writing from './views/Writing';
 import Tools from './views/Tools';
 import Stats from './views/Stats';
 import Tracker from './views/Tracker';
-import AuthPage from './views/AuthPage';
 import Placeholder from './views/Placeholder';
 import LoadingScreen from './components/LoadingScreen';
-import { useAuth } from './contexts/AuthContext';
-import { supabase } from './lib/supabase';
 import { NAV_MAIN } from './constants';
 
 const VALID_VIEWS = new Set(NAV_MAIN.flatMap(g => g.items.map(i => i.id)));
@@ -30,7 +27,6 @@ const hashView = () => {
 };
 
 export default function App() {
-  const { user, syncing } = useAuth();
   const [view, setView] = useState(hashView);
   const [toast, setToast] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -123,14 +119,6 @@ export default function App() {
   }, [entries, newPerDay]);
 
   const navigate = (id) => { setView(id); window.location.hash = id; setSidebarOpen(false); };
-
-  // Show auth page if Supabase is configured and user is not logged in
-  if (supabase && (user === undefined || syncing)) {
-    return <div className="ks-root"><LoadingScreen message={syncing ? 'Syncing' : 'Loading'} /></div>;
-  }
-  if (supabase && user === null) {
-    return <div className="ks-root"><AuthPage /></div>;
-  }
 
   if (entries === undefined || language === undefined) {
     return <div className="ks-root"><LoadingScreen /></div>;

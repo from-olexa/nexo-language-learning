@@ -6,7 +6,7 @@ Guidance for Claude Code when working in this repository.
 
 **Nexo** — a multi-language vocabulary & SRS learning system. Branded "Nexo" in the UI.
 Built with **Vite + React 18 + Dexie (IndexedDB)**. Entry point: `src/main.jsx` → `src/App.jsx`.
-Deployed to Netlify. Optional **Supabase** cloud sync (email/password auth, cross-device).
+Deployed to Railway (static build served by `vite preview`). All data is local to the browser (IndexedDB).
 
 > `korean_system.jsx` in the root is a **legacy snapshot only** — do not edit it.
 
@@ -76,9 +76,8 @@ App                    ← root state, storage I/O, toasts, language context
     GrammarSession     ← conversation-completion using grammar patterns
   Songs                ← YouTube embed + lyrics editor + add-to-vocab
   Writing              ← free-writing journal with AI correction
-  Tools                ← CSV export/import, language config, cards-per-day, sync, wipe
+  Tools                ← CSV export/import, language config, cards-per-day, wipe
   Setup                ← first-launch: pick language + TTS voice
-  AuthPage             ← Supabase email/password login (only when Supabase configured)
 ```
 
 ## Key patterns
@@ -106,10 +105,6 @@ Korean (and other CJK/target script) text: `.ks-kr` → `Noto Sans KR`. Body: `P
 ## AI layer (`src/lib/ai.js`)
 
 Pluggable: Gemini / Groq / Anthropic. API key stored in Dexie `meta` (local only, never synced). UI for AI features is hidden when no key is set.
-
-## Cloud sync (`src/lib/cloudSync.js`)
-
-Supabase credentials live in `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`). When not configured, `supabase` is `null` and all auth/sync UI is hidden — app works fully offline.
 
 ## Migration
 

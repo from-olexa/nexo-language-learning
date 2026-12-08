@@ -1,8 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import PageHeader from '../components/PageHeader';
 import { toCSV, parseCSV, downloadFile } from '../lib/parsers';
-import { syncNow } from '../lib/cloudSync';
-import { supabase } from '../lib/supabase';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useMeta } from '../hooks/useMeta';
 import { POPULAR_LANGUAGES } from '../constants';
@@ -37,7 +35,6 @@ export default function Tools({ entries, onAddMany, flash, clearAll, onSaveLangu
   const [csvText, setCsvText] = useState('');
   const [selectedFile, setSelectedFile] = useState(null);
   const [confirmWipe, setConfirmWipe] = useState(false);
-  const [syncing, setSyncing] = useState(false);
   const [pendingImport, setPendingImport] = useState(null);
   const fileRef = useRef(null);
   const { language, tts_voice } = useLanguage();
@@ -213,24 +210,6 @@ export default function Tools({ entries, onAddMany, flash, clearAll, onSaveLangu
           </div>
         )}
       </div>
-
-      {/* ── Sync ── */}
-      {supabase && (
-        <div className="ks-card" style={{ padding: 24, marginBottom: 14 }}>
-          <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>Sync</div>
-          <p style={{ color: 'var(--text-2)', fontSize: 13, marginBottom: 16, marginTop: 0 }}>
-            Force a full push of all local data to the cloud, then pull back. Use this if your data looks out of sync across devices.
-          </p>
-          <button className="ks-btn" onClick={async () => {
-            setSyncing(true);
-            try { await syncNow(); flash('Sync complete', 'success'); }
-            catch (e) { flash(`Sync failed: ${e.message}`, 'error'); }
-            finally { setSyncing(false); }
-          }} disabled={syncing}>
-            {syncing ? 'Syncing…' : '↕ Sync now'}
-          </button>
-        </div>
-      )}
 
       {/* ── Export ── */}
       <div className="ks-card" style={{ padding: 24, marginBottom: 14 }}>

@@ -1,10 +1,7 @@
 import React from 'react';
 import { NAV_MAIN } from '../constants';
-import { useAuth } from '../contexts/AuthContext';
-import { supabase } from '../lib/supabase';
 
 export default function Sidebar({ view, onNavigate, counts, open, language, darkMode, onToggleDark }) {
-  const { user, signOut } = useAuth();
   return (
     <aside className={`ks-sidebar ${open ? 'open' : ''}`}>
       <div className="ks-sidebar-header">
@@ -40,14 +37,6 @@ export default function Sidebar({ view, onNavigate, counts, open, language, dark
           )}
           {darkMode ? 'Light mode' : 'Dark mode'}
         </button>
-        {supabase && user && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, paddingBottom: 4 }}>
-            <span style={{ fontSize: 11, color: 'var(--text-3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>{user.email}</span>
-            <button onClick={signOut} className="ks-sidebar-utility-btn" style={{ flexShrink: 0, whiteSpace: 'nowrap', width: 'auto', fontSize: 11, padding: '2px 4px' }}>
-              Sign out
-            </button>
-          </div>
-        )}
       </div>
     </aside>
   );
