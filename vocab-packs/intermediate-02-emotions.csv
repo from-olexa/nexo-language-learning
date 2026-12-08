@@ -1,0 +1,72 @@
+id,type,subtype,parent_id,parent_word,word,meaning,part_of_speech,formality,notes,tags
+,,,,,감정,emotion / feeling,noun,neutral,,essential emotions intermediate
+,,,,,기분,mood / feeling,noun,neutral,More about current state/mood than deep emotion,essential emotions intermediate
+,child,sentence,,기분,기분이 어때요?,How are you feeling?,,neutral,,
+,,,,,행복,happiness,noun,neutral,,essential emotions intermediate
+,,,,,행복하다,to be happy,adjective,neutral,,essential emotions intermediate
+,child,sentence,,행복하다,요즘 정말 행복해요.,I'm really happy these days.,,neutral,,
+,,,,,슬프다,to be sad,adjective,neutral,,essential emotions intermediate
+,child,sentence,,슬프다,영화가 너무 슬펐어요.,The movie was so sad.,,neutral,,
+,,,,,슬픔,sadness,noun,neutral,,emotions intermediate
+,,,,,기쁘다,to be joyful / delighted,adjective,neutral,Stronger than 행복하다 for in-the-moment joy,essential emotions intermediate
+,child,sentence,,기쁘다,합격해서 너무 기뻐요.,I'm so happy I passed.,,neutral,,
+,,,,,기쁨,joy,noun,neutral,,emotions intermediate
+,,,,,화나다,to be angry / mad,verb,neutral,,essential emotions intermediate
+,child,sentence,,화나다,왜 화났어요?,Why are you angry?,,neutral,,
+,,,,,화,anger,noun,neutral,,essential emotions intermediate
+,child,sentence,,화,화를 내지 마세요.,Please don't get angry.,,neutral,,
+,,,,,짜증나다,to be annoyed / irritated,verb,neutral,,essential emotions intermediate
+,child,sentence,,짜증나다,정말 짜증나요.,I'm really annoyed.,,neutral,,
+,,,,,무섭다,to be scary / frightening,adjective,neutral,,essential emotions intermediate
+,child,sentence,,무섭다,어두운 곳이 무서워요.,I'm scared of dark places.,,neutral,,
+,,,,,두려움,fear,noun,neutral,,emotions intermediate
+,,,,,두렵다,to be fearful / afraid,adjective,neutral,More formal than 무섭다,emotions intermediate
+,,,,,걱정,worry / concern,noun,neutral,,essential emotions intermediate
+,child,sentence,,걱정,걱정하지 마세요.,Please don't worry.,,neutral,,
+,,,,,불안하다,to be anxious / uneasy,adjective,neutral,,essential emotions intermediate
+,child,sentence,,불안하다,미래가 불안해요.,I'm anxious about the future.,,neutral,,
+,,,,,외롭다,to be lonely,adjective,neutral,,essential emotions intermediate
+,child,sentence,,외롭다,혼자라서 외로워요.,I'm lonely because I'm alone.,,neutral,,
+,,,,,그리워하다,to miss / to long for,verb,neutral,,essential emotions intermediate
+,child,sentence,,그리워하다,가족이 너무 그리워요.,I really miss my family.,,neutral,,
+,,,,,부끄럽다,to be embarrassed / ashamed,adjective,neutral,,essential emotions intermediate
+,child,sentence,,부끄럽다,너무 부끄러워서 얼굴이 빨개졌어요.,I was so embarrassed my face turned red.,,neutral,,
+,,,,,창피하다,to be embarrassed / humiliated,adjective,neutral,Similar to 부끄럽다 but often more public humiliation,emotions intermediate
+,,,,,당황하다,to be flustered / panicked,verb,neutral,,essential emotions intermediate
+,child,sentence,,당황하다,갑자기 질문받아서 당황했어요.,I was flustered when suddenly asked a question.,,neutral,,
+,,,,,놀라다,to be surprised / startled,verb,neutral,,essential emotions intermediate
+,child,sentence,,놀라다,소식을 듣고 깜짝 놀랐어요.,I was very surprised when I heard the news.,,neutral,,
+,,,,,실망하다,to be disappointed,verb,neutral,,essential emotions intermediate
+,child,sentence,,실망하다,결과에 실망했어요.,I was disappointed with the result.,,neutral,,
+,,,,,희망,hope,noun,neutral,,emotions intermediate
+,child,sentence,,희망,희망을 잃지 마세요.,Don't lose hope.,,neutral,,
+,,,,,기대감,sense of anticipation / excitement,noun,neutral,,emotions intermediate
+,child,sentence,,기대감,여행에 대한 기대감이 커요.,My anticipation for the trip is great.,,neutral,,
+,,,,,만족하다,to be satisfied,verb,neutral,,essential emotions intermediate
+,child,sentence,,만족하다,결과에 만족해요.,I'm satisfied with the result.,,neutral,,
+,,,,,불만,dissatisfaction / complaint,noun,neutral,,emotions intermediate
+,child,sentence,,불만,불만이 있으면 말해 주세요.,If you have a complaint, please tell me.,,neutral,,
+,,,,,감사하다,to be grateful / thankful,verb,neutral,Also used as "Thank you" in formal contexts,essential emotions intermediate
+,child,sentence,,감사하다,항상 감사하게 생각해요.,I always think of it with gratitude.,,neutral,,
+,,,,,미안하다,to be sorry / feel bad,adjective,neutral,,essential emotions intermediate
+,child,sentence,,미안하다,정말 미안해요.,I'm really sorry.,,neutral,,
+,,,,,편하다,to be comfortable / at ease,adjective,neutral,,essential emotions intermediate
+,child,sentence,,편하다,여기 앉으면 편해요.,Sitting here is comfortable.,,neutral,,
+,,,,,불편하다,to be uncomfortable / inconvenient,adjective,neutral,,essential emotions intermediate
+,child,sentence,,불편하다,이 상황이 불편해요.,This situation is uncomfortable.,,neutral,,
+,,,,,지루하다,to be bored / boring,adjective,neutral,,essential emotions intermediate
+,child,sentence,,지루하다,수업이 지루해요.,The class is boring.,,neutral,,
+,,,,,재미있다,to be fun / interesting,adjective,neutral,,essential emotions intermediate
+,child,sentence,,재미있다,한국어 공부가 재미있어요.,Studying Korean is fun.,,neutral,,
+,,,,,흥미롭다,to be interesting / fascinating,adjective,neutral,More intellectual than 재미있다,emotions intermediate
+,child,sentence,,흥미롭다,이 주제가 흥미로워요.,This topic is fascinating.,,neutral,,
+,,,,,자랑스럽다,to be proud,adjective,neutral,,essential emotions intermediate
+,child,sentence,,자랑스럽다,아들이 자랑스러워요.,I'm proud of my son.,,neutral,,
+,,,,,질투하다,to be jealous,verb,neutral,,emotions intermediate
+,child,sentence,,질투하다,친구를 질투하지 마세요.,Don't be jealous of your friend.,,neutral,,
+,,,,,부럽다,to be envious,adjective,neutral,,essential emotions intermediate
+,child,sentence,,부럽다,정말 부러워요.,I'm really envious.,,neutral,,
+,,,,,혼란스럽다,to be confused,adjective,neutral,,emotions intermediate
+,child,sentence,,혼란스럽다,상황이 혼란스러워요.,The situation is confusing.,,neutral,,
+,,,,,후회하다,to regret,verb,neutral,,essential emotions intermediate
+,child,sentence,,후회하다,그 결정을 후회해요.,I regret that decision.,,neutral,,

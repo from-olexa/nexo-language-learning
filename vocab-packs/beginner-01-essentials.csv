@@ -1,0 +1,63 @@
+id,type,subtype,parent_id,parent_word,word,meaning,part_of_speech,formality,notes,tags
+,,,,,안녕하세요,Hello,interjection,formal,,essential greetings beginner
+,child,sentence,,안녕하세요,안녕하세요! 처음 뵙겠습니다.,Hello! Nice to meet you.,,formal,,
+,,,,,안녕,Hi / Bye (casual),interjection,informal,,essential greetings beginner
+,child,sentence,,안녕,안녕! 잘 있었어?,Hi! Have you been well?,,informal,,
+,,,,,안녕히 가세요,Goodbye (said to the person leaving),interjection,formal,,essential greetings beginner
+,child,sentence,,안녕히 가세요,내일 봬요. 안녕히 가세요.,See you tomorrow. Goodbye.,,formal,,
+,,,,,안녕히 계세요,Goodbye (said when you are the one leaving),interjection,formal,,essential greetings beginner
+,,,,,잘 가,Bye (casual; to someone leaving),interjection,informal,,essential greetings beginner
+,,,,,감사합니다,Thank you (formal),interjection,formal,,essential polite beginner
+,child,sentence,,감사합니다,도와주셔서 감사합니다.,Thank you for helping me.,,formal,,
+,child,sentence,,감사합니다,정말 감사합니다.,Thank you so much.,,formal,,
+,,,,,고마워요,Thank you (polite/casual),interjection,neutral,,essential polite beginner
+,,,,,고마워,Thanks (very casual),interjection,informal,,essential polite beginner
+,,,,,천만에요,You're welcome,phrase,neutral,,essential polite beginner
+,,,,,죄송합니다,I'm sorry / I apologize (formal),interjection,formal,,essential polite beginner
+,child,sentence,,죄송합니다,늦어서 죄송합니다.,I'm sorry for being late.,,formal,,
+,,,,,미안해요,I'm sorry (casual polite),interjection,neutral,,essential polite beginner
+,,,,,미안해,Sorry (very casual),interjection,informal,,essential polite beginner
+,,,,,괜찮아요,It's okay / Are you okay?,adjective,neutral,,essential polite beginner
+,child,sentence,,괜찮아요,괜찮아요. 걱정하지 마세요.,It's okay. Don't worry.,,neutral,,
+,,,,,실례합니다,Excuse me (formal),interjection,formal,,essential polite beginner
+,,,,,잠깐만요,Just a moment / One second,phrase,neutral,,essential beginner
+,,,,,부탁해요,Please / I'm asking a favor,phrase,neutral,,essential polite beginner
+,,,,,도와주세요,Please help me,phrase,neutral,,essential beginner
+,,,,,어서 오세요,Welcome (used in shops and restaurants),phrase,formal,,essential greetings beginner
+,,,,,처음 뵙겠습니다,Nice to meet you (first time; very formal),phrase,formal,,essential greetings beginner
+,,,,,반가워요,Nice to meet you / Good to see you,phrase,neutral,,essential greetings beginner
+,child,sentence,,반가워요,만나서 반가워요.,Nice to meet you.,,neutral,,
+,,,,,어떻게 지내세요?,How are you? (formal),phrase,formal,,essential greetings beginner
+,,,,,잘 지내요,I'm doing well,phrase,neutral,,essential greetings beginner
+,,,,,다음에 봐요,See you next time,phrase,neutral,,essential greetings beginner
+,,,,,또 봐요,See you again,phrase,neutral,,essential greetings beginner
+,,,,,네,Yes,interjection,neutral,,essential beginner
+,,,,,아니요,No (polite),interjection,neutral,,essential beginner
+,,,,,응,Yeah (very casual),interjection,informal,,essential beginner
+,,,,,아니,No (casual),interjection,informal,,essential beginner
+,,,,,맞아요,That's right / Correct,interjection,neutral,,essential beginner
+,,,,,알겠어요,I understand / Got it (polite),phrase,neutral,,essential beginner
+,,,,,알겠어,Got it (casual),phrase,informal,,essential beginner
+,,,,,몰라요,I don't know (polite),phrase,neutral,,essential beginner
+,,,,,물론이죠,Of course,phrase,neutral,,essential beginner
+,,,,,나,I / me (casual),pronoun,informal,,essential pronouns beginner
+,,,,,저,I / me (humble / formal),pronoun,formal,,essential pronouns beginner
+,,,,,너,you (casual; to close friends or younger people),pronoun,informal,,essential pronouns beginner
+,,,,,우리,we / our / us,pronoun,neutral,,essential pronouns beginner
+,child,sentence,,우리,우리 집에 오세요.,Please come to our house.,,neutral,,
+,,,,,이것,this (thing near speaker),pronoun,neutral,,essential pronouns beginner
+,,,,,저것,that (thing far from both speaker and listener),pronoun,neutral,,essential pronouns beginner
+,,,,,그것,that (thing already mentioned in conversation),pronoun,neutral,,essential pronouns beginner
+,,,,,누구,who,interrogative,neutral,,essential question-words beginner
+,,,,,무엇,what (formal form),interrogative,formal,,essential question-words beginner
+,,,,,뭐,what (casual form),interrogative,informal,,essential question-words beginner
+,,,,,어디,where,interrogative,neutral,,essential question-words beginner
+,child,sentence,,어디,어디에 가세요?,Where are you going?,,formal,,
+,,,,,언제,when,interrogative,neutral,,essential question-words beginner
+,child,sentence,,언제,언제 올 거예요?,When are you coming?,,neutral,,
+,,,,,왜,why,interrogative,neutral,,essential question-words beginner
+,,,,,어떻게,how,interrogative,neutral,,essential question-words beginner
+,,,,,얼마,how much,interrogative,neutral,,essential question-words beginner
+,child,sentence,,얼마,이게 얼마예요?,How much is this?,,neutral,,
+,,,,,몇,how many / which number,interrogative,neutral,,essential question-words beginner
+,,,,,어느,which,interrogative,neutral,,essential question-words beginner

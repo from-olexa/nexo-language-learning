@@ -1,0 +1,64 @@
+id,type,subtype,parent_id,parent_word,word,meaning,part_of_speech,formality,notes,tags
+,,,,,방,room,noun,neutral,,essential home beginner
+,child,sentence,,방,제 방은 작아요.,My room is small.,,neutral,,
+,,,,,거실,living room,noun,neutral,,essential home beginner
+,child,sentence,,거실,거실에서 TV를 봐요.,I watch TV in the living room.,,neutral,,
+,,,,,침실,bedroom,noun,neutral,,home beginner
+,,,,,부엌,kitchen,noun,neutral,,essential home beginner
+,child,sentence,,부엌,부엌에서 요리해요.,I cook in the kitchen.,,neutral,,
+,,,,,화장실,bathroom / restroom / toilet,noun,neutral,Can mean both bathroom and restroom,essential home beginner
+,child,sentence,,화장실,화장실이 어디예요?,Where is the bathroom?,,neutral,,
+,,,,,욕실,bathroom (with bathtub or shower),noun,neutral,,home beginner
+,,,,,현관,entrance / foyer / entryway,noun,neutral,Korean homes remove shoes at entrance,home essential-korean beginner
+,,,,,베란다,balcony / veranda,noun,neutral,,home beginner
+,,,,,마당,yard / garden / courtyard,noun,neutral,,home beginner
+,,,,,지하,basement / underground,noun,neutral,,home beginner
+,,,,,계단,stairs / staircase,noun,neutral,,home beginner
+,,,,,엘리베이터,elevator,noun,neutral,,home buildings beginner
+,,,,,침대,bed,noun,neutral,,essential home furniture beginner
+,child,sentence,,침대,침대가 편해요.,The bed is comfortable.,,neutral,,
+,,,,,소파,sofa / couch,noun,neutral,,home furniture beginner
+,,,,,의자,chair,noun,neutral,,essential home furniture beginner
+,,,,,책상,desk,noun,neutral,,essential home furniture beginner
+,child,sentence,,책상,책상에서 공부해요.,I study at my desk.,,neutral,,
+,,,,,테이블,table (dining or coffee),noun,neutral,,home furniture beginner
+,,,,,책장,bookshelf,noun,neutral,,home furniture beginner
+,,,,,옷장,wardrobe / closet,noun,neutral,,home furniture beginner
+,,,,,냉장고,refrigerator / fridge,noun,neutral,,essential home appliances beginner
+,child,sentence,,냉장고,냉장고에 뭐가 있어요?,What is in the refrigerator?,,neutral,,
+,,,,,세탁기,washing machine,noun,neutral,,home appliances beginner
+,,,,,에어컨,air conditioner,noun,neutral,Very common in Korean summers,home appliances beginner
+,,,,,선풍기,electric fan,noun,neutral,,home appliances beginner
+,,,,,텔레비전,television / TV,noun,neutral,,home appliances beginner
+,child,sentence,,텔레비전,저녁에 텔레비전을 봐요.,I watch television in the evening.,,neutral,,
+,,,,,컴퓨터,computer,noun,neutral,,home technology beginner
+,,,,,전자레인지,microwave oven,noun,neutral,,home appliances beginner
+,,,,,청소기,vacuum cleaner,noun,neutral,,home appliances beginner
+,,,,,다리미,iron (for clothes),noun,neutral,,home objects beginner
+,,,,,열쇠,key,noun,neutral,,essential home objects beginner
+,child,sentence,,열쇠,열쇠를 잃어버렸어요.,I lost my key.,,neutral,,
+,,,,,문,door,noun,neutral,,essential home objects beginner
+,child,sentence,,문,문을 열어 주세요.,Please open the door.,,neutral,,
+,,,,,창문,window,noun,neutral,,home objects beginner
+,,,,,전등,light / lamp / ceiling light,noun,neutral,,home objects beginner
+,,,,,전기,electricity,noun,neutral,,home utility beginner
+,,,,,가스,gas (utility),noun,neutral,,home utility beginner
+,,,,,수도,water supply / tap water,noun,neutral,,home utility beginner
+,,,,,쓰레기통,trash can / rubbish bin,noun,neutral,,home objects beginner
+,,,,,빗자루,broom,noun,neutral,,home objects beginner
+,,,,,수건,towel,noun,neutral,,essential home bathroom beginner
+,,,,,비누,soap,noun,neutral,,home bathroom beginner
+,,,,,치약,toothpaste,noun,neutral,,home bathroom beginner
+,,,,,칫솔,toothbrush,noun,neutral,,home bathroom beginner
+,child,sentence,,칫솔,칫솔 새 거 사야 해요.,I need to buy a new toothbrush.,,neutral,,
+,,,,,샴푸,shampoo,noun,neutral,,home bathroom beginner
+,,,,,거울,mirror,noun,neutral,,home bathroom beginner
+,,,,,이불,blanket / duvet / bedding,noun,neutral,,home bedroom beginner
+,,,,,베개,pillow,noun,neutral,,home bedroom beginner
+,,,,,우산,umbrella,noun,neutral,,essential objects beginner
+,child,sentence,,우산,우산 있어요?,Do you have an umbrella?,,neutral,,
+,,,,,가방,bag,noun,neutral,,essential objects beginner
+,,,,,지갑,wallet,noun,neutral,,essential objects beginner
+,child,sentence,,지갑,지갑을 잃어버렸어요.,I lost my wallet.,,neutral,,
+,,,,,핸드폰,cell phone / mobile phone,noun,neutral,Also 스마트폰,essential objects technology beginner
+,child,sentence,,핸드폰,핸드폰 번호가 뭐예요?,What is your cell phone number?,,neutral,,

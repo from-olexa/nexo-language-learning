@@ -1,0 +1,71 @@
+id,type,subtype,parent_id,parent_word,word,meaning,part_of_speech,formality,notes,tags
+,,,,,사다,to buy / to purchase,verb,neutral,,essential shopping beginner
+,child,sentence,,사다,이거 살게요.,I'll buy this.,,neutral,,
+,,,,,팔다,to sell,verb,neutral,,essential shopping beginner
+,child,sentence,,팔다,이거 팔아요?,Do you sell this?,,neutral,,
+,,,,,사용하다,to use,verb,neutral,,essential shopping beginner
+,,,,,필요하다,to need / to be necessary,verb,neutral,,essential shopping beginner
+,child,sentence,,필요하다,이게 필요해요.,I need this.,,neutral,,
+,,,,,찾다,to look for / to find,verb,neutral,,essential shopping beginner
+,child,sentence,,찾다,이걸 찾고 있어요.,I'm looking for this.,,neutral,,
+,,,,,얼마,how much (cost),pronoun,neutral,,essential shopping money beginner
+,child,sentence,,얼마,이거 얼마예요?,How much is this?,,neutral,,
+,,,,,가격,price,noun,neutral,,essential shopping beginner
+,child,sentence,,가격,가격이 얼마예요?,What is the price?,,neutral,,
+,,,,,싸다,to be cheap / inexpensive,adjective,neutral,,essential shopping beginner
+,child,sentence,,싸다,여기가 더 싸요.,This place is cheaper.,,neutral,,
+,,,,,비싸다,to be expensive,adjective,neutral,,essential shopping beginner
+,child,sentence,,비싸다,너무 비싸요.,It's too expensive.,,neutral,,
+,,,,,깎다,to reduce / to give a discount / to cut (price),verb,neutral,,shopping money beginner
+,child,sentence,,깎다,좀 깎아 주실 수 있어요?,Can you give me a discount?,,formal,,
+,,,,,할인,discount,noun,neutral,,essential shopping beginner
+,child,sentence,,할인,할인 돼요?,Is there a discount?,,neutral,,
+,,,,,세일,sale,noun,neutral,,shopping beginner
+,child,sentence,,세일,지금 세일 중이에요.,It's on sale now.,,neutral,,
+,,,,,영수증,receipt,noun,neutral,,shopping beginner
+,child,sentence,,영수증,영수증 주세요.,Please give me a receipt.,,neutral,,
+,,,,,환불,refund,noun,neutral,,shopping beginner
+,child,sentence,,환불,환불해 주세요.,Please give me a refund.,,neutral,,
+,,,,,교환,exchange / swap,noun,neutral,,shopping beginner
+,child,sentence,,교환,다른 걸로 교환해 주세요.,Please exchange it for a different one.,,neutral,,
+,,,,,사이즈,size,noun,neutral,,shopping clothing beginner
+,child,sentence,,사이즈,몇 사이즈예요?,What size is it?,,neutral,,
+,,,,,색,color,noun,neutral,Also 색깔,essential shopping clothing beginner
+,child,sentence,,색,다른 색 있어요?,Do you have a different color?,,neutral,,
+,,,,,빨간색,red,noun,neutral,,colors shopping beginner
+,,,,,파란색,blue,noun,neutral,,colors shopping beginner
+,,,,,노란색,yellow,noun,neutral,,colors shopping beginner
+,,,,,초록색,green,noun,neutral,,colors shopping beginner
+,,,,,검은색,black,noun,neutral,,colors shopping beginner
+,,,,,흰색,white,noun,neutral,,colors shopping beginner
+,,,,,회색,gray,noun,neutral,,colors shopping beginner
+,,,,,분홍색,pink,noun,neutral,,colors shopping beginner
+,,,,,보라색,purple / violet,noun,neutral,,colors shopping beginner
+,,,,,옷,clothes / clothing,noun,neutral,,essential shopping clothing beginner
+,child,sentence,,옷,새 옷을 샀어요.,I bought new clothes.,,neutral,,
+,,,,,셔츠,shirt,noun,neutral,,shopping clothing beginner
+,,,,,바지,pants / trousers,noun,neutral,,essential shopping clothing beginner
+,,,,,치마,skirt,noun,neutral,,shopping clothing beginner
+,,,,,원피스,dress (one-piece),noun,neutral,,shopping clothing beginner
+,,,,,자켓,jacket,noun,neutral,,shopping clothing beginner
+,,,,,코트,coat,noun,neutral,,shopping clothing beginner
+,,,,,신발,shoes,noun,neutral,,essential shopping clothing beginner
+,child,sentence,,신발,신발이 맞아요?,Do the shoes fit?,,neutral,,
+,,,,,양말,socks,noun,neutral,,shopping clothing beginner
+,,,,,모자,hat / cap,noun,neutral,,shopping accessories beginner
+,,,,,가방,bag,noun,neutral,,essential shopping accessories beginner
+,,,,,지갑,wallet,noun,neutral,,shopping accessories beginner
+,,,,,돈,money,noun,neutral,,essential shopping money beginner
+,child,sentence,,돈,돈이 없어요.,I don't have money.,,neutral,,
+,,,,,원,Korean won (₩),noun,neutral,Korean currency,essential shopping money beginner
+,child,sentence,,원,오만 원짜리 있어요?,Do you have a 50,000-won note?,,neutral,,
+,,,,,카드,card (credit/debit),noun,neutral,,essential shopping money beginner
+,child,sentence,,카드,카드로 계산할게요.,I'll pay by card.,,neutral,,
+,,,,,현금,cash,noun,neutral,,essential shopping money beginner
+,child,sentence,,현금,현금으로 낼게요.,I'll pay in cash.,,neutral,,
+,,,,,계산,payment / calculation,noun,neutral,,essential shopping beginner
+,child,sentence,,계산,계산해 주세요.,Please process payment.,,neutral,,
+,,,,,봉투,bag (paper or plastic) / envelope,noun,neutral,,shopping beginner
+,child,sentence,,봉투,봉투 주세요.,Please give me a bag.,,neutral,,
+,,,,,포장,packaging / wrapping,noun,neutral,,shopping beginner
+,child,sentence,,포장,선물 포장 해줄 수 있어요?,Can you gift-wrap it?,,neutral,,

@@ -1,0 +1,61 @@
+id,type,subtype,parent_id,parent_word,word,meaning,part_of_speech,formality,notes,tags
+,,,,,가족,family,noun,neutral,,essential family beginner
+,child,sentence,,가족,가족이 몇 명이에요?,How many people are in your family?,,neutral,,
+,,,,,부모님,parents,noun,formal,Formal/respectful term for parents,family beginner
+,,,,,아버지,father (formal / polite),noun,formal,,essential family beginner
+,child,sentence,,아버지,아버지는 의사예요.,My father is a doctor.,,formal,,
+,,,,,아빠,dad (casual),noun,informal,,essential family beginner
+,,,,,어머니,mother (formal / polite),noun,formal,,essential family beginner
+,,,,,엄마,mom (casual),noun,informal,,essential family beginner
+,child,sentence,,엄마,엄마! 밥 먹었어?,Mom! Have you eaten?,,informal,,
+,,,,,형,older brother (used by male speaker),noun,neutral,Male speaker to older male sibling,essential family beginner
+,,,,,오빠,older brother (used by female speaker),noun,neutral,Female speaker to older male sibling; also used romantically,essential family beginner
+,,,,,누나,older sister (used by male speaker),noun,neutral,Male speaker to older female sibling,essential family beginner
+,,,,,언니,older sister (used by female speaker),noun,neutral,Female speaker to older female sibling,essential family beginner
+,,,,,남동생,younger brother,noun,neutral,Used by both male and female speakers,essential family beginner
+,,,,,여동생,younger sister,noun,neutral,Used by both male and female speakers,essential family beginner
+,,,,,할아버지,grandfather,noun,formal,Can refer to paternal or maternal,essential family beginner
+,child,sentence,,할아버지,할아버지는 건강하세요.,Grandfather is healthy.,,formal,,
+,,,,,할머니,grandmother,noun,formal,,essential family beginner
+,,,,,외할아버지,maternal grandfather,noun,formal,,family beginner
+,,,,,외할머니,maternal grandmother,noun,formal,,family beginner
+,,,,,삼촌,uncle (father's younger brother),noun,neutral,,family beginner
+,,,,,이모,aunt (mother's sister),noun,neutral,,family beginner
+,,,,,고모,aunt (father's sister),noun,neutral,,family beginner
+,,,,,남편,husband,noun,neutral,,family beginner
+,child,sentence,,남편,제 남편은 요리를 잘해요.,My husband cooks well.,,neutral,,
+,,,,,아내,wife,noun,neutral,,family beginner
+,,,,,아들,son,noun,neutral,,family beginner
+,,,,,딸,daughter,noun,neutral,,family beginner
+,child,sentence,,딸,딸이 있어요?,Do you have a daughter?,,neutral,,
+,,,,,아기,baby,noun,neutral,,family beginner
+,,,,,아이,child (general),noun,neutral,,family beginner
+,,,,,어른,adult,noun,neutral,,family beginner
+,,,,,친구,friend,noun,neutral,,essential social beginner
+,child,sentence,,친구,제 친구는 한국 사람이에요.,My friend is Korean.,,neutral,,
+,child,sentence,,친구,친구 만나러 가요.,I'm going to meet a friend.,,neutral,,
+,,,,,남자친구,boyfriend,noun,neutral,,social relationships beginner
+,,,,,여자친구,girlfriend,noun,neutral,,social relationships beginner
+,,,,,사람,person / people,noun,neutral,,essential social beginner
+,child,sentence,,사람,거기에 사람이 많아요.,There are a lot of people there.,,neutral,,
+,,,,,남자,man / male,noun,neutral,,essential social beginner
+,,,,,여자,woman / female,noun,neutral,,essential social beginner
+,,,,,선생님,teacher (honorific form),noun,formal,Also used as a general honorific title,essential occupations beginner
+,,,,,학생,student,noun,neutral,,essential occupations beginner
+,child,sentence,,학생,저는 대학교 학생이에요.,I am a university student.,,neutral,,
+,,,,,의사,doctor / physician,noun,neutral,,occupations beginner
+,child,sentence,,의사,의사가 되고 싶어요.,I want to become a doctor.,,neutral,,
+,,,,,간호사,nurse,noun,neutral,,occupations beginner
+,,,,,경찰관,police officer,noun,neutral,,occupations beginner
+,,,,,소방관,firefighter,noun,neutral,,occupations beginner
+,,,,,요리사,chef / cook,noun,neutral,,occupations beginner
+,,,,,기자,journalist / reporter,noun,neutral,,occupations beginner
+,,,,,회사원,office worker / company employee,noun,neutral,,occupations beginner
+,child,sentence,,회사원,저는 회사원이에요.,I am an office worker.,,neutral,,
+,,,,,가수,singer,noun,neutral,,occupations entertainment beginner
+,,,,,배우,actor / actress,noun,neutral,,occupations entertainment beginner
+,,,,,운동선수,athlete / sports player,noun,neutral,,occupations sports beginner
+,,,,,요리사,chef / cook,noun,neutral,,occupations beginner
+,,,,,이웃,neighbor,noun,neutral,,social beginner
+,,,,,손님,guest / customer,noun,formal,,social beginner
+,,,,,주인,owner / host,noun,neutral,,social beginner

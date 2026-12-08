@@ -1,0 +1,67 @@
+id,type,subtype,parent_id,parent_word,word,meaning,part_of_speech,formality,notes,tags
+,,,,,기술,technology / skill / technique,noun,neutral,,essential technology intermediate
+,child,sentence,,기술,기술이 빠르게 발전해요.,Technology advances quickly.,,neutral,,
+,,,,,인터넷,internet,noun,neutral,Korea has the world's fastest internet infrastructure,essential technology intermediate
+,child,sentence,,인터넷,인터넷 연결이 안 돼요.,The internet connection isn't working.,,neutral,,
+,,,,,스마트폰,smartphone,noun,neutral,,essential technology intermediate
+,child,sentence,,스마트폰,스마트폰 없으면 불편해요.,It's inconvenient without a smartphone.,,neutral,,
+,,,,,앱,app (application),noun,neutral,,essential technology intermediate
+,child,sentence,,앱,이 앱 써봤어요?,Have you used this app?,,neutral,,
+,,,,,소셜 미디어,social media,noun,neutral,,technology intermediate
+,child,sentence,,소셜 미디어,소셜 미디어 많이 써요?,Do you use social media a lot?,,neutral,,
+,,,,,유튜브,YouTube,noun,neutral,Dominates Korean online video consumption,technology intermediate
+,child,sentence,,유튜브,유튜브로 한국어를 배워요.,I learn Korean through YouTube.,,neutral,,
+,,,,,인스타그램,Instagram,noun,neutral,,technology intermediate
+,,,,,카카오톡,KakaoTalk (Korean messaging app),noun,neutral,Primary messaging app in Korea; 95%+ Koreans use it,technology essential-korean intermediate
+,child,sentence,,카카오톡,카카오톡으로 보내줄게요.,I'll send it to you via KakaoTalk.,,neutral,,
+,,,,,네이버,Naver (Korean search engine / portal),noun,neutral,Dominant search engine in Korea unlike Google globally,technology essential-korean intermediate
+,child,sentence,,네이버,네이버에 검색해봐요.,Let's search on Naver.,,neutral,,
+,,,,,검색하다,to search,verb,neutral,,essential technology intermediate
+,child,sentence,,검색하다,구글에서 검색해봐요.,Let's search on Google.,,neutral,,
+,,,,,다운로드하다,to download,verb,neutral,,technology intermediate
+,child,sentence,,다운로드하다,파일을 다운로드했어요.,I downloaded the file.,,neutral,,
+,,,,,업로드하다,to upload,verb,neutral,,technology intermediate
+,child,sentence,,업로드하다,사진을 업로드할게요.,I'll upload the photo.,,neutral,,
+,,,,,공유하다,to share,verb,neutral,,essential technology intermediate
+,child,sentence,,공유하다,링크를 공유할게요.,I'll share the link.,,neutral,,
+,,,,,비밀번호,password,noun,neutral,,essential technology intermediate
+,child,sentence,,비밀번호,비밀번호를 잊어버렸어요.,I forgot the password.,,neutral,,
+,,,,,아이디,ID / username,noun,neutral,,essential technology intermediate
+,child,sentence,,아이디,아이디가 뭐예요?,What is your username?,,neutral,,
+,,,,,계정,account,noun,neutral,,essential technology intermediate
+,child,sentence,,계정,새 계정을 만들었어요.,I created a new account.,,neutral,,
+,,,,,충전하다,to charge (battery) / to top up,verb,neutral,,essential technology intermediate
+,child,sentence,,충전하다,핸드폰을 충전해야 해요.,I need to charge my phone.,,neutral,,
+,,,,,배터리,battery,noun,neutral,,essential technology intermediate
+,child,sentence,,배터리,배터리가 없어요.,The battery is dead.,,neutral,,
+,,,,,와이파이,Wi-Fi,noun,neutral,WiFi is ubiquitous in Korea,essential technology intermediate
+,child,sentence,,와이파이,와이파이 비밀번호가 뭐예요?,What is the Wi-Fi password?,,neutral,,
+,,,,,블루투스,Bluetooth,noun,neutral,,technology intermediate
+,child,sentence,,블루투스,블루투스 연결해줄게요.,I'll connect via Bluetooth.,,neutral,,
+,,,,,데이터,data (mobile data),noun,neutral,,technology intermediate
+,child,sentence,,데이터,데이터가 없어요.,I have no mobile data.,,neutral,,
+,,,,,화면,screen,noun,neutral,,technology intermediate
+,child,sentence,,화면,화면이 깨졌어요.,The screen cracked.,,neutral,,
+,,,,,사진,photo / picture,noun,neutral,,essential technology intermediate
+,child,sentence,,사진,사진 찍어도 돼요?,May I take a photo?,,neutral,,
+,,,,,동영상,video clip,noun,neutral,,technology intermediate
+,child,sentence,,동영상,동영상을 찍었어요.,I took a video.,,neutral,,
+,,,,,알림,notification / alert,noun,neutral,,technology intermediate
+,child,sentence,,알림,알림이 왔어요.,A notification came.,,neutral,,
+,,,,,오류,error,noun,neutral,,technology intermediate
+,child,sentence,,오류,오류가 났어요.,An error occurred.,,neutral,,
+,,,,,업데이트,update,noun,neutral,,technology intermediate
+,child,sentence,,업데이트,업데이트가 있어요.,There is an update.,,neutral,,
+,,,,,설치하다,to install,verb,neutral,,technology intermediate
+,child,sentence,,설치하다,앱을 설치했어요.,I installed the app.,,neutral,,
+,,,,,삭제하다,to delete,verb,neutral,,essential technology intermediate
+,child,sentence,,삭제하다,파일을 삭제했어요.,I deleted the file.,,neutral,,
+,,,,,저장하다,to save,verb,neutral,,essential technology intermediate
+,child,sentence,,저장하다,파일을 저장해야 해요.,I need to save the file.,,neutral,,
+,,,,,전송하다,to send / to transmit,verb,neutral,,technology intermediate
+,child,sentence,,전송하다,파일을 전송했어요.,I transmitted the file.,,neutral,,
+,,,,,인공지능,artificial intelligence (AI),noun,neutral,,technology advanced intermediate
+,child,sentence,,인공지능,인공지능이 빠르게 발전하고 있어요.,AI is developing rapidly.,,neutral,,
+,,,,,빅데이터,big data,noun,neutral,,technology intermediate
+,,,,,클라우드,cloud (computing),noun,neutral,,technology intermediate
+,child,sentence,,클라우드,사진을 클라우드에 저장해요.,I save photos to the cloud.,,neutral,,

@@ -1,0 +1,95 @@
+id,type,subtype,parent_id,parent_word,word,meaning,part_of_speech,formality,notes,tags
+,,,,,크다,to be big / large,adjective,neutral,,essential adjectives size beginner
+,child,sentence,,크다,이 가방은 너무 커요.,This bag is too big.,,neutral,,
+,,,,,작다,to be small / little,adjective,neutral,,essential adjectives size beginner
+,child,sentence,,작다,이 신발은 작아요.,These shoes are small.,,neutral,,
+,,,,,많다,to be many / a lot / plentiful,adjective,neutral,,essential adjectives quantity beginner
+,child,sentence,,많다,사람이 많아요.,There are a lot of people.,,neutral,,
+,,,,,적다,to be few / little (quantity),adjective,neutral,,essential adjectives quantity beginner
+,,,,,높다,to be high / tall (for objects and places),adjective,neutral,,adjectives size beginner
+,,,,,낮다,to be low,adjective,neutral,,adjectives size beginner
+,,,,,길다,to be long,adjective,neutral,,adjectives size beginner
+,,,,,짧다,to be short (length),adjective,neutral,,adjectives size beginner
+,,,,,넓다,to be wide / spacious,adjective,neutral,,adjectives size beginner
+,child,sentence,,넓다,이 방은 넓어요.,This room is spacious.,,neutral,,
+,,,,,좁다,to be narrow,adjective,neutral,,adjectives size beginner
+,,,,,좋다,to be good / nice / fine,adjective,neutral,,essential adjectives quality beginner
+,child,sentence,,좋다,오늘 날씨가 좋아요.,The weather is nice today.,,neutral,,
+,child,sentence,,좋다,이 음식이 정말 좋아요.,This food is really good.,,neutral,,
+,,,,,나쁘다,to be bad,adjective,neutral,,essential adjectives quality beginner
+,child,sentence,,나쁘다,날씨가 나빠요.,The weather is bad.,,neutral,,
+,,,,,예쁘다,to be pretty / beautiful,adjective,neutral,,adjectives appearance beginner
+,child,sentence,,예쁘다,꽃이 예뻐요.,The flower is pretty.,,neutral,,
+,,,,,잘생기다,to be handsome / good-looking,adjective,neutral,,adjectives appearance beginner
+,,,,,새,new (used before a noun),adjective,neutral,e.g. 새 책 (new book),adjectives quality beginner
+,,,,,오래되다,to be old (for objects / places),adjective,neutral,,adjectives quality beginner
+,,,,,비싸다,to be expensive,adjective,neutral,,essential adjectives price beginner
+,child,sentence,,비싸다,이게 너무 비싸요.,This is too expensive.,,neutral,,
+,,,,,싸다,to be cheap / inexpensive,adjective,neutral,,essential adjectives price beginner
+,child,sentence,,싸다,여기 음식이 싸고 맛있어요.,The food here is cheap and delicious.,,neutral,,
+,,,,,어렵다,to be difficult / hard,adjective,neutral,,essential adjectives difficulty beginner
+,child,sentence,,어렵다,한국어가 어려워요?,Is Korean difficult?,,neutral,,
+,,,,,쉽다,to be easy,adjective,neutral,,essential adjectives difficulty beginner
+,child,sentence,,쉽다,이 문제는 쉬워요.,This problem is easy.,,neutral,,
+,,,,,재미있다,to be fun / interesting / entertaining,adjective,neutral,,essential adjectives quality beginner
+,child,sentence,,재미있다,이 영화가 정말 재미있어요.,This movie is really fun.,,neutral,,
+,,,,,재미없다,to be boring / not fun / uninteresting,adjective,neutral,,adjectives quality beginner
+,,,,,맛있다,to be delicious / tasty,adjective,neutral,,essential adjectives taste beginner
+,child,sentence,,맛있다,이 김치찌개 정말 맛있어요.,This kimchi stew is really delicious.,,neutral,,
+,,,,,맛없다,to taste bad / to be flavorless,adjective,neutral,,adjectives taste beginner
+,,,,,중요하다,to be important,adjective,neutral,,adjectives quality beginner
+,,,,,필요하다,to be necessary / to need,adjective,neutral,,adjectives quality beginner
+,child,sentence,,필요하다,도움이 필요해요?,Do you need help?,,neutral,,
+,,,,,뜨겁다,to be hot (to the touch),adjective,neutral,Different from 덥다 which is about air temperature,adjectives temperature beginner
+,child,sentence,,뜨겁다,커피가 뜨거워요. 조심하세요.,The coffee is hot. Be careful.,,neutral,,
+,,,,,차갑다,to be cold (to the touch),adjective,neutral,Different from 춥다 which is about air temperature,adjectives temperature beginner
+,child,sentence,,차갑다,물이 차가워요.,The water is cold.,,neutral,,
+,,,,,따뜻하다,to be warm,adjective,neutral,,adjectives temperature beginner
+,child,sentence,,따뜻하다,날씨가 따뜻해요.,The weather is warm.,,neutral,,
+,,,,,시원하다,to be cool / refreshing / pleasantly cold,adjective,neutral,,adjectives temperature beginner
+,,,,,덥다,to be hot (weather / air temperature),adjective,neutral,,adjectives temperature weather beginner
+,child,sentence,,덥다,오늘 너무 더워요.,It's too hot today.,,neutral,,
+,,,,,춥다,to be cold (weather / air temperature),adjective,neutral,,adjectives temperature weather beginner
+,child,sentence,,춥다,겨울에 많이 추워요?,Is it very cold in winter?,,neutral,,
+,,,,,빠르다,to be fast / quick,adjective,neutral,,adjectives speed beginner
+,,,,,느리다,to be slow,adjective,neutral,,adjectives speed beginner
+,,,,,무겁다,to be heavy,adjective,neutral,,adjectives weight beginner
+,,,,,가볍다,to be light (weight),adjective,neutral,,adjectives weight beginner
+,,,,,달다,to be sweet,adjective,neutral,,adjectives taste beginner
+,child,sentence,,달다,이 케이크가 달아요.,This cake is sweet.,,neutral,,
+,,,,,짜다,to be salty,adjective,neutral,,adjectives taste beginner
+,,,,,맵다,to be spicy / hot (taste),adjective,neutral,,adjectives taste beginner
+,child,sentence,,맵다,이 음식 너무 매워요.,This food is too spicy.,,neutral,,
+,,,,,쓰다,to be bitter,adjective,neutral,Note: same spelling as 쓰다 (to write) - different meaning by context,adjectives taste beginner
+,,,,,시다,to be sour,adjective,neutral,,adjectives taste beginner
+,,,,,행복하다,to be happy,adjective,neutral,,essential adjectives feelings beginner
+,child,sentence,,행복하다,지금 정말 행복해요.,I'm really happy right now.,,neutral,,
+,,,,,슬프다,to be sad,adjective,neutral,,adjectives feelings beginner
+,child,sentence,,슬프다,왜 슬퍼요?,Why are you sad?,,neutral,,
+,,,,,기쁘다,to be glad / joyful,adjective,neutral,,adjectives feelings beginner
+,,,,,무섭다,to be scary / to be frightened,adjective,neutral,,adjectives feelings beginner
+,child,sentence,,무섭다,이 영화가 무서워요.,This movie is scary.,,neutral,,
+,,,,,피곤하다,to be tired / exhausted,adjective,neutral,,adjectives feelings beginner
+,child,sentence,,피곤하다,오늘 많이 피곤해요.,I'm very tired today.,,neutral,,
+,,,,,바쁘다,to be busy,adjective,neutral,,adjectives state beginner
+,child,sentence,,바쁘다,요즘 너무 바빠요.,I've been very busy lately.,,neutral,,
+,,,,,아프다,to be sick / to be in pain / to hurt,adjective,neutral,,essential adjectives health beginner
+,child,sentence,,아프다,머리가 아파요.,My head hurts.,,neutral,,
+,,,,,배고프다,to be hungry,adjective,neutral,,essential adjectives state beginner
+,child,sentence,,배고프다,배가 고파요.,I'm hungry.,,neutral,,
+,,,,,배부르다,to be full (after eating),adjective,neutral,,adjectives state beginner
+,child,sentence,,배부르다,배가 불러요. 더 못 먹겠어요.,I'm full. I can't eat any more.,,neutral,,
+,,,,,목마르다,to be thirsty,adjective,neutral,,adjectives state beginner
+,child,sentence,,목마르다,목이 말라요.,I'm thirsty.,,neutral,,
+,,,,,젊다,to be young (for people),adjective,neutral,,adjectives age beginner
+,,,,,어리다,to be young (child; younger),adjective,neutral,,adjectives age beginner
+,,,,,조용하다,to be quiet,adjective,neutral,,adjectives sound beginner
+,child,sentence,,조용하다,조용히 해 주세요.,Please be quiet.,,neutral,,
+,,,,,시끄럽다,to be noisy / loud,adjective,neutral,,adjectives sound beginner
+,,,,,깨끗하다,to be clean,adjective,neutral,,adjectives state beginner
+,,,,,더럽다,to be dirty,adjective,neutral,,adjectives state beginner
+,,,,,건강하다,to be healthy,adjective,neutral,,adjectives health beginner
+,,,,,같다,to be the same / to be like,adjective,neutral,,adjectives quality beginner
+,child,sentence,,같다,우리는 나이가 같아요.,We are the same age.,,neutral,,
+,,,,,다르다,to be different,adjective,neutral,,adjectives quality beginner
+,child,sentence,,다르다,이 둘은 달라요.,These two are different.,,neutral,,

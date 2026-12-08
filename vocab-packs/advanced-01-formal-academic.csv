@@ -1,0 +1,66 @@
+id,type,subtype,parent_id,parent_word,word,meaning,part_of_speech,formality,notes,tags
+,,,,,논의하다,to discuss,verb,formal,,essential formal academic advanced
+,child,sentence,,논의하다,이 문제에 대해 논의해 봅시다.,Let's discuss this issue.,,formal,,
+,,,,,분석하다,to analyze,verb,formal,,essential formal academic advanced
+,child,sentence,,분석하다,데이터를 분석하는 중입니다.,We are in the process of analyzing the data.,,formal,,
+,,,,,검토하다,to review / to examine,verb,formal,,essential formal academic advanced
+,child,sentence,,검토하다,서류를 검토하겠습니다.,I will review the documents.,,formal,,
+,,,,,평가하다,to evaluate / to assess,verb,formal,,essential formal academic advanced
+,child,sentence,,평가하다,성과를 공정하게 평가해야 합니다.,We must evaluate performance fairly.,,formal,,
+,,,,,제시하다,to present / to propose / to put forward,verb,formal,,essential formal academic advanced
+,child,sentence,,제시하다,새로운 해결책을 제시했습니다.,I proposed a new solution.,,formal,,
+,,,,,주장하다,to claim / to argue / to insist,verb,formal,,essential formal academic advanced
+,child,sentence,,주장하다,연구자들은 다른 결과를 주장합니다.,The researchers argue for a different result.,,formal,,
+,,,,,증명하다,to prove / to demonstrate,verb,formal,,essential formal academic advanced
+,child,sentence,,증명하다,그 가설을 증명하기 어렵습니다.,It is difficult to prove that hypothesis.,,formal,,
+,,,,,반박하다,to refute / to counter,verb,formal,,formal academic advanced
+,child,sentence,,반박하다,이 주장을 반박할 수 없습니다.,I cannot refute this argument.,,formal,,
+,,,,,근거,basis / grounds / evidence,noun,formal,,essential formal academic advanced
+,child,sentence,,근거,근거 없는 주장은 설득력이 없습니다.,An argument without basis is not persuasive.,,formal,,
+,,,,,가설,hypothesis,noun,formal,,formal academic advanced
+,child,sentence,,가설,이 가설을 검증해야 합니다.,We must verify this hypothesis.,,formal,,
+,,,,,결론,conclusion,noun,neutral,,essential formal academic advanced
+,child,sentence,,결론,결론을 내리기가 어렵습니다.,It is difficult to draw a conclusion.,,neutral,,
+,,,,,과정,process / course,noun,neutral,,essential formal academic advanced
+,child,sentence,,과정,학습 과정이 중요합니다.,The learning process is important.,,neutral,,
+,,,,,결과,result / outcome,noun,neutral,,essential formal academic advanced
+,child,sentence,,결과,노력의 결과로 성공했습니다.,I succeeded as a result of effort.,,neutral,,
+,,,,,원인,cause / reason,noun,neutral,,essential formal academic advanced
+,child,sentence,,원인,문제의 원인을 파악해야 합니다.,We must identify the cause of the problem.,,neutral,,
+,,,,,영향,influence / effect / impact,noun,neutral,,essential formal academic advanced
+,child,sentence,,영향,환경이 건강에 영향을 미칩니다.,Environment influences health.,,neutral,,
+,,,,,관계,relationship / connection,noun,neutral,,essential formal academic advanced
+,child,sentence,,관계,두 사건 사이의 관계를 조사했습니다.,I investigated the relationship between the two events.,,neutral,,
+,,,,,가능성,possibility / potential,noun,neutral,,essential formal academic advanced
+,child,sentence,,가능성,성공할 가능성이 높습니다.,The possibility of success is high.,,neutral,,
+,,,,,한계,limit / limitation,noun,neutral,,formal academic advanced
+,child,sentence,,한계,이 방법의 한계가 있습니다.,There are limitations to this method.,,neutral,,
+,,,,,측면,aspect / side,noun,neutral,,formal academic advanced
+,child,sentence,,측면,다양한 측면에서 검토해야 합니다.,We need to review it from various aspects.,,neutral,,
+,,,,,관점,perspective / viewpoint,noun,neutral,,essential formal academic advanced
+,child,sentence,,관점,다른 관점에서 생각해봐요.,Let's think from a different perspective.,,neutral,,
+,,,,,입장,stance / position / standpoint,noun,neutral,,formal academic advanced
+,child,sentence,,입장,우리 입장에서는 이것이 옳습니다.,From our standpoint, this is correct.,,neutral,,
+,,,,,역할,role,noun,neutral,,essential formal academic advanced
+,child,sentence,,역할,각자의 역할을 다해야 합니다.,Each person must fulfill their role.,,neutral,,
+,,,,,기준,standard / criterion / benchmark,noun,neutral,,formal academic advanced
+,child,sentence,,기준,어떤 기준으로 선택했어요?,By what standard did you choose?,,neutral,,
+,,,,,원칙,principle,noun,neutral,,formal academic advanced
+,child,sentence,,원칙,이 원칙을 지켜야 합니다.,We must uphold this principle.,,neutral,,
+,,,,,체계,system / framework / structure,noun,neutral,,formal academic advanced
+,child,sentence,,체계,새로운 체계를 도입했습니다.,We introduced a new framework.,,formal,,
+,,,,,구조,structure,noun,neutral,,formal academic advanced
+,,,,,현황,current status / present situation,noun,formal,,formal work advanced
+,child,sentence,,현황,프로젝트 현황을 보고해 주세요.,Please report the current project status.,,formal,,
+,,,,,향후,in the future / hereafter,adverb,formal,More formal than 앞으로,formal academic advanced
+,child,sentence,,향후,향후 계획을 말씀해 주십시오.,Please tell me the plans for the future.,,formal,,
+,,,,,즉,that is / namely / in other words,adverb,neutral,,formal academic advanced
+,child,sentence,,즉,즉, 이 문제는 해결하기 어렵습니다.,In other words, this problem is difficult to solve.,,neutral,,
+,,,,,따라서,therefore / consequently / thus,adverb,neutral,,essential formal academic advanced
+,child,sentence,,따라서,따라서 추가 연구가 필요합니다.,Therefore, additional research is needed.,,neutral,,
+,,,,,또한,also / in addition / furthermore,adverb,neutral,,essential formal academic advanced
+,child,sentence,,또한,또한 비용 문제도 고려해야 합니다.,Also, we must consider the cost issue.,,neutral,,
+,,,,,반면에,on the other hand,adverb,neutral,,formal academic advanced
+,child,sentence,,반면에,이 방법은 빠른 반면에 정확하지 않아요.,This method is fast, but on the other hand, not accurate.,,neutral,,
+,,,,,그럼에도 불구하고,nevertheless / in spite of that,adverb,neutral,,formal academic advanced
+,child,sentence,,그럼에도 불구하고,그럼에도 불구하고 포기하지 않았습니다.,Nevertheless, we did not give up.,,neutral,,

@@ -1,0 +1,99 @@
+id,type,subtype,parent_id,parent_word,word,meaning,part_of_speech,formality,notes,tags
+,,,,,가다,to go,verb,neutral,,essential verbs motion beginner
+,child,sentence,,가다,저는 학교에 가요.,I go to school.,,neutral,,
+,child,sentence,,가다,어디에 가요?,Where are you going?,,neutral,,
+,,,,,오다,to come,verb,neutral,,essential verbs motion beginner
+,child,sentence,,오다,내일 우리 집에 오세요.,Please come to my house tomorrow.,,formal,,
+,,,,,들어가다,to go in / to enter,verb,neutral,,verbs motion beginner
+,,,,,나가다,to go out / to exit,verb,neutral,,verbs motion beginner
+,,,,,올라가다,to go up / to ascend,verb,neutral,,verbs motion beginner
+,,,,,내려가다,to go down / to descend,verb,neutral,,verbs motion beginner
+,,,,,달리다,to run,verb,neutral,,verbs motion beginner
+,,,,,걷다,to walk,verb,neutral,,verbs motion beginner
+,child,sentence,,걷다,공원에서 걷는 것을 좋아해요.,I like walking in the park.,,neutral,,
+,,,,,앉다,to sit down,verb,neutral,,verbs motion beginner
+,child,sentence,,앉다,여기 앉으세요.,Please sit here.,,formal,,
+,,,,,서다,to stand (up),verb,neutral,,verbs motion beginner
+,,,,,눕다,to lie down,verb,neutral,,verbs motion beginner
+,,,,,먹다,to eat,verb,neutral,,essential verbs actions beginner
+,child,sentence,,먹다,아침을 먹었어요?,Did you eat breakfast?,,neutral,,
+,child,sentence,,먹다,뭐 먹고 싶어요?,What do you want to eat?,,neutral,,
+,,,,,마시다,to drink,verb,neutral,,essential verbs actions beginner
+,child,sentence,,마시다,물 마시고 싶어요.,I want to drink water.,,neutral,,
+,,,,,자다,to sleep,verb,neutral,,essential verbs actions beginner
+,child,sentence,,자다,몇 시에 자요?,What time do you go to sleep?,,neutral,,
+,,,,,일어나다,to wake up / to get up / to rise,verb,neutral,,essential verbs actions beginner
+,child,sentence,,일어나다,아침 일찍 일어나요.,I wake up early in the morning.,,neutral,,
+,,,,,씻다,to wash (oneself),verb,neutral,,verbs daily beginner
+,,,,,입다,to wear / to put on (clothing),verb,neutral,,verbs daily beginner
+,child,sentence,,입다,오늘 뭐 입을 거예요?,What will you wear today?,,neutral,,
+,,,,,벗다,to take off (clothing),verb,neutral,,verbs daily beginner
+,,,,,열다,to open,verb,neutral,,verbs actions beginner
+,,,,,닫다,to close / to shut,verb,neutral,,verbs actions beginner
+,,,,,사다,to buy,verb,neutral,,essential verbs actions beginner
+,child,sentence,,사다,마트에서 과일을 샀어요.,I bought fruit at the supermarket.,,neutral,,
+,,,,,팔다,to sell,verb,neutral,,verbs actions beginner
+,,,,,주다,to give,verb,neutral,,essential verbs actions beginner
+,child,sentence,,주다,이것 좀 주세요.,Please give me this.,,neutral,,
+,,,,,받다,to receive / to get,verb,neutral,,essential verbs actions beginner
+,child,sentence,,받다,선물을 받았어요.,I received a gift.,,neutral,,
+,,,,,말하다,to speak / to say,verb,neutral,,essential verbs communication beginner
+,child,sentence,,말하다,한국어를 조금 말할 수 있어요.,I can speak a little Korean.,,neutral,,
+,,,,,이야기하다,to talk / to have a conversation,verb,neutral,,verbs communication beginner
+,,,,,듣다,to listen / to hear,verb,neutral,,essential verbs communication beginner
+,child,sentence,,듣다,음악을 들어요.,I listen to music.,,neutral,,
+,,,,,보다,to see / to look / to watch,verb,neutral,,essential verbs communication beginner
+,child,sentence,,보다,영화 보고 싶어요.,I want to watch a movie.,,neutral,,
+,,,,,읽다,to read,verb,neutral,,essential verbs communication beginner
+,child,sentence,,읽다,책을 읽어요.,I read a book.,,neutral,,
+,,,,,쓰다,to write / to use,verb,neutral,Also means 'to wear (hat)' and 'to be bitter',essential verbs communication beginner
+,child,sentence,,쓰다,일기를 써요.,I write in my diary.,,neutral,,
+,,,,,물어보다,to ask (a question),verb,neutral,,verbs communication beginner
+,,,,,대답하다,to answer / to reply,verb,neutral,,verbs communication beginner
+,,,,,전화하다,to call (by phone),verb,neutral,,verbs communication beginner
+,child,sentence,,전화하다,나중에 전화할게요.,I will call you later.,,informal,,
+,,,,,알다,to know,verb,neutral,,essential verbs thinking beginner
+,child,sentence,,알다,그 사람 알아요?,Do you know that person?,,neutral,,
+,,,,,모르다,to not know,verb,neutral,,essential verbs thinking beginner
+,,,,,생각하다,to think,verb,neutral,,essential verbs thinking beginner
+,child,sentence,,생각하다,어떻게 생각해요?,What do you think?,,neutral,,
+,,,,,기억하다,to remember,verb,neutral,,verbs thinking beginner
+,,,,,잊다,to forget,verb,neutral,,verbs thinking beginner
+,child,sentence,,잊다,깜빡 잊었어요.,I completely forgot.,,neutral,,
+,,,,,이해하다,to understand,verb,neutral,,verbs thinking beginner
+,child,sentence,,이해하다,이해해요?,Do you understand?,,neutral,,
+,,,,,있다,to exist / to be (location) / to have,verb,neutral,Opposite: 없다,essential verbs state beginner
+,child,sentence,,있다,집에 있어요.,I'm at home.,,neutral,,
+,child,sentence,,있다,돈이 있어요?,Do you have money?,,neutral,,
+,,,,,없다,to not exist / to not have,verb,neutral,Opposite: 있다,essential verbs state beginner
+,child,sentence,,없다,시간이 없어요.,I don't have time.,,neutral,,
+,,,,,되다,to become / to be okay / to work out,verb,neutral,Very versatile verb,essential verbs state beginner
+,child,sentence,,되다,이거 돼요?,Is this okay? / Does this work?,,neutral,,
+,,,,,좋아하다,to like,verb,neutral,,essential verbs feelings beginner
+,child,sentence,,좋아하다,한국 음식을 좋아해요.,I like Korean food.,,neutral,,
+,,,,,싫어하다,to dislike / to hate,verb,neutral,,verbs feelings beginner
+,,,,,사랑하다,to love,verb,neutral,,essential verbs feelings beginner
+,child,sentence,,사랑하다,사랑해요.,I love you.,,neutral,,
+,,,,,원하다,to want,verb,neutral,,essential verbs feelings beginner
+,,,,,기다리다,to wait,verb,neutral,,verbs actions beginner
+,child,sentence,,기다리다,여기서 기다려요.,Wait here.,,neutral,,
+,,,,,일하다,to work,verb,neutral,,essential verbs work beginner
+,child,sentence,,일하다,어디서 일해요?,Where do you work?,,neutral,,
+,,,,,공부하다,to study,verb,neutral,,essential verbs work beginner
+,child,sentence,,공부하다,한국어를 공부해요.,I study Korean.,,neutral,,
+,,,,,가르치다,to teach,verb,neutral,,verbs work beginner
+,,,,,배우다,to learn,verb,neutral,,essential verbs work beginner
+,child,sentence,,배우다,새로운 것을 배우는 게 좋아요.,I like learning new things.,,neutral,,
+,,,,,시작하다,to start / to begin,verb,neutral,,verbs actions beginner
+,,,,,끝나다,to end / to finish (intransitive),verb,neutral,,verbs actions beginner
+,child,sentence,,끝나다,수업이 몇 시에 끝나요?,What time does class end?,,neutral,,
+,,,,,만들다,to make / to create,verb,neutral,,verbs actions beginner
+,,,,,요리하다,to cook,verb,neutral,,verbs daily beginner
+,child,sentence,,요리하다,요리하는 것을 좋아해요.,I like cooking.,,neutral,,
+,,,,,청소하다,to clean,verb,neutral,,verbs daily beginner
+,,,,,만나다,to meet,verb,neutral,,essential verbs social beginner
+,child,sentence,,만나다,내일 만나요.,Let's meet tomorrow.,,neutral,,
+,,,,,살다,to live / to reside,verb,neutral,,essential verbs state beginner
+,child,sentence,,살다,서울에 살아요.,I live in Seoul.,,neutral,,
+,,,,,도와주다,to help,verb,neutral,,essential verbs social beginner
+,child,sentence,,도와주다,도와줄게요.,I will help you.,,neutral,,

@@ -1,0 +1,64 @@
+id,type,subtype,parent_id,parent_word,word,meaning,part_of_speech,formality,notes,tags
+,,,,,몸,body,noun,neutral,,essential body beginner
+,child,sentence,,몸,몸이 안 좋아요.,I don't feel well. (lit. My body is not good.),,neutral,,
+,,,,,머리,head / hair,noun,neutral,Context determines meaning,essential body beginner
+,child,sentence,,머리,머리가 아파요.,I have a headache.,,neutral,,
+,,,,,얼굴,face,noun,neutral,,essential body beginner
+,,,,,눈,eyes / snow,noun,neutral,Context determines meaning (eyes or snow),essential body beginner
+,child,sentence,,눈,눈이 빨개요.,My eyes are red.,,neutral,,
+,,,,,코,nose,noun,neutral,,essential body beginner
+,,,,,입,mouth,noun,neutral,,essential body beginner
+,,,,,귀,ears,noun,neutral,,essential body beginner
+,,,,,이,tooth / teeth,noun,neutral,,essential body beginner
+,child,sentence,,이,이가 아파요.,My tooth hurts.,,neutral,,
+,,,,,혀,tongue,noun,neutral,,body beginner
+,,,,,목,neck / throat,noun,neutral,Context determines meaning,essential body beginner
+,child,sentence,,목,목이 아파요.,My throat hurts.,,neutral,,
+,,,,,어깨,shoulder,noun,neutral,,body beginner
+,,,,,팔,arm,noun,neutral,Also means 'eight' in some contexts,essential body beginner
+,,,,,손,hand,noun,neutral,,essential body beginner
+,child,sentence,,손,손을 씻으세요.,Please wash your hands.,,neutral,,
+,,,,,손가락,finger,noun,neutral,,body beginner
+,,,,,손톱,fingernail,noun,neutral,,body beginner
+,,,,,가슴,chest / breast,noun,neutral,,body beginner
+,,,,,배,stomach / belly / abdomen,noun,neutral,Also means 'ship/boat' and 'pear',essential body beginner
+,child,sentence,,배,배가 아파요.,My stomach hurts.,,neutral,,
+,,,,,등,back (of body),noun,neutral,Also means 'light' in other contexts,body beginner
+,,,,,허리,waist / lower back,noun,neutral,,body beginner
+,child,sentence,,허리,허리가 아파요.,My lower back hurts.,,neutral,,
+,,,,,다리,leg,noun,neutral,Also means 'bridge',essential body beginner
+,,,,,무릎,knee,noun,neutral,,body beginner
+,,,,,발,foot,noun,neutral,,essential body beginner
+,child,sentence,,발,발이 아파요.,My foot hurts.,,neutral,,
+,,,,,발가락,toe,noun,neutral,,body beginner
+,,,,,피,blood,noun,neutral,,body health beginner
+,,,,,피부,skin,noun,neutral,,body beginner
+,,,,,뼈,bone,noun,neutral,,body beginner
+,,,,,심장,heart (organ),noun,neutral,,body beginner
+,,,,,뇌,brain,noun,neutral,,body beginner
+,,,,,건강,health,noun,neutral,,essential health beginner
+,child,sentence,,건강,건강이 제일 중요해요.,Health is the most important thing.,,neutral,,
+,,,,,아프다,to be sick / to be in pain / to hurt,adjective,neutral,,essential health beginner
+,child,sentence,,아프다,어디가 아파요?,Where does it hurt?,,neutral,,
+,,,,,병,disease / illness,noun,neutral,,health beginner
+,,,,,감기,cold (illness; the common cold),noun,neutral,,essential health beginner
+,child,sentence,,감기,감기에 걸렸어요.,I caught a cold.,,neutral,,
+,,,,,독감,flu / influenza,noun,neutral,,health beginner
+,,,,,두통,headache,noun,neutral,,health beginner
+,,,,,열,fever,noun,neutral,Also means 'ten' in native Korean and 'heat',health beginner
+,child,sentence,,열,열이 나요.,I have a fever.,,neutral,,
+,,,,,기침,cough,noun,neutral,,health beginner
+,child,sentence,,기침,기침이 심해요.,I have a bad cough.,,neutral,,
+,,,,,콧물,runny nose,noun,neutral,,health beginner
+,,,,,알레르기,allergy,noun,neutral,,health beginner
+,,,,,약,medicine / drug,noun,neutral,,essential health beginner
+,child,sentence,,약,약을 드세요.,Please take your medicine.,,formal,,
+,,,,,주사,injection / shot,noun,neutral,,health beginner
+,,,,,수술,surgery / operation,noun,neutral,,health beginner
+,,,,,입원하다,to be hospitalized / to check into hospital,verb,neutral,,health beginner
+,,,,,퇴원하다,to be discharged from hospital,verb,neutral,,health beginner
+,,,,,회복하다,to recover,verb,neutral,,health beginner
+,child,sentence,,회복하다,빨리 회복하세요.,Please recover quickly.,,neutral,,
+,,,,,쉬다,to rest,verb,neutral,,essential health beginner
+,child,sentence,,쉬다,좀 쉬어야 해요.,I need to rest a bit.,,neutral,,
+,,,,,마스크,face mask,noun,neutral,Very common in Korea,health beginner

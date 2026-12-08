@@ -1,0 +1,59 @@
+id,type,subtype,parent_id,parent_word,word,meaning,part_of_speech,formality,notes,tags
+,,,,,사회,society,noun,neutral,,essential society culture intermediate
+,,,,,문화,culture,noun,neutral,,essential society culture intermediate
+,child,sentence,,문화,한국 문화에 관심이 많아요.,I'm very interested in Korean culture.,,neutral,,
+,,,,,전통,tradition,noun,neutral,,culture intermediate
+,child,sentence,,전통,전통을 지키는 게 중요해요.,It's important to preserve tradition.,,neutral,,
+,,,,,현대,modern times / contemporary,noun,neutral,,culture intermediate
+,child,sentence,,현대,현대 한국 문화가 흥미로워요.,Modern Korean culture is interesting.,,neutral,,
+,,,,,예절,etiquette / manners / courtesy,noun,neutral,Korean etiquette is very important culturally,essential culture essential-korean intermediate
+,child,sentence,,예절,한국에서는 어른에게 예절이 중요해요.,Etiquette towards elders is important in Korea.,,neutral,,
+,,,,,존댓말,formal speech / honorifics,noun,neutral,Korean has elaborate honorific speech levels,essential culture essential-korean intermediate
+,child,sentence,,존댓말,어른에게는 존댓말을 써야 해요.,You should use formal speech with elders.,,neutral,,
+,,,,,반말,informal speech / casual talk,noun,neutral,Used among close friends and to younger people,culture essential-korean intermediate
+,child,sentence,,반말,친한 친구끼리는 반말을 써요.,Close friends use informal speech.,,neutral,,
+,,,,,어른,adult / elder,noun,neutral,,essential culture intermediate
+,,,,,어르신,respected elder (honorific),noun,formal,More respectful than 어른,culture essential-korean intermediate
+,,,,,배려,consideration / thoughtfulness,noun,neutral,,culture intermediate
+,child,sentence,,배려,상대방을 배려하는 게 중요해요.,It's important to be considerate of others.,,neutral,,
+,,,,,체면,face / social dignity,noun,neutral,Important concept in Korean/East Asian cultures,culture essential-korean intermediate
+,child,sentence,,체면,체면 때문에 거절 못 했어요.,I couldn't refuse because of face.,,neutral,,
+,,,,,눈치,social awareness / reading the room,noun,neutral,Uniquely important Korean social concept,culture essential-korean intermediate
+,child,sentence,,눈치,눈치가 빨라요.,You're quick at reading the room.,,neutral,,
+,,,,,정,emotional bond / deep connection,noun,neutral,Unique Korean concept of deep attachment,culture essential-korean intermediate
+,child,sentence,,정,정이 들었어요.,I've grown attached. (lit. 정 has entered.),,neutral,,
+,,,,,빨리빨리,hurry hurry / quickly quickly / fast-paced culture,adverb,neutral,Iconic aspect of Korean culture; urgency mindset,culture essential-korean intermediate
+,child,sentence,,빨리빨리,한국은 빨리빨리 문화예요.,Korea has a hurry-hurry culture.,,neutral,,
+,,,,,명절,national holiday / traditional holiday,noun,neutral,,culture essential-korean intermediate
+,child,sentence,,명절,명절에 가족이 모여요.,Family gathers during holidays.,,neutral,,
+,,,,,제사,ancestral rite / memorial ceremony,noun,neutral,Performed on the anniversary of a family member's death,culture essential-korean intermediate
+,child,sentence,,제사,할아버지 제사가 있어요.,There is a memorial rite for grandfather.,,neutral,,
+,,,,,차례,ancestral rite on holidays (New Year/Chuseok),noun,neutral,Different from 제사 — performed on major holidays,culture essential-korean intermediate
+,,,,,한복,hanbok (Korean traditional clothing),noun,neutral,Worn on holidays and special occasions,culture essential-korean intermediate
+,child,sentence,,한복,명절에 한복을 입어요.,I wear hanbok on holidays.,,neutral,,
+,,,,,한류,Korean Wave / Hallyu,noun,neutral,Refers to global spread of Korean pop culture,culture essential-korean intermediate
+,child,sentence,,한류,한류 덕분에 한국어 공부하는 사람이 많아요.,Many people study Korean thanks to the Korean Wave.,,neutral,,
+,,,,,케이팝,K-pop (Korean popular music),noun,neutral,,culture entertainment intermediate
+,child,sentence,,케이팝,케이팝을 좋아해서 한국어를 배워요.,I'm learning Korean because I like K-pop.,,neutral,,
+,,,,,드라마,drama (TV series),noun,neutral,Korean dramas are a major part of Hallyu,culture entertainment intermediate
+,child,sentence,,드라마,요즘 어떤 드라마 봐요?,What drama are you watching these days?,,neutral,,
+,,,,,웹툰,webtoon (Korean web comic),noun,neutral,Korea is the birthplace of webtoons,culture entertainment intermediate
+,,,,,게임,game (video game),noun,neutral,Korea is one of the top gaming nations,culture entertainment intermediate
+,,,,,피시방,PC bang (internet café),noun,neutral,Korea's legendary gaming café culture,culture essential-korean intermediate
+,child,sentence,,피시방,피시방에서 게임해요.,I play games at a PC bang.,,neutral,,
+,,,,,노래방,norebang (karaoke room),noun,neutral,Private karaoke rooms — integral to Korean social life,culture essential-korean intermediate
+,child,sentence,,노래방,노래방 갈까요?,Shall we go to norebang?,,neutral,,
+,,,,,치맥,chimaek (fried chicken + beer),noun,neutral,Iconic Korean combination 치킨+맥주,culture essential-korean intermediate
+,child,sentence,,치맥,치맥하자!,Let's do chimaek!,,informal,,
+,,,,,회식,company dinner / team meal out,noun,neutral,A big part of Korean corporate culture,culture essential-korean intermediate
+,child,sentence,,회식,오늘 회식이 있어요.,There is a company dinner today.,,neutral,,
+,,,,,눈치보다,to read the atmosphere / to watch for social cues,verb,neutral,,culture essential-korean intermediate
+,child,sentence,,눈치보다,너무 눈치 보지 마세요.,Don't be too worried about what others think.,,neutral,,
+,,,,,나이,age,noun,neutral,Age is very important in Korean social hierarchy,essential culture intermediate
+,child,sentence,,나이,나이가 몇 살이에요?,How old are you?,,neutral,,
+,,,,,선배,senior (at school or work),noun,neutral,,essential culture essential-korean intermediate
+,child,sentence,,선배,선배님, 감사합니다.,Thank you, senior.,,formal,,
+,,,,,후배,junior (at school or work),noun,neutral,,culture essential-korean intermediate
+,child,sentence,,후배,후배를 잘 챙겨줘요.,I look after my junior well.,,neutral,,
+,,,,,동갑,same age,noun,neutral,Big deal in Korean friendships — same age means different speech level,culture essential-korean intermediate
+,child,sentence,,동갑,우리 동갑이에요!,We're the same age!,,neutral,,

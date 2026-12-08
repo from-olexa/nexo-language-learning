@@ -1,0 +1,81 @@
+id,type,subtype,parent_id,parent_word,word,meaning,part_of_speech,formality,notes,tags
+,,,,,집,house / home,noun,neutral,,essential places beginner
+,child,sentence,,집,집에 가고 싶어요.,I want to go home.,,neutral,,
+,child,sentence,,집,집이 어디예요?,Where is your home?,,neutral,,
+,,,,,학교,school (general),noun,neutral,,essential places beginner
+,child,sentence,,학교,학교에 걸어서 가요.,I walk to school.,,neutral,,
+,,,,,대학교,university / college,noun,neutral,,places education beginner
+,,,,,유치원,kindergarten,noun,neutral,,places education beginner
+,,,,,초등학교,elementary school,noun,neutral,,places education beginner
+,,,,,중학교,middle school / junior high,noun,neutral,,places education beginner
+,,,,,고등학교,high school,noun,neutral,,places education beginner
+,,,,,병원,hospital,noun,neutral,,essential places health beginner
+,child,sentence,,병원,병원에 가야 해요.,I need to go to the hospital.,,neutral,,
+,,,,,약국,pharmacy / drugstore,noun,neutral,,places health beginner
+,,,,,은행,bank,noun,neutral,,essential places beginner
+,,,,,우체국,post office,noun,neutral,,places beginner
+,,,,,경찰서,police station,noun,neutral,,places beginner
+,,,,,소방서,fire station,noun,neutral,,places beginner
+,,,,,도서관,library,noun,neutral,,essential places beginner
+,child,sentence,,도서관,도서관에서 공부해요.,I study at the library.,,neutral,,
+,,,,,공원,park,noun,neutral,,essential places beginner
+,child,sentence,,공원,공원에서 산책해요.,I take a walk in the park.,,neutral,,
+,,,,,시장,market (traditional),noun,neutral,Traditional open market,essential places shopping beginner
+,,,,,마트,supermarket / mart,noun,neutral,Modern supermarket,essential places shopping beginner
+,,,,,편의점,convenience store,noun,neutral,24-hour convenience stores are everywhere in Korea,essential places shopping beginner
+,child,sentence,,편의점,편의점에서 컵라면을 샀어요.,I bought cup noodles at the convenience store.,,neutral,,
+,,,,,백화점,department store,noun,neutral,,places shopping beginner
+,,,,,식당,restaurant,noun,neutral,,essential places food beginner
+,,,,,카페,café / coffee shop,noun,neutral,Korea has an extremely high density of cafés,essential places beginner
+,child,sentence,,카페,카페에서 공부해요.,I study at a café.,,neutral,,
+,,,,,영화관,movie theater / cinema,noun,neutral,,places entertainment beginner
+,,,,,헬스장,gym / fitness center,noun,neutral,,places sports beginner
+,,,,,수영장,swimming pool,noun,neutral,,places sports beginner
+,,,,,호텔,hotel,noun,neutral,,places travel beginner
+,,,,,공항,airport,noun,neutral,,essential places travel beginner
+,child,sentence,,공항,공항에 언제 도착해요?,When do you arrive at the airport?,,neutral,,
+,,,,,역,station (train / subway),noun,neutral,,essential places transport beginner
+,child,sentence,,역,다음 역에서 내려요.,I get off at the next station.,,neutral,,
+,,,,,버스 정류장,bus stop,noun,neutral,,places transport beginner
+,,,,,박물관,museum,noun,neutral,,places culture beginner
+,,,,,미술관,art gallery / art museum,noun,neutral,,places culture beginner
+,,,,,교회,church,noun,neutral,,places beginner
+,,,,,절,Buddhist temple,noun,neutral,Many important temples throughout Korea,places culture essential-korean beginner
+,,,,,버스,bus,noun,neutral,,essential transport beginner
+,child,sentence,,버스,버스를 타고 가요.,I go by bus.,,neutral,,
+,,,,,지하철,subway / metro,noun,neutral,Seoul has one of the best subway systems in the world,essential transport beginner
+,child,sentence,,지하철,지하철 몇 호선 타요?,Which subway line do you take?,,neutral,,
+,,,,,택시,taxi,noun,neutral,,essential transport beginner
+,child,sentence,,택시,택시 불러줄게요.,I'll call a taxi for you.,,neutral,,
+,,,,,기차,train,noun,neutral,,transport beginner
+,,,,,비행기,airplane,noun,neutral,,transport travel beginner
+,child,sentence,,비행기,비행기로 얼마나 걸려요?,How long does it take by plane?,,neutral,,
+,,,,,배,ship / boat,noun,neutral,Also means 'stomach',transport travel beginner
+,,,,,자전거,bicycle,noun,neutral,,transport beginner
+,,,,,자동차,car / automobile (formal),noun,neutral,,transport beginner
+,,,,,차,car (casual) / tea,noun,neutral,Context determines meaning,transport beginner
+,,,,,오토바이,motorcycle,noun,neutral,,transport beginner
+,,,,,타다,to ride / to board (transport),verb,neutral,,essential transport beginner
+,child,sentence,,타다,지하철을 타요.,I ride the subway.,,neutral,,
+,,,,,내리다,to get off / to disembark,verb,neutral,,essential transport beginner
+,child,sentence,,내리다,여기서 내려요.,I get off here.,,neutral,,
+,,,,,갈아타다,to transfer (transport),verb,neutral,,transport beginner
+,child,sentence,,갈아타다,2호선으로 갈아타세요.,Transfer to Line 2.,,neutral,,
+,,,,,출발하다,to depart,verb,neutral,,transport travel beginner
+,,,,,도착하다,to arrive,verb,neutral,,essential transport travel beginner
+,child,sentence,,도착하다,서울역에 도착했어요.,I arrived at Seoul Station.,,neutral,,
+,,,,,예약하다,to reserve / to book,verb,neutral,,transport travel beginner
+,,,,,왼쪽,left (direction),noun,neutral,,essential directions beginner
+,child,sentence,,왼쪽,왼쪽으로 가세요.,Go to the left.,,neutral,,
+,,,,,오른쪽,right (direction),noun,neutral,,essential directions beginner
+,,,,,앞,front / ahead,noun,neutral,,essential directions beginner
+,,,,,뒤,behind / back,noun,neutral,,essential directions beginner
+,,,,,위,above / up / top,noun,neutral,,essential directions beginner
+,,,,,아래,below / down / bottom,noun,neutral,,essential directions beginner
+,,,,,옆,side / next to,noun,neutral,,essential directions beginner
+,child,sentence,,옆,은행 옆에 카페가 있어요.,There's a café next to the bank.,,neutral,,
+,,,,,근처,nearby / in the vicinity,noun,neutral,,essential directions beginner
+,child,sentence,,근처,근처에 편의점이 있어요?,Is there a convenience store nearby?,,neutral,,
+,,,,,길,road / street / way,noun,neutral,,essential directions beginner
+,,,,,지도,map,noun,neutral,,transport directions beginner
+,,,,,직진,going straight,noun,neutral,e.g. 직진하세요 (Go straight),directions beginner

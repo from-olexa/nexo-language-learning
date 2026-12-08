@@ -1,0 +1,80 @@
+id,type,subtype,parent_id,parent_word,word,meaning,part_of_speech,formality,notes,tags
+,,,,,가르치다,to teach,verb,neutral,,essential verbs education intermediate
+,child,sentence,,가르치다,한국어를 가르치고 있어요.,I am teaching Korean.,,neutral,,
+,,,,,배우다,to learn,verb,neutral,,essential verbs education intermediate
+,child,sentence,,배우다,요즘 피아노를 배우고 있어요.,I am learning piano these days.,,neutral,,
+,,,,,이해하다,to understand,verb,neutral,,essential verbs intermediate
+,child,sentence,,이해하다,무슨 뜻인지 이해 못 했어요.,I couldn't understand what it means.,,neutral,,
+,,,,,설명하다,to explain,verb,neutral,,essential verbs intermediate
+,child,sentence,,설명하다,다시 설명해 주실 수 있어요?,Could you explain it again?,,formal,,
+,,,,,확인하다,to confirm / to check / to verify,verb,neutral,,essential verbs intermediate
+,child,sentence,,확인하다,예약을 확인하고 싶어요.,I want to confirm my reservation.,,neutral,,
+,,,,,준비하다,to prepare,verb,neutral,,essential verbs intermediate
+,child,sentence,,준비하다,시험을 준비하고 있어요.,I am preparing for the exam.,,neutral,,
+,,,,,시작하다,to start / to begin,verb,neutral,,essential verbs intermediate
+,child,sentence,,시작하다,새 프로젝트를 시작했어요.,I started a new project.,,neutral,,
+,,,,,끝내다,to finish / to complete (transitive),verb,neutral,,essential verbs intermediate
+,child,sentence,,끝내다,숙제를 끝냈어요.,I finished my homework.,,neutral,,
+,,,,,끝나다,to end / to finish (intransitive),verb,neutral,끝내다 vs 끝나다: transitive vs intransitive,essential verbs intermediate
+,child,sentence,,끝나다,수업이 끝났어요.,Class has ended.,,neutral,,
+,,,,,계속하다,to continue,verb,neutral,,essential verbs intermediate
+,child,sentence,,계속하다,계속 연습해야 해요.,You need to continue practicing.,,neutral,,
+,,,,,바꾸다,to change / to switch / to exchange,verb,neutral,,essential verbs intermediate
+,child,sentence,,바꾸다,생각을 바꿨어요.,I changed my mind.,,neutral,,
+,,,,,결정하다,to decide,verb,neutral,,essential verbs intermediate
+,child,sentence,,결정하다,아직 결정 못 했어요.,I haven't decided yet.,,neutral,,
+,,,,,선택하다,to choose / to select,verb,neutral,,essential verbs intermediate
+,child,sentence,,선택하다,어떤 걸 선택할 거예요?,Which one will you choose?,,neutral,,
+,,,,,포함하다,to include,verb,neutral,,verbs intermediate
+,,,,,제외하다,to exclude,verb,neutral,,verbs intermediate
+,,,,,비교하다,to compare,verb,neutral,,essential verbs intermediate
+,child,sentence,,비교하다,두 제품을 비교해 봐요.,Let's compare the two products.,,neutral,,
+,,,,,물어보다,to ask (a question),verb,neutral,More natural than 질문하다 in speech,essential verbs intermediate
+,child,sentence,,물어보다,뭐든지 물어봐도 돼요.,You can ask anything.,,neutral,,
+,,,,,대답하다,to answer / to reply,verb,neutral,,essential verbs intermediate
+,,,,,부탁하다,to request / to ask a favor,verb,neutral,,essential verbs intermediate
+,child,sentence,,부탁하다,부탁드려도 될까요?,May I ask you a favor?,,formal,,
+,,,,,거절하다,to refuse / to decline,verb,neutral,,verbs intermediate
+,child,sentence,,거절하다,정중하게 거절했어요.,I declined politely.,,neutral,,
+,,,,,동의하다,to agree,verb,neutral,,essential verbs intermediate
+,child,sentence,,동의하다,저도 동의해요.,I agree too.,,neutral,,
+,,,,,반대하다,to oppose / to object,verb,neutral,,verbs intermediate
+,child,sentence,,반대하다,왜 반대해요?,Why do you oppose?,,neutral,,
+,,,,,믿다,to believe / to trust,verb,neutral,,essential verbs intermediate
+,child,sentence,,믿다,당신을 믿어요.,I trust you.,,neutral,,
+,,,,,의심하다,to doubt / to suspect,verb,neutral,,verbs intermediate
+,,,,,느끼다,to feel / to sense,verb,neutral,,essential verbs intermediate
+,child,sentence,,느끼다,행복함을 느껴요.,I feel happiness.,,neutral,,
+,,,,,생각하다,to think / to consider,verb,neutral,,essential verbs intermediate
+,child,sentence,,생각하다,어떻게 생각해요?,What do you think?,,neutral,,
+,,,,,기억하다,to remember / to recall,verb,neutral,,essential verbs intermediate
+,child,sentence,,기억하다,그 날을 기억해요.,I remember that day.,,neutral,,
+,,,,,잊다,to forget,verb,neutral,,essential verbs intermediate
+,child,sentence,,잊다,이름을 잊어버렸어요.,I forgot the name.,,neutral,,
+,,,,,기대하다,to expect / to look forward to,verb,neutral,,verbs intermediate
+,child,sentence,,기대하다,좋은 결과를 기대해요.,I look forward to good results.,,neutral,,
+,,,,,걱정하다,to worry,verb,neutral,,essential verbs intermediate
+,child,sentence,,걱정하다,너무 걱정하지 마세요.,Please don't worry too much.,,neutral,,
+,,,,,노력하다,to make an effort / to try hard,verb,neutral,,essential verbs intermediate
+,child,sentence,,노력하다,더 열심히 노력할게요.,I will try harder.,,neutral,,
+,,,,,성공하다,to succeed,verb,neutral,,verbs intermediate
+,child,sentence,,성공하다,목표를 달성하고 성공했어요.,I achieved my goal and succeeded.,,neutral,,
+,,,,,실패하다,to fail,verb,neutral,,verbs intermediate
+,child,sentence,,실패하다,실패해도 괜찮아요.,It's okay to fail.,,neutral,,
+,,,,,포기하다,to give up / to abandon,verb,neutral,,essential verbs intermediate
+,child,sentence,,포기하다,절대 포기하지 마세요.,Never give up.,,neutral,,
+,,,,,도망치다,to run away / to escape,verb,neutral,,verbs intermediate
+,,,,,숨다,to hide,verb,neutral,,verbs intermediate
+,,,,,싸우다,to fight / to argue,verb,neutral,,essential verbs intermediate
+,child,sentence,,싸우다,왜 싸웠어요?,Why did you fight?,,neutral,,
+,,,,,화해하다,to make up / to reconcile,verb,neutral,,verbs intermediate
+,child,sentence,,화해하다,화해하고 싶어요.,I want to make up.,,neutral,,
+,,,,,사과하다,to apologize,verb,neutral,,essential verbs intermediate
+,child,sentence,,사과하다,진심으로 사과해요.,I sincerely apologize.,,neutral,,
+,,,,,용서하다,to forgive,verb,neutral,,essential verbs intermediate
+,child,sentence,,용서하다,용서해 주세요.,Please forgive me.,,neutral,,
+,,,,,결혼하다,to get married,verb,neutral,,essential verbs intermediate
+,child,sentence,,결혼하다,언제 결혼할 거예요?,When will you get married?,,neutral,,
+,,,,,이혼하다,to get divorced,verb,neutral,,verbs intermediate
+,,,,,이사하다,to move (house),verb,neutral,,verbs intermediate
+,child,sentence,,이사하다,지난달에 이사했어요.,I moved last month.,,neutral,,

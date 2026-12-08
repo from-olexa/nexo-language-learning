@@ -1,0 +1,71 @@
+id,type,subtype,parent_id,parent_word,word,meaning,part_of_speech,formality,notes,tags
+,,,,,날씨,weather,noun,neutral,,essential weather beginner
+,child,sentence,,날씨,오늘 날씨가 어때요?,How is the weather today?,,neutral,,
+,,,,,온도,temperature,noun,neutral,,weather beginner
+,child,sentence,,온도,오늘 몇 도예요?,What is the temperature today?,,neutral,,
+,,,,,덥다,to be hot (weather/person),adjective,neutral,Irregular adjective: 덥다 → 더워요,essential weather beginner
+,child,sentence,,덥다,오늘 너무 더워요.,It's too hot today.,,neutral,,
+,,,,,춥다,to be cold (weather/person),adjective,neutral,Irregular adjective: 춥다 → 추워요,essential weather beginner
+,child,sentence,,춥다,밖이 너무 추워요.,It's very cold outside.,,neutral,,
+,,,,,따뜻하다,to be warm,adjective,neutral,,essential weather beginner
+,child,sentence,,따뜻하다,오늘 따뜻해요.,It's warm today.,,neutral,,
+,,,,,시원하다,to be cool / refreshing,adjective,neutral,Different from 차갑다 (physically cold to touch),essential weather beginner
+,child,sentence,,시원하다,바람이 시원해요.,The wind is refreshing.,,neutral,,
+,,,,,맑다,to be clear / sunny,adjective,neutral,,weather beginner
+,child,sentence,,맑다,오늘 날씨가 맑아요.,The weather is clear today.,,neutral,,
+,,,,,흐리다,to be cloudy / overcast,adjective,neutral,,weather beginner
+,child,sentence,,흐리다,하늘이 흐려요.,The sky is overcast.,,neutral,,
+,,,,,비,rain,noun,neutral,,essential weather beginner
+,child,sentence,,비,비가 와요.,It's raining. (lit. Rain comes.),,neutral,,
+,,,,,눈,snow / eyes,noun,neutral,Context determines meaning,essential weather beginner
+,child,sentence,,눈,눈이 와요.,It's snowing. (lit. Snow comes.),,neutral,,
+,,,,,바람,wind,noun,neutral,,essential weather beginner
+,child,sentence,,바람,바람이 많이 불어요.,The wind is blowing strongly.,,neutral,,
+,,,,,폭풍,storm,noun,neutral,,weather beginner
+,,,,,태풍,typhoon,noun,neutral,Korea is hit by typhoons in summer/fall,weather beginner
+,,,,,번개,lightning,noun,neutral,,weather beginner
+,,,,,천둥,thunder,noun,neutral,,weather beginner
+,,,,,안개,fog / mist,noun,neutral,,weather beginner
+,child,sentence,,안개,오늘 안개가 심해요.,The fog is heavy today.,,neutral,,
+,,,,,무지개,rainbow,noun,neutral,,weather beginner
+,child,sentence,,무지개,비 온 후에 무지개가 떴어요.,A rainbow appeared after the rain.,,neutral,,
+,,,,,미세먼지,fine dust / particulate matter (PM2.5),noun,neutral,Serious air quality issue in Korea from China dust,weather essential-korean beginner
+,child,sentence,,미세먼지,오늘 미세먼지가 심해요.,The fine dust is bad today.,,neutral,,
+,,,,,습하다,to be humid,adjective,neutral,,weather beginner
+,child,sentence,,습하다,여름에 덥고 습해요.,It's hot and humid in summer.,,neutral,,
+,,,,,건조하다,to be dry,adjective,neutral,,weather beginner
+,,,,,하늘,sky,noun,neutral,,essential nature beginner
+,child,sentence,,하늘,하늘이 파래요.,The sky is blue.,,neutral,,
+,,,,,태양,sun,noun,neutral,Also 해 (more casual/natural in speech),essential nature beginner
+,,,,,해,sun (casual) / year,noun,neutral,More natural in everyday speech than 태양,nature beginner
+,child,sentence,,해,해가 뜨고 있어요.,The sun is rising.,,neutral,,
+,,,,,달,moon,noun,neutral,,essential nature beginner
+,child,sentence,,달,달이 예뻐요.,The moon is beautiful.,,neutral,,
+,,,,,별,star,noun,neutral,,essential nature beginner
+,child,sentence,,별,별이 많이 보여요.,Many stars are visible.,,neutral,,
+,,,,,구름,cloud,noun,neutral,,weather nature beginner
+,child,sentence,,구름,구름이 많아요.,There are many clouds.,,neutral,,
+,,,,,산,mountain,noun,neutral,Korea is about 70% mountainous,essential nature beginner
+,child,sentence,,산,산에 올라가고 싶어요.,I want to climb a mountain.,,neutral,,
+,,,,,바다,sea / ocean,noun,neutral,,essential nature beginner
+,child,sentence,,바다,바다에 가고 싶어요.,I want to go to the sea.,,neutral,,
+,,,,,강,river,noun,neutral,,essential nature beginner
+,child,sentence,,강,한강에서 자전거를 탔어요.,I rode a bicycle along the Han River.,,neutral,,
+,,,,,호수,lake,noun,neutral,,nature beginner
+,,,,,섬,island,noun,neutral,Korea's largest island is Jeju-do,nature beginner
+,,,,,해변,beach,noun,neutral,,nature beginner
+,child,sentence,,해변,해변에서 산책했어요.,I took a walk on the beach.,,neutral,,
+,,,,,숲,forest,noun,neutral,,nature beginner
+,,,,,나무,tree,noun,neutral,,essential nature beginner
+,child,sentence,,나무,나무 아래서 쉬어요.,I rest under the tree.,,neutral,,
+,,,,,꽃,flower,noun,neutral,,essential nature beginner
+,child,sentence,,꽃,꽃이 예뻐요.,The flowers are pretty.,,neutral,,
+,,,,,잔디,lawn / grass,noun,neutral,,nature beginner
+,,,,,동물,animal,noun,neutral,,essential nature beginner
+,,,,,강아지,puppy / dog (cute/informal),noun,neutral,더 일반적으로 쓰임보다 개,essential nature animals beginner
+,child,sentence,,강아지,강아지가 귀여워요.,The puppy is cute.,,neutral,,
+,,,,,고양이,cat,noun,neutral,,essential nature animals beginner
+,,,,,새,bird,noun,neutral,,nature animals beginner
+,,,,,물고기,fish (living fish),noun,neutral,Different from 생선 which is fish as food,nature animals beginner
+,,,,,곤충,insect / bug,noun,neutral,,nature beginner
+,,,,,모기,mosquito,noun,neutral,Common in Korean summers,nature animals beginner

@@ -1,0 +1,72 @@
+id,type,subtype,parent_id,parent_word,word,meaning,part_of_speech,formality,notes,tags
+,,,,,직업,job / occupation,noun,neutral,,essential work intermediate
+,child,sentence,,직업,직업이 뭐예요?,What is your job?,,neutral,,
+,,,,,회사,company / office,noun,neutral,,essential work intermediate
+,child,sentence,,회사,어느 회사에 다녀요?,Which company do you work at?,,neutral,,
+,,,,,직원,employee / staff member,noun,neutral,,work intermediate
+,,,,,상사,boss / superior,noun,neutral,,work intermediate
+,child,sentence,,상사,상사와 사이가 좋아요.,I have a good relationship with my boss.,,neutral,,
+,,,,,동료,colleague / coworker,noun,neutral,,essential work intermediate
+,child,sentence,,동료,동료들과 점심을 먹어요.,I eat lunch with my colleagues.,,neutral,,
+,,,,,부하직원,subordinate / junior staff,noun,neutral,,work intermediate
+,,,,,사장,company president / CEO / boss (of small business),noun,neutral,,work intermediate
+,,,,,팀장,team leader,noun,neutral,,work intermediate
+,,,,,출근하다,to commute to work / to go to work,verb,neutral,,essential work intermediate
+,child,sentence,,출근하다,아침 아홉 시에 출근해요.,I go to work at nine in the morning.,,neutral,,
+,,,,,퇴근하다,to leave work / to clock out,verb,neutral,,essential work intermediate
+,child,sentence,,퇴근하다,오늘 일찍 퇴근했어요.,I left work early today.,,neutral,,
+,,,,,업무,work duties / task / business,noun,neutral,,essential work intermediate
+,child,sentence,,업무,업무가 많아요.,There is a lot of work.,,neutral,,
+,,,,,프로젝트,project,noun,neutral,,essential work intermediate
+,child,sentence,,프로젝트,새 프로젝트를 맡았어요.,I was assigned a new project.,,neutral,,
+,,,,,회의,meeting,noun,neutral,,essential work intermediate
+,child,sentence,,회의,오후에 회의가 있어요.,There is a meeting in the afternoon.,,neutral,,
+,,,,,발표,presentation / announcement,noun,neutral,,essential work intermediate
+,child,sentence,,발표,내일 발표가 있어요.,I have a presentation tomorrow.,,neutral,,
+,,,,,보고서,report,noun,neutral,,work intermediate
+,child,sentence,,보고서,보고서를 제출했어요.,I submitted the report.,,neutral,,
+,,,,,마감,deadline,noun,neutral,,essential work intermediate
+,child,sentence,,마감,마감이 언제예요?,When is the deadline?,,neutral,,
+,,,,,월급,monthly salary,noun,neutral,,work intermediate
+,child,sentence,,월급,이번 달 월급이 들어왔어요.,This month's salary came in.,,neutral,,
+,,,,,연봉,annual salary,noun,neutral,,work intermediate
+,child,sentence,,연봉,연봉 협상을 했어요.,I negotiated my annual salary.,,neutral,,
+,,,,,야근,overtime work / working late,noun,neutral,A significant aspect of Korean work culture,work essential-korean intermediate
+,child,sentence,,야근,야근이 많아서 힘들어요.,It's tough because there's a lot of overtime.,,neutral,,
+,,,,,휴가,vacation / leave,noun,neutral,,essential work intermediate
+,child,sentence,,휴가,다음 주에 휴가를 써요.,I'm taking vacation next week.,,neutral,,
+,,,,,면접,job interview,noun,neutral,,essential work intermediate
+,child,sentence,,면접,내일 면접이 있어요.,I have a job interview tomorrow.,,neutral,,
+,,,,,이력서,resume / CV,noun,neutral,,work intermediate
+,child,sentence,,이력서,이력서를 보냈어요.,I sent my resume.,,neutral,,
+,,,,,지원하다,to apply (for a job / school),verb,neutral,,essential work education intermediate
+,child,sentence,,지원하다,그 회사에 지원했어요.,I applied to that company.,,neutral,,
+,,,,,합격하다,to pass (exam or interview),verb,neutral,,essential work education intermediate
+,child,sentence,,합격하다,시험에 합격했어요!,I passed the exam!,,neutral,,
+,,,,,불합격하다,to fail (exam or interview),verb,neutral,,work education intermediate
+,,,,,해고되다,to be fired / laid off,verb,neutral,,work intermediate
+,,,,,사직하다,to resign,verb,neutral,,work intermediate
+,child,sentence,,사직하다,회사를 사직했어요.,I resigned from the company.,,neutral,,
+,,,,,공부,study,noun,neutral,,essential education intermediate
+,child,sentence,,공부,한국어 공부가 재미있어요.,Studying Korean is fun.,,neutral,,
+,,,,,시험,exam / test,noun,neutral,,essential education intermediate
+,child,sentence,,시험,시험 잘 봤어요?,Did you do well on the exam?,,neutral,,
+,,,,,수업,class / lesson,noun,neutral,,essential education intermediate
+,child,sentence,,수업,수업이 몇 시에 시작해요?,What time does class start?,,neutral,,
+,,,,,과목,subject / course,noun,neutral,,education intermediate
+,child,sentence,,과목,어떤 과목을 좋아해요?,What subject do you like?,,neutral,,
+,,,,,성적,grades / academic results,noun,neutral,,education intermediate
+,child,sentence,,성적,이번 학기 성적이 좋아요.,My grades this semester are good.,,neutral,,
+,,,,,졸업하다,to graduate,verb,neutral,,essential education intermediate
+,child,sentence,,졸업하다,대학교를 졸업했어요.,I graduated from university.,,neutral,,
+,,,,,입학하다,to enter / to enroll (school),verb,neutral,,education intermediate
+,child,sentence,,입학하다,서울대학교에 입학했어요.,I enrolled at Seoul National University.,,neutral,,
+,,,,,장학금,scholarship,noun,neutral,,education intermediate
+,child,sentence,,장학금,장학금을 받았어요.,I received a scholarship.,,neutral,,
+,,,,,논문,thesis / dissertation / paper,noun,neutral,,education intermediate
+,child,sentence,,논문,논문을 쓰고 있어요.,I am writing my thesis.,,neutral,,
+,,,,,교수,professor,noun,neutral,,education intermediate
+,,,,,강사,instructor / lecturer,noun,neutral,,education intermediate
+,,,,,학생,student,noun,neutral,,essential education intermediate
+,,,,,전공,major (field of study),noun,neutral,,essential education intermediate
+,child,sentence,,전공,전공이 뭐예요?,What is your major?,,neutral,,

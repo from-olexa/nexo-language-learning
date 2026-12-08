@@ -1,0 +1,62 @@
+id,type,subtype,parent_id,parent_word,word,meaning,part_of_speech,formality,notes,tags
+,,,,,영,zero (sino-Korean),number,neutral,Used in phone numbers and math,numbers sino-korean beginner
+,,,,,일,one (sino-Korean),number,neutral,Used for dates / money / minutes,numbers sino-korean beginner
+,,,,,이,two (sino-Korean),number,neutral,,numbers sino-korean beginner
+,,,,,삼,three (sino-Korean),number,neutral,,numbers sino-korean beginner
+,,,,,사,four (sino-Korean),number,neutral,,numbers sino-korean beginner
+,,,,,오,five (sino-Korean),number,neutral,,numbers sino-korean beginner
+,,,,,육,six (sino-Korean),number,neutral,,numbers sino-korean beginner
+,,,,,칠,seven (sino-Korean),number,neutral,,numbers sino-korean beginner
+,,,,,팔,eight (sino-Korean),number,neutral,,numbers sino-korean beginner
+,,,,,구,nine (sino-Korean),number,neutral,,numbers sino-korean beginner
+,,,,,십,ten (sino-Korean),number,neutral,,numbers sino-korean beginner
+,,,,,십일,eleven (sino-Korean),number,neutral,,numbers sino-korean beginner
+,,,,,십이,twelve (sino-Korean),number,neutral,,numbers sino-korean beginner
+,,,,,이십,twenty (sino-Korean),number,neutral,,numbers sino-korean beginner
+,,,,,삼십,thirty (sino-Korean),number,neutral,,numbers sino-korean beginner
+,,,,,사십,forty (sino-Korean),number,neutral,,numbers sino-korean beginner
+,,,,,오십,fifty (sino-Korean),number,neutral,,numbers sino-korean beginner
+,,,,,백,one hundred (sino-Korean),number,neutral,,numbers sino-korean beginner
+,,,,,천,one thousand (sino-Korean),number,neutral,,numbers sino-korean beginner
+,,,,,만,ten thousand (sino-Korean),number,neutral,Very common in prices (e.g. 만 원),numbers sino-korean beginner
+,,,,,억,one hundred million (sino-Korean),number,neutral,,numbers sino-korean beginner
+,,,,,하나,one (native Korean),number,neutral,Used for counting objects and age (한 before noun),numbers native-korean beginner
+,child,sentence,,하나,사과 하나 주세요.,Please give me one apple.,,neutral,,
+,,,,,둘,two (native Korean),number,neutral,Used for counting objects (두 before noun),numbers native-korean beginner
+,,,,,셋,three (native Korean),number,neutral,Used for counting objects (세 before noun),numbers native-korean beginner
+,,,,,넷,four (native Korean),number,neutral,Used for counting objects (네 before noun),numbers native-korean beginner
+,,,,,다섯,five (native Korean),number,neutral,,numbers native-korean beginner
+,,,,,여섯,six (native Korean),number,neutral,,numbers native-korean beginner
+,,,,,일곱,seven (native Korean),number,neutral,,numbers native-korean beginner
+,,,,,여덟,eight (native Korean),number,neutral,,numbers native-korean beginner
+,,,,,아홉,nine (native Korean),number,neutral,,numbers native-korean beginner
+,,,,,열,ten (native Korean),number,neutral,,numbers native-korean beginner
+,,,,,열하나,eleven (native Korean),number,neutral,,numbers native-korean beginner
+,,,,,열둘,twelve (native Korean),number,neutral,,numbers native-korean beginner
+,,,,,스물,twenty (native Korean),number,neutral,,numbers native-korean beginner
+,,,,,서른,thirty (native Korean),number,neutral,,numbers native-korean beginner
+,,,,,마흔,forty (native Korean),number,neutral,,numbers native-korean beginner
+,,,,,쉰,fifty (native Korean),number,neutral,,numbers native-korean beginner
+,,,,,예순,sixty (native Korean),number,neutral,,numbers native-korean beginner
+,,,,,일흔,seventy (native Korean),number,neutral,,numbers native-korean beginner
+,,,,,여든,eighty (native Korean),number,neutral,,numbers native-korean beginner
+,,,,,아흔,ninety (native Korean),number,neutral,,numbers native-korean beginner
+,,,,,첫 번째,first (ordinal),adjective,neutral,,numbers ordinal beginner
+,,,,,두 번째,second (ordinal),adjective,neutral,,numbers ordinal beginner
+,,,,,세 번째,third (ordinal),adjective,neutral,,numbers ordinal beginner
+,,,,,네 번째,fourth (ordinal),adjective,neutral,,numbers ordinal beginner
+,,,,,개,counter for general objects,counter,neutral,e.g. 사과 두 개 (two apples),numbers counters beginner
+,child,sentence,,개,물 한 개 주세요.,Please give me one bottle of water.,,neutral,,
+,,,,,명,counter for people,counter,neutral,e.g. 학생 세 명 (three students),numbers counters beginner
+,child,sentence,,명,우리 반에 학생이 열 명 있어요.,There are ten students in our class.,,neutral,,
+,,,,,권,counter for books,counter,neutral,e.g. 책 두 권 (two books),numbers counters beginner
+,,,,,병,counter for bottles,counter,neutral,e.g. 맥주 한 병 (one bottle of beer),numbers counters beginner
+,,,,,잔,counter for cups / glasses,counter,neutral,e.g. 커피 한 잔 (one cup of coffee),numbers counters beginner
+,child,sentence,,잔,커피 두 잔 주세요.,Please give me two cups of coffee.,,neutral,,
+,,,,,장,counter for flat things (paper / tickets),counter,neutral,e.g. 종이 세 장 (three sheets of paper),numbers counters beginner
+,,,,,번,counter for times / turns,counter,neutral,e.g. 한 번 (one time / once),numbers counters beginner
+,,,,,살,counter for age (native Korean),counter,neutral,e.g. 스무 살 (twenty years old),numbers counters beginner
+,child,sentence,,살,저는 스물다섯 살이에요.,I am twenty-five years old.,,neutral,,
+,,,,,시,o'clock / hour (sino-Korean used for telling time),counter,neutral,e.g. 두 시 (two o'clock),numbers time beginner
+,child,sentence,,시,지금 몇 시예요?,What time is it now?,,neutral,,
+,,,,,분,minute (also: sino-Korean number component),counter,neutral,e.g. 삼십 분 (thirty minutes),numbers time beginner

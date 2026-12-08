@@ -1,0 +1,69 @@
+id,type,subtype,parent_id,parent_word,word,meaning,part_of_speech,formality,notes,tags
+,,,,,음식,food,noun,neutral,,essential food beginner
+,,,,,밥,cooked rice / meal,noun,neutral,Core word — also means meal in general,essential food beginner
+,child,sentence,,밥,밥 먹었어요?,Have you eaten? (common greeting),neutral,,
+,child,sentence,,밥,밥을 같이 먹을까요?,Shall we eat together?,,neutral,,
+,,,,,국,soup (watery),noun,neutral,Less thick than 찌개,food beginner
+,,,,,찌개,stew (thick soup),noun,neutral,Thicker than 국; very common in Korean meals,food beginner
+,,,,,반찬,side dishes,noun,neutral,Small dishes served alongside rice in Korean meals,food essential-korean beginner
+,,,,,김치,kimchi (fermented spicy vegetables),noun,neutral,Most iconic Korean food; usually cabbage,food essential-korean beginner
+,child,sentence,,김치,김치 좋아해요?,Do you like kimchi?,,neutral,,
+,,,,,비빔밥,bibimbap (mixed rice bowl with vegetables),noun,neutral,Topped with gochujang sauce and egg,food essential-korean beginner
+,child,sentence,,비빔밥,비빔밥 주세요.,Please give me bibimbap.,,neutral,,
+,,,,,불고기,bulgogi (marinated grilled beef),noun,neutral,One of the most popular Korean meat dishes,food essential-korean beginner
+,,,,,삼겹살,samgyeopsal (grilled pork belly),noun,neutral,Very popular for social dining; grilled at table,food essential-korean beginner
+,child,sentence,,삼겹살,삼겹살 먹으러 갈까요?,Shall we go eat samgyeopsal?,,neutral,,
+,,,,,갈비,galbi (ribs; beef or pork),noun,neutral,,food essential-korean beginner
+,,,,,떡볶이,tteokbokki (spicy rice cake dish),noun,neutral,Popular street food,food essential-korean beginner
+,,,,,순두부찌개,soft tofu stew,noun,neutral,Spicy stew with soft tofu,food essential-korean beginner
+,,,,,된장찌개,doenjang jjigae (fermented soybean paste stew),noun,neutral,Everyday Korean comfort food,food essential-korean beginner
+,,,,,김치찌개,kimchi jjigae (kimchi stew),noun,neutral,,food essential-korean beginner
+,,,,,라면,ramyeon (instant noodles),noun,neutral,Korean instant noodles; different from Japanese ramen,food essential-korean beginner
+,child,sentence,,라면,라면 끓여 줄게요.,I will cook ramyeon for you.,,informal,,
+,,,,,냉면,naengmyeon (cold noodles),noun,neutral,Popular in summer; from North Korea originally,food essential-korean beginner
+,,,,,삼계탕,samgyetang (ginseng chicken soup),noun,neutral,Eaten especially in summer for energy,food essential-korean beginner
+,,,,,파전,pajeon (green onion pancake),noun,neutral,Popular with makgeolli,food essential-korean beginner
+,,,,,김밥,gimbap (Korean rice roll),noun,neutral,Seaweed-wrapped rice rolls; Korean lunchbox staple,food essential-korean beginner
+,child,sentence,,김밥,김밥 한 줄 주세요.,Please give me one roll of gimbap.,,neutral,,
+,,,,,떡,tteok (Korean rice cake),noun,neutral,Used in many dishes and for special occasions,food essential-korean beginner
+,,,,,만두,mandu (Korean dumpling),noun,neutral,Steamed / fried / in soup,food essential-korean beginner
+,,,,,순대,sundae (Korean blood sausage),noun,neutral,Popular street food,food essential-korean beginner
+,,,,,고기,meat (general),noun,neutral,,essential food beginner
+,,,,,생선,fish (as food),noun,neutral,,essential food beginner
+,,,,,야채,vegetables,noun,neutral,,essential food beginner
+,,,,,과일,fruit,noun,neutral,,essential food beginner
+,child,sentence,,과일,어떤 과일을 좋아해요?,What fruit do you like?,,neutral,,
+,,,,,빵,bread,noun,neutral,,essential food beginner
+,,,,,달걀,egg,noun,neutral,Also spelled 계란 (더 많이 쓰이는 표현),essential food beginner
+,,,,,두부,tofu,noun,neutral,,food beginner
+,,,,,쌀,rice (uncooked),noun,neutral,Different from 밥 which is cooked rice,food beginner
+,,,,,설탕,sugar,noun,neutral,,food cooking beginner
+,,,,,소금,salt,noun,neutral,,food cooking beginner
+,,,,,간장,soy sauce,noun,neutral,,food cooking essential-korean beginner
+,,,,,고추장,gochujang (red pepper paste),noun,neutral,Staple of Korean cooking; spicy and savory,food cooking essential-korean beginner
+,,,,,된장,doenjang (fermented soybean paste),noun,neutral,,food cooking essential-korean beginner
+,,,,,참기름,sesame oil,noun,neutral,Used extensively in Korean cooking,food cooking essential-korean beginner
+,,,,,물,water,noun,neutral,,essential drinks beginner
+,child,sentence,,물,물 한 잔 주세요.,Please give me a glass of water.,,neutral,,
+,,,,,차,tea,noun,neutral,Also means 'car' — different context,essential drinks beginner
+,,,,,커피,coffee,noun,neutral,Koreans are huge coffee drinkers,essential drinks beginner
+,child,sentence,,커피,커피 마실래요?,Would you like to drink coffee?,,neutral,,
+,,,,,녹차,green tea,noun,neutral,,drinks beginner
+,,,,,주스,juice,noun,neutral,,essential drinks beginner
+,,,,,우유,milk,noun,neutral,,essential drinks beginner
+,,,,,맥주,beer,noun,neutral,,drinks beginner
+,child,sentence,,맥주,맥주 한 병 주세요.,Please give me one bottle of beer.,,neutral,,
+,,,,,소주,soju (Korean distilled spirit),noun,neutral,Most popular alcoholic drink in Korea,drinks essential-korean beginner
+,,,,,막걸리,makgeolli (Korean rice wine),noun,neutral,Traditional milky Korean alcohol; slightly sweet,drinks essential-korean beginner
+,,,,,식당,restaurant,noun,neutral,,essential food restaurant beginner
+,,,,,메뉴,menu,noun,neutral,,food restaurant beginner
+,,,,,주문하다,to order (food or goods),verb,neutral,,food restaurant beginner
+,child,sentence,,주문하다,주문할게요.,I will order now.,,neutral,,
+,,,,,계산서,bill / check (at restaurant),noun,neutral,,food restaurant beginner
+,child,sentence,,계산서,계산서 주세요.,Please bring the bill.,,neutral,,
+,,,,,맛있게 드세요,Enjoy your meal (lit. eat deliciously),phrase,neutral,Said before eating; equivalent to 'bon appétit',food restaurant essential-korean beginner
+,,,,,젓가락,chopsticks,noun,neutral,,food restaurant beginner
+,,,,,숟가락,spoon,noun,neutral,,food restaurant beginner
+,,,,,포크,fork,noun,neutral,,food restaurant beginner
+,,,,,냄비,pot / saucepan,noun,neutral,,food cooking beginner
+,,,,,그릇,bowl / dish,noun,neutral,,food restaurant beginner

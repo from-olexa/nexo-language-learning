@@ -1,0 +1,74 @@
+id,type,subtype,parent_id,parent_word,word,meaning,part_of_speech,formality,notes,tags
+,,,,,시간,time / hour,noun,neutral,Also means one hour as a unit,essential time beginner
+,child,sentence,,시간,시간이 없어요.,I don't have time.,,neutral,,
+,,,,,분,minute,noun,neutral,Also a sino-Korean number component,time beginner
+,,,,,초,second (time),noun,neutral,,time beginner
+,,,,,오전,morning / AM,noun,neutral,,essential time beginner
+,,,,,오후,afternoon / PM,noun,neutral,,essential time beginner
+,child,sentence,,오후,오후 두 시에 만나요.,Let's meet at 2 PM.,,neutral,,
+,,,,,아침,morning / breakfast,noun,neutral,Context determines meaning (morning or breakfast),essential time beginner
+,child,sentence,,아침,아침에 뭐 먹었어요?,What did you eat in the morning?,,neutral,,
+,,,,,점심,noon / lunchtime / lunch,noun,neutral,,essential time beginner
+,child,sentence,,점심,점심 같이 먹을까요?,Shall we eat lunch together?,,neutral,,
+,,,,,저녁,evening / dinner,noun,neutral,,essential time beginner
+,child,sentence,,저녁,저녁에 뭐 할 거예요?,What will you do in the evening?,,neutral,,
+,,,,,밤,night,noun,neutral,,essential time beginner
+,child,sentence,,밤,밤에 잘 자요.,Good night. (lit. Sleep well at night.),,neutral,,
+,,,,,새벽,dawn / early morning (before sunrise),noun,neutral,,time beginner
+,,,,,지금,now,adverb,neutral,,essential time beginner
+,child,sentence,,지금,지금 뭐 해요?,What are you doing now?,,neutral,,
+,,,,,곧,soon,adverb,neutral,,essential time beginner
+,,,,,나중에,later,adverb,neutral,,essential time beginner
+,child,sentence,,나중에,나중에 전화할게요.,I'll call you later.,,neutral,,
+,,,,,방금,just now,adverb,neutral,,time beginner
+,,,,,오늘,today,noun,neutral,,essential time beginner
+,child,sentence,,오늘,오늘 날씨가 어때요?,How is the weather today?,,neutral,,
+,,,,,어제,yesterday,noun,neutral,,essential time beginner
+,child,sentence,,어제,어제 뭐 했어요?,What did you do yesterday?,,neutral,,
+,,,,,내일,tomorrow,noun,neutral,,essential time beginner
+,child,sentence,,내일,내일 봐요.,See you tomorrow.,,neutral,,
+,,,,,그저께,the day before yesterday,noun,neutral,,time beginner
+,,,,,모레,the day after tomorrow,noun,neutral,,time beginner
+,,,,,이번,this time / this (period),noun,neutral,e.g. 이번 주 (this week),essential time beginner
+,,,,,지난,last / past,adjective,neutral,e.g. 지난주 (last week),essential time beginner
+,,,,,다음,next,noun,neutral,e.g. 다음 주 (next week),essential time beginner
+,,,,,주,week,noun,neutral,,essential time beginner
+,child,sentence,,주,이번 주 바빠요?,Are you busy this week?,,neutral,,
+,,,,,주말,weekend,noun,neutral,,essential time beginner
+,child,sentence,,주말,주말에 뭐 했어요?,What did you do on the weekend?,,neutral,,
+,,,,,평일,weekday,noun,neutral,,time beginner
+,,,,,월요일,Monday,noun,neutral,,essential time days beginner
+,,,,,화요일,Tuesday,noun,neutral,,essential time days beginner
+,,,,,수요일,Wednesday,noun,neutral,,essential time days beginner
+,,,,,목요일,Thursday,noun,neutral,,essential time days beginner
+,,,,,금요일,Friday,noun,neutral,TGIF — 불금 (불타는 금요일 = blazing Friday) is a common expression,essential time days beginner
+,child,sentence,,금요일,금요일에 만나요.,Let's meet on Friday.,,neutral,,
+,,,,,토요일,Saturday,noun,neutral,,essential time days beginner
+,,,,,일요일,Sunday,noun,neutral,,essential time days beginner
+,,,,,일월,January,noun,neutral,Months are simply number + 월,time months beginner
+,,,,,이월,February,noun,neutral,,time months beginner
+,,,,,삼월,March,noun,neutral,,time months beginner
+,,,,,사월,April,noun,neutral,,time months beginner
+,,,,,오월,May,noun,neutral,,time months beginner
+,,,,,유월,June,noun,neutral,Note: 유월 not 육월,time months beginner
+,,,,,칠월,July,noun,neutral,,time months beginner
+,,,,,팔월,August,noun,neutral,,time months beginner
+,,,,,구월,September,noun,neutral,,time months beginner
+,,,,,시월,October,noun,neutral,Note: 시월 not 십월,time months beginner
+,,,,,십일월,November,noun,neutral,,time months beginner
+,,,,,십이월,December,noun,neutral,,time months beginner
+,,,,,봄,spring,noun,neutral,,essential time seasons beginner
+,child,sentence,,봄,봄에 꽃이 피어요.,Flowers bloom in spring.,,neutral,,
+,,,,,여름,summer,noun,neutral,,essential time seasons beginner
+,child,sentence,,여름,여름에 덥고 습해요.,It's hot and humid in summer.,,neutral,,
+,,,,,가을,autumn / fall,noun,neutral,,essential time seasons beginner
+,child,sentence,,가을,가을에 단풍이 예뻐요.,Autumn leaves are pretty in fall.,,neutral,,
+,,,,,겨울,winter,noun,neutral,,essential time seasons beginner
+,child,sentence,,겨울,겨울에 스키를 타요.,I ski in winter.,,neutral,,
+,,,,,년,year (counter),counter,neutral,e.g. 2024년,time beginner
+,,,,,생일,birthday,noun,neutral,,time essential beginner
+,child,sentence,,생일,생일 축하해요!,Happy birthday!,,neutral,,
+,,,,,기념일,anniversary,noun,neutral,,time beginner
+,,,,,공휴일,public holiday,noun,neutral,,time beginner
+,,,,,설날,Lunar New Year (Korean),noun,neutral,Major holiday in Korea,time essential-korean beginner
+,,,,,추석,Chuseok (Korean Thanksgiving),noun,neutral,Major harvest festival,time essential-korean beginner
