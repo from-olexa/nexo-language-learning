@@ -7,6 +7,8 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      // Never serve cached app shell for API routes or auth redirects.
+      workbox: { navigateFallbackDenylist: [/^\/api\//] },
       includeAssets: ['apple-touch-icon.png', 'icon-192.png', 'icon-512.png'],
       manifest: {
         name: 'Nexo',
@@ -25,11 +27,8 @@ export default defineConfig({
     }),
   ],
   base: './',
-  // Production server (Railway): listen on all interfaces and on the platform-provided PORT.
-  preview: {
-    host: '0.0.0.0',
-    port: Number(process.env.PORT) || 4173,
-    // Railway serves the app from a generated *.up.railway.app host; Vite blocks unknown hosts by default.
-    allowedHosts: true,
+  // Development: the API runs on port 3000 (npm run dev:server); Vite forwards /api to it.
+  server: {
+    proxy: { '/api': 'http://localhost:3000' },
   },
 });

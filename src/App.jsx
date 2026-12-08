@@ -5,7 +5,8 @@ import { runMigration } from './db/migrate-legacy';
 import { initSpeech, configureAudio } from './lib/audio';
 import { isDue, buildDueQueue } from './lib/srs';
 import { LanguageContext } from './contexts/LanguageContext';
-import Setup from './views/Setup';
+import Onboarding from './views/Onboarding';
+import { buildStarterData } from './lib/starter-data';
 import Sidebar from './components/Sidebar';
 import Today from './views/Today';
 import Vocabulary from './views/Vocabulary';
@@ -17,7 +18,9 @@ import Tools from './views/Tools';
 import Stats from './views/Stats';
 import Tracker from './views/Tracker';
 import Placeholder from './views/Placeholder';
+import AuthPage from './views/AuthPage';
 import LoadingScreen from './components/LoadingScreen';
+import { useAuth } from './contexts/AuthContext';
 import { NAV_MAIN } from './constants';
 
 const VALID_VIEWS = new Set(NAV_MAIN.flatMap(g => g.items.map(i => i.id)));
@@ -27,13 +30,14 @@ const hashView = () => {
 };
 
 export default function App() {
+  const { user, syncing } = useAuth();
   const [view, setView] = useState(hashView);
   const [toast, setToast] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [practiceLaunch, setPracticeLaunch] = useState(null);
 
   const { entries, addEntry, addEntries, updateEntry, upsertWordWithChildren, deleteEntry, clearAll } = useEntries();
-  const { meta, markActivity, language, tts_voice, langCode, setLanguageConfig, newPerDay, darkMode, setDarkMode } = useMeta();
+  const { meta, markActivity, language, tts_voice, langCode, setLanguageConfig, newPerDay, setNewPerDay, darkMode, setDarkMode } = useMeta();
 
   const SCRIPT_FONTS = { ko: 'Noto Sans KR', ja: 'Noto Sans JP', zh: 'Noto Sans SC', ar: 'Noto Sans Arabic', he: 'Noto Sans Hebrew' };
   const RTL_LANGS = new Set(['ar', 'he']);
@@ -118,14 +122,29 @@ export default function App() {
     };
   }, [entries, newPerDay]);
 
+  // Saves the onboarding choices. The language is written last, so the app opens only when everything else is saved.
+  const finishOnboarding = async ({ starter, newPerDay: goal, ...config }) => {
+    await setNewPerDay(goal);
+    if (starter) await handleAddEntries(buildStarterData());
+    await setLanguageConfig(config);
+  };
+
   const navigate = (id) => { setView(id); window.location.hash = id; setSidebarOpen(false); };
+
+  // Nothing is shown until the session is known and the account data is loaded.
+  if (user === undefined || syncing) {
+    return <div className="ks-root"><LoadingScreen message={syncing ? 'Syncing' : 'Loading'} /></div>;
+  }
+  if (user === null) {
+    return <div className="ks-root"><AuthPage /></div>;
+  }
 
   if (entries === undefined || language === undefined) {
     return <div className="ks-root"><LoadingScreen /></div>;
   }
 
   if (language === null) {
-    return <div className="ks-root"><Setup onComplete={setLanguageConfig} /></div>;
+    return <div className="ks-root"><Onboarding onComplete={finishOnboarding} /></div>;
   }
 
   return (

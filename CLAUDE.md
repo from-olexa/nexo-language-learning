@@ -6,13 +6,13 @@ Guidance for Claude Code when working in this repository.
 
 **Nexo** — a multi-language vocabulary & SRS learning system. Branded "Nexo" in the UI.
 Built with **Vite + React 18 + Dexie (IndexedDB)**. Entry point: `src/main.jsx` → `src/App.jsx`.
-Deployed to Railway (static build served by `vite preview`). All data is local to the browser (IndexedDB).
+Deployed to Railway as one Node service (`server/index.js`): serves `dist/` and the `/api` routes. Users sign in with Google; data is stored per account in PostgreSQL.
 
 > `korean_system.jsx` in the root is a **legacy snapshot only** — do not edit it.
 
 ## Persistence
 
-All data lives in **IndexedDB via Dexie** (`src/db/database.js`, currently schema v5).
+Local copy lives in **IndexedDB via Dexie** (`src/db/database.js`, currently schema v6). The account copy lives in PostgreSQL (`server/`). Changes flow through the outbox in `src/lib/cloudSync.js` (see **Cloud sync** below).
 
 | Table | Purpose |
 |-------|---------|
@@ -24,6 +24,19 @@ All data lives in **IndexedDB via Dexie** (`src/db/database.js`, currently schem
 | `meta` | Key-value store: `language`, `tts_voice`, `activity_dates`, `new_per_day`, `ai_*` |
 
 No `window.storage` API — that was the old single-file prototype. Use Dexie hooks (`useLiveQuery`) or the custom hooks in `src/hooks/`.
+
+## Cloud sync and accounts
+
+- `server/index.js` — Express app: serves `dist/`, mounts `/api/auth` and `/api/data`.
+- `server/auth.js` — Google OAuth (authorization code flow), session cookie `nexo.sid` stored in Postgres (`session` table).
+- `server/data.js` — `GET /api/data` (full snapshot per store) and `POST /api/data/batch` (ordered upsert/delete/clear ops, one transaction).
+- `server/db.js` — pool and schema: `users`, `records (user_id, store, id, data jsonb)`.
+- Synced stores: `entries, grammarPatterns, songs, writingLog, trackerItems, meta`. Everything else is local.
+- Local-only meta keys (never sent): `ai_api_key`, `ai_provider`, `_synced_user`.
+- Writes are captured by Dexie hooks registered in `cloudSync.js` (creating/updating/deleting). Dexie also fires `deleting` for each row on `table.clear()`; the explicit `cloudClear(store)` calls next to `clear()` additionally wipe the store on the server, so keep them when clearing a whole store.
+- Outbox table `outbox` (`++seq, store`): hooks queue ops, `flushOutbox()` sends them. Upserts send the current local row.
+- `startSync(userId)` runs after login: first login uploads local data and merges; same account pulls and replaces local; a different account clears local data first. `stopSync()` runs on logout and refuses to log out while changes are unsent.
+- Dev: `npm run dev:server` (port 3000) + `npm run dev`; Vite proxies `/api`.
 
 ## Data model
 

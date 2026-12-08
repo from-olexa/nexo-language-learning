@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/database';
+import { cloudClear } from '../lib/cloudSync';
 
 export function useEntries() {
   const entries = useLiveQuery(() => db.entries.toArray(), []);
@@ -34,6 +35,7 @@ export function useEntries() {
 
   const clearAll = useCallback(async () => {
     await db.entries.clear();
+    cloudClear('entries');
   }, []);
 
   return { entries, addEntry, addEntries, updateEntry, upsertWordWithChildren, deleteEntry, clearAll };

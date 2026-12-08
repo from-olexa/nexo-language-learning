@@ -1,12 +1,14 @@
 import { useCallback } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/database';
+import { cloudClear } from '../lib/cloudSync';
 
 export function useTracker() {
   const items = useLiveQuery(() => db.trackerItems.orderBy('order').toArray(), []) ?? [];
 
   const importItems = useCallback(async (newItems) => {
     await db.trackerItems.clear();
+    cloudClear('trackerItems');
     await db.trackerItems.bulkAdd(newItems);
   }, []);
 
@@ -43,6 +45,7 @@ export function useTracker() {
 
   const clearAll = useCallback(async () => {
     await db.trackerItems.clear();
+    cloudClear('trackerItems');
   }, []);
 
   return { items, importItems, toggleItem, updateItem, deleteItem, addItem, clearAll };

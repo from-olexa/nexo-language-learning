@@ -1,7 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { NAV_MAIN } from '../constants';
+import { useAuth } from '../contexts/AuthContext';
 
 export default function Sidebar({ view, onNavigate, counts, open, language, darkMode, onToggleDark }) {
+  const { user, logout } = useAuth();
+  const [logoutError, setLogoutError] = useState('');
+  const handleLogout = async () => {
+    const { error } = await logout();
+    setLogoutError(error ?? '');
+  };
   return (
     <aside className={`ks-sidebar ${open ? 'open' : ''}`}>
       <div className="ks-sidebar-header">
@@ -37,6 +44,15 @@ export default function Sidebar({ view, onNavigate, counts, open, language, dark
           )}
           {darkMode ? 'Light mode' : 'Dark mode'}
         </button>
+        {user && (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, paddingBottom: 4 }}>
+            <span style={{ fontSize: 11, color: 'var(--text-3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>{user.email}</span>
+            <button onClick={handleLogout} className="ks-sidebar-utility-btn" style={{ flexShrink: 0, whiteSpace: 'nowrap', width: 'auto', fontSize: 11, padding: '2px 4px' }}>
+              Sign out
+            </button>
+          </div>
+        )}
+        {logoutError && <div style={{ fontSize: 11, color: 'var(--red)', paddingBottom: 4 }}>{logoutError}</div>}
       </div>
     </aside>
   );

@@ -36,3 +36,14 @@ db.version(5).stores({
   trackerItems: 'id, level, category, order',
   meta: 'key',
 });
+
+// Changes waiting to be sent to the server (see src/lib/cloudSync.js).
+db.version(6).stores({
+  entries: 'id, type, subtype, parent_id, status, srs_next_due, date_added',
+  grammarPatterns: 'id, level, type, status, srs_next_due, date_added',
+  songs: 'id, title, artist, date_added',
+  writingLog: 'id, date_added',
+  trackerItems: 'id, level, category, order',
+  meta: 'key',
+  outbox: '++seq, store',
+});
