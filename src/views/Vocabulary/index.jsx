@@ -3,9 +3,12 @@ import PageHeader from '../../components/PageHeader';
 import Browse from './Browse';
 import WordForm from './WordForm';
 import BulkPaste from './BulkPaste';
+import { buildStarterData } from '../../lib/starter-data';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 export default function Vocabulary({ entries, onAdd, onAddMany, onUpdate, onDelete, onUpsertWithChildren, flash }) {
   const [tab, setTab] = useState('browse');
+  const { language } = useLanguage();
 
   const topLevel = useMemo(() => entries.filter(e => e.type === 'word'), [entries]);
   const childrenByParent = useMemo(() => {
@@ -38,6 +41,12 @@ export default function Vocabulary({ entries, onAdd, onAddMany, onUpdate, onDele
           onUpsertWithChildren={onUpsertWithChildren}
           onDelete={onDelete}
           flash={flash}
+          // The starter set is Korean, so it is only offered to Korean learners.
+          onAddStarter={language === 'Korean' ? async () => {
+            const items = buildStarterData();
+            await onAddMany(items);
+            flash(`Added ${items.filter(e => e.type === 'word').length} starter words`, 'success');
+          } : undefined}
         />
       )}
       {tab === 'add' && (

@@ -6,7 +6,7 @@ import { srsDefaultsForStatus } from '../../lib/srs';
 
 const STATUS_ORDER = ['new', 'learning', 'reviewing', 'mastered'];
 
-export default function Browse({ topLevel, childrenByParent, onUpsertWithChildren, onDelete, flash }) {
+export default function Browse({ topLevel, childrenByParent, onUpsertWithChildren, onDelete, flash, onAddStarter }) {
   const [q, setQ] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [posFilter, setPosFilter] = useState('all');
@@ -128,6 +128,9 @@ export default function Browse({ topLevel, childrenByParent, onUpsertWithChildre
         <div className="ks-card ks-empty" style={{ padding: '60px 20px' }}>
           {topLevel.length === 0 && <img src="/illus-reading.png" alt="" aria-hidden="true" style={{ width: 200, height: 200, objectFit: 'contain', display: 'block', margin: '0 auto 12px' }} />}
           <div>{topLevel.length === 0 ? 'No words yet. Add your first one above.' : 'No words match your filters.'}</div>
+          {topLevel.length === 0 && onAddStarter && (
+            <button className="ks-btn" style={{ marginTop: 16 }} onClick={onAddStarter}>Add a starter set of words</button>
+          )}
         </div>
       ) : (
         <div className="ks-card" style={{ overflow: 'hidden' }}>
