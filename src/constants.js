@@ -9,7 +9,7 @@ export const FORMALITY_OPTIONS = [
 export const FORMALITY_LABEL = Object.fromEntries(FORMALITY_OPTIONS.map(o => [o.v, o.label]));
 export const FORMALITY_SHORT = (v) => FORMALITY_LABEL[v]?.split(' / ')[0] || v;
 
-export const POS_OPTIONS = ['noun', 'verb', 'adjective', 'adverb', 'particle', 'interjection', 'pronoun', 'determiner', 'numeral', 'conjunction', 'expression', 'idiom'];
+export const POS_OPTIONS = ['noun', 'verb', 'adjective', 'adverb', 'question', 'particle', 'interjection', 'pronoun', 'determiner', 'numeral', 'conjunction', 'expression', 'idiom'];
 
 export const POPULAR_LANGUAGES = [
   { label: 'Korean',     lang_code: 'ko-KR' },
