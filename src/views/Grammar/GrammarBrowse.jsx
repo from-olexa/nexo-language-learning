@@ -2,30 +2,46 @@ import React, { useState, useMemo, useRef } from 'react';
 import GrammarForm from './GrammarForm';
 import { GRAMMAR_TYPE_OPTIONS, GRAMMAR_LEVEL_OPTIONS } from '../../constants';
 import SpeakButton from '../../components/SpeakButton';
+import Illustration from '../../components/Illustration';
 import { useAISettings } from '../../hooks/useAISettings';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { explainGrammar } from '../../lib/ai';
 
-const editIcon = <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>;
-const delIcon = <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"/></svg>;
+// Grammar, new design (layout A): patterns grouped by level in a table, and a detail panel on the right
+// (the sibling of the Words screen). Practising a pattern runs the grammar sessions on that pattern only.
+const LEVEL_LABEL = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
 
-export default function GrammarBrowse({ patterns, onUpdate, onDelete }) {
+const Icon = ({ children, size = 17 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
+);
+const SEARCH = <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>;
+const PANEL = <><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M15 4v16" /></>;
+
+// A pattern can be practised (fill in the blank) once an example marks its target text,
+// and that text appears in the sentence.
+export function practiceModeFor(p) {
+  return (p.examples || []).some(ex => ex.targetText && ex.korean.includes(ex.targetText)) ? 'fill' : null;
+}
+
+export default function GrammarBrowse({ patterns, onUpdate, onDelete, onPractise }) {
   const { apiKey, provider } = useAISettings();
   const { language } = useLanguage();
   const explainCache = useRef({});
   const [q, setQ] = useState('');
   const [typeFilter, setTypeFilter] = useState('all');
   const [levelFilter, setLevelFilter] = useState('all');
+  const [selectedId, setSelectedId] = useState(null);
+  const [panelOpen, setPanelOpen] = useState(() => { try { return localStorage.getItem('nexo_grammar_panel') !== 'hidden'; } catch { return true; } });
+  const [editing, setEditing] = useState(null);
+  const [confirmDel, setConfirmDel] = useState(null);
+  const [explanations, setExplanations] = useState({});
+  const [explainLoading, setExplainLoading] = useState({});
+  const [explainErrors, setExplainErrors] = useState({});
+
   const allTypeOptions = useMemo(() => {
     const fromData = [...new Set(patterns.map(p => p.type).filter(Boolean))];
     return [...new Set([...GRAMMAR_TYPE_OPTIONS, ...fromData])];
   }, [patterns]);
-  const [editing, setEditing] = useState(null);
-  const [confirmDel, setConfirmDel] = useState(null);
-  const [expanded, setExpanded] = useState({});
-  const [explanations, setExplanations] = useState({});
-  const [explainLoading, setExplainLoading] = useState({});
-  const [explainErrors, setExplainErrors] = useState({});
 
   const filtered = useMemo(() => {
     const qq = q.trim().toLowerCase();
@@ -33,17 +49,25 @@ export default function GrammarBrowse({ patterns, onUpdate, onDelete }) {
       if (typeFilter !== 'all' && p.type !== typeFilter) return false;
       if (levelFilter !== 'all' && p.level !== levelFilter) return false;
       if (!qq) return true;
-      return p.pattern.toLowerCase().includes(qq) || p.meaning.toLowerCase().includes(qq) || (p.notes || '').toLowerCase().includes(qq);
-    }).sort((a, b) => new Date(b.date_added) - new Date(a.date_added));
+      return p.pattern.toLowerCase().includes(qq) || (p.meaning || '').toLowerCase().includes(qq) || (p.notes || '').toLowerCase().includes(qq)
+        || (p.tags || []).some(t => t.toLowerCase().includes(qq)) || (p.examples || []).some(ex => ex.korean.toLowerCase().includes(qq));
+    }).sort((a, b) => new Date(a.date_added) - new Date(b.date_added));
   }, [patterns, q, typeFilter, levelFilter]);
 
-  const toggleExpand = (id) => setExpanded(e => ({ ...e, [id]: !e[id] }));
+  // Table groups in level order; levels outside the usual three go last under their own name.
+  const groups = useMemo(() => {
+    const order = [...GRAMMAR_LEVEL_OPTIONS, ...new Set(filtered.map(p => p.level || 'other').filter(l => !GRAMMAR_LEVEL_OPTIONS.includes(l)))];
+    return order.map(level => [level, filtered.filter(p => (p.level || 'other') === level)]).filter(([, list]) => list.length);
+  }, [filtered]);
+
+  const levelCounts = Object.fromEntries([['all', patterns.length], ...GRAMMAR_LEVEL_OPTIONS.map(l => [l, patterns.filter(p => p.level === l).length])]);
+  // Nothing is selected when the screen opens; the panel invites a pick instead.
+  const sel = filtered.find(p => p.id === selectedId) || null;
+  const togglePanel = () => setPanelOpen(o => { try { localStorage.setItem('nexo_grammar_panel', o ? 'hidden' : ''); } catch { /* storage unavailable */ } return !o; });
+  const select = (p) => { setSelectedId(p.id); if (!panelOpen) togglePanel(); };
 
   const handleExplain = async (p) => {
-    if (explainCache.current[p.id]) {
-      setExplanations(prev => ({ ...prev, [p.id]: explainCache.current[p.id] }));
-      return;
-    }
+    if (explainCache.current[p.id]) { setExplanations(prev => ({ ...prev, [p.id]: explainCache.current[p.id] })); return; }
     setExplainLoading(prev => ({ ...prev, [p.id]: true }));
     setExplainErrors(prev => ({ ...prev, [p.id]: '' }));
     try {
@@ -57,137 +81,194 @@ export default function GrammarBrowse({ patterns, onUpdate, onDelete }) {
     }
   };
 
+  if (patterns.length === 0) {
+    return (
+      <div className="ks-card ks-gr-empty">
+        <Illustration name="speaking" size={180} />
+        <h3>No grammar patterns yet</h3>
+        <p>Add your first pattern, or open a unit in Library and press "Add to Grammar".</p>
+      </div>
+    );
+  }
+
+  const selMode = sel ? practiceModeFor(sel) : null;
+  const selExamples = sel?.examples || [];
+  const formTiles = sel ? [
+    sel.type && ['Type', sel.type],
+    selExamples.find(ex => ex.targetText) && ['In a sentence', selExamples.find(ex => ex.targetText).targetText],
+    !selExamples.find(ex => ex.targetText) && selExamples[0] && ['Example', selExamples[0].korean],
+  ].filter(Boolean).slice(0, 2) : [];
+
   return (
-    <div>
-      <div style={{ display: 'flex', gap: 10, marginBottom: 12, flexWrap: 'wrap' }}>
-        <input className="ks-input ks-search" style={{ flex: 1, minWidth: 200 }}
-          placeholder="Search patterns, meanings…" value={q} onChange={e => setQ(e.target.value)} />
-        <select className="ks-select" style={{ width: 'auto' }} value={typeFilter} onChange={e => setTypeFilter(e.target.value)}>
-          <option value="all">All types</option>
-          {allTypeOptions.map(t => <option key={t} value={t}>{t}</option>)}
-        </select>
-        <select className="ks-select" style={{ width: 'auto' }} value={levelFilter} onChange={e => setLevelFilter(e.target.value)}>
-          <option value="all">All levels</option>
-          {GRAMMAR_LEVEL_OPTIONS.map(l => <option key={l} value={l}>{l}</option>)}
-        </select>
+    <div className={`ks-gr${panelOpen ? ' with-panel' : ''}`}>
+      <div className="ks-gr-main">
+        {/* Search and filters stay at the top while the list scrolls. */}
+        <div className="ks-gr-sticky">
+        <div className="ks-wd-bar">
+          <label className="ks-wd-search">
+            <Icon>{SEARCH}</Icon>
+            <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search patterns, meanings, examples" aria-label="Search grammar patterns" />
+          </label>
+          <div className="ks-wd-chips" role="tablist" aria-label="Level">
+            {[['all', 'All'], ...GRAMMAR_LEVEL_OPTIONS.filter(l => levelCounts[l] || levelFilter === l).map(l => [l, LEVEL_LABEL[l]])].map(([id, label]) => (
+              <button key={id} role="tab" aria-selected={levelFilter === id} className={`ks-wd-chip${levelFilter === id ? ' on' : ''}`} onClick={() => setLevelFilter(id)}>
+                {label}<span>{levelCounts[id]}</span>
+              </button>
+            ))}
+          </div>
+          <select className="ks-select ks-gr-type" value={typeFilter} onChange={e => setTypeFilter(e.target.value)} aria-label="Type">
+            <option value="all">All types</option>
+            {allTypeOptions.map(t => <option key={t} value={t}>{t}</option>)}
+          </select>
+          {!panelOpen && <button className="ks-td-rb" onClick={togglePanel} aria-label="Show pattern details" title="Show pattern details"><Icon size={18}>{PANEL}</Icon></button>}
+        </div>
+        </div>
+
+        <section className="ks-card ks-gr-table">
+          {filtered.length === 0 && <div className="ks-gr-none">No patterns match your filters.</div>}
+          {groups.map(([level, list]) => (
+            <div key={level} className="ks-gr-group">
+              <h3 className={`ks-gr-level ks-dots lv-${level}`}>
+                <span>{LEVEL_LABEL[level] || level}</span>
+                <span className="ks-gr-level-n">{list.length} {list.length === 1 ? 'pattern' : 'patterns'}</span>
+              </h3>
+              {list.map(p => (
+                <button key={p.id} className={`ks-gr-row${sel?.id === p.id ? ' on' : ''}`} onClick={() => select(p)} aria-pressed={sel?.id === p.id}>
+                  <span className="ks-kr ks-gr-p">{p.pattern}</span>
+                  <span className="ks-gr-m">{p.meaning}</span>
+                  <span className="ks-kr ks-gr-ex">{p.examples?.[0]?.korean || ''}</span>
+                  <span className="ks-gr-n">{(p.examples || []).length} ex.</span>
+                </button>
+              ))}
+            </div>
+          ))}
+        </section>
       </div>
 
-      {filtered.length === 0 && (
-        <div className="ks-card ks-empty" style={{ padding: '60px 20px' }}>
-          {patterns.length === 0 && <img src="/illus-speaking.png" alt="" aria-hidden="true" style={{ width: 180, height: 180, objectFit: 'contain', display: 'block', margin: '0 auto 12px' }} />}
-          <div>{patterns.length === 0 ? 'No grammar patterns yet. Add your first one above.' : 'No patterns match your filters.'}</div>
-        </div>
+      {panelOpen && !sel && (
+        <aside className="ks-card ks-wd-panel ks-gr-panel ks-gr-pick" aria-label="Pattern details">
+          <div className="ks-wd-mesh-top">
+            <span />
+            <button className="ks-td-rb" onClick={togglePanel} aria-label="Hide panel" title="Hide panel"><Icon size={17}>{PANEL}</Icon></button>
+          </div>
+          <div className="ks-gr-pick-body">
+            <h3>Pick a pattern</h3>
+            <p>Choose a pattern on the left to see how it forms, its examples and notes, and to practise it.</p>
+            <p className="ks-gr-pick-n">{filtered.length} {filtered.length === 1 ? 'pattern' : 'patterns'} in the list</p>
+          </div>
+        </aside>
       )}
 
-      {filtered.map(p => (
-        <div key={p.id} className="ks-card" style={{ marginBottom: 8, padding: '14px 16px' }}>
-          <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-            <div style={{ flex: 1, cursor: 'pointer' }} onClick={() => toggleExpand(p.id)}>
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 4 }}>
-                <span style={{ fontSize: 17, fontWeight: 700 }}>{p.pattern}</span>
-                <span className={`ks-type-pill ${p.type?.replace(/[\s-]/g, '_')}`}>{p.type}</span>
-                <span className={`ks-level-pill ${p.level}`}>{p.level}</span>
-                {p.image_url && <span style={{ fontSize: 11, color: 'var(--text-3)' }}>📷</span>}
-                {(p.conversation || []).length >= 2 && <span style={{ fontSize: 11, color: 'var(--text-3)' }}>💬</span>}
-              </div>
-              <div style={{ fontSize: 13, color: 'var(--text-2)', lineHeight: 1.5 }}>{p.meaning}</div>
+      {panelOpen && sel && (
+        <aside className="ks-card ks-wd-panel ks-gr-panel" aria-label="Pattern details">
+          <div className={`ks-wd-mesh ks-dots ${patterns.indexOf(sel) % 2 ? 'm3' : 'm1'}`}>
+            <div className="ks-wd-mesh-top">
+              <span className="ks-wd-badge">{LEVEL_LABEL[sel.level] || sel.level || 'Pattern'}</span>
+              <button className="ks-wd-glassbtn" onClick={togglePanel} aria-label="Hide panel" title="Hide panel"><Icon size={17}>{PANEL}</Icon></button>
             </div>
-            <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-              <button className="ks-btn-icon" onClick={() => setEditing(p)} title="Edit" aria-label={`Edit ${p.pattern}`}>{editIcon}</button>
-              <button className="ks-btn-icon danger" onClick={() => setConfirmDel(p)} title="Delete" aria-label={`Delete ${p.pattern}`}>{delIcon}</button>
+            <div className="ks-td-glass ks-gr-glass">
+              <div className="ks-kr ks-gr-big" style={{ fontSize: Math.max(24, Math.min(44, Math.floor(280 / Math.max(4, [...sel.pattern].length)))) }}>{sel.pattern}</div>
+              {sel.meaning && <div className="ks-gr-glass-m">{sel.meaning}</div>}
             </div>
           </div>
 
-          {expanded[p.id] && (
-            <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
-              {p.notes && (
-                <div style={{ fontSize: 13, color: 'var(--text-2)', marginBottom: 10, lineHeight: 1.6 }}>{p.notes}</div>
-              )}
-              {p.side_notes && (
-                <div style={{ fontSize: 12, color: 'var(--text-3)', fontStyle: 'italic', marginBottom: 10, padding: '8px 12px', background: 'var(--surface-2)', borderRadius: 6, lineHeight: 1.5, borderLeft: '3px solid var(--accent)' }}>
-                  {p.side_notes}
-                </div>
-              )}
-              {(p.examples || []).map((ex, i) => (
-                <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginBottom: 6, fontSize: 13 }}>
-                  <SpeakButton text={ex.korean} size="sm" />
-                  <div>
-                    <span className="ks-kr" style={{ fontWeight: 600 }}>{ex.korean}</span>
-                    <span style={{ color: 'var(--text-3)', marginLeft: 8 }}>— {ex.english}</span>
-                    {ex.targetText && <span style={{ color: 'var(--accent)', fontSize: 11, fontWeight: 600, marginLeft: 6 }}>[{ex.targetText}]</span>}
-                  </div>
-                </div>
-              ))}
-              {(p.conversation || []).length >= 2 && (
-                <div style={{ marginTop: 10, padding: '10px 14px', background: 'var(--surface-2)', borderRadius: 8 }}>
-                  <div style={{ fontSize: 11, color: 'var(--text-3)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>Conversation</div>
-                  {p.conversation.map((line, i) => (
-                    <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 6, alignItems: 'flex-start' }}>
-                      <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--accent)', minWidth: 20 }}>{line.speaker}:</span>
-                      <span className="ks-kr" style={{ fontSize: 14, lineHeight: 1.5 }}>{line.text}</span>
-                      <SpeakButton text={line.text} size="sm" />
-                    </div>
+          <div className="ks-wd-body">
+            {formTiles.length > 0 && (
+              <div>
+                <span className="ks-td-lbl">How to form it</span>
+                <div className="ks-gr-tiles">
+                  {formTiles.map(([label, value]) => (
+                    <div key={label} className="ks-gr-tile"><span>{label}</span><b className="ks-kr">{value}</b></div>
                   ))}
                 </div>
-              )}
-              {p.image_url && (
-                <img src={p.image_url} alt="" onError={e => { e.target.style.display = 'none'; }}
-                  style={{ marginTop: 10, maxHeight: 180, maxWidth: '100%', borderRadius: 8, objectFit: 'contain', display: 'block' }} />
-              )}
+              </div>
+            )}
+            {sel.notes && <div className="ks-gr-notes">{sel.notes}</div>}
+            {sel.side_notes && <div className="ks-gr-side ks-kr">{sel.side_notes}</div>}
+            {sel.image_url && <img className="ks-gr-img" src={sel.image_url} alt="" onError={e => { e.target.style.display = 'none'; }} />}
 
-              {apiKey && (
-                <div style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid var(--border)' }}>
-                  {explanations[p.id] ? (
-                    <div>
-                      <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6 }}>AI Explanation</div>
-                      <div style={{ fontSize: 13, color: 'var(--text-2)', lineHeight: 1.7, padding: '10px 14px', background: 'var(--surface-2)', borderRadius: 8 }}>
-                        {explanations[p.id]}
-                      </div>
-                      <button className="ks-btn-mini" style={{ marginTop: 8 }}
-                        onClick={() => { delete explainCache.current[p.id]; setExplanations(prev => { const n = {...prev}; delete n[p.id]; return n; }); }}>
-                        Refresh
-                      </button>
-                    </div>
-                  ) : (
-                    <div>
-                      {explainErrors[p.id] && (
-                        <div style={{ fontSize: 12, color: 'var(--red)', marginBottom: 6 }}>{explainErrors[p.id]}</div>
-                      )}
-                      {explainLoading[p.id] ? (
-                        <div aria-label="Loading explanation" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                          {[80, 95, 65].map((w, i) => (
-                            <div key={i} style={{ height: 10, borderRadius: 4, background: 'var(--border)', width: `${w}%`, animation: 'ks-blink 1.2s ease-in-out infinite', animationDelay: `${i * 0.15}s` }} />
-                          ))}
-                        </div>
-                      ) : (
-                        <button className="ks-btn-mini" onClick={() => handleExplain(p)}>
-                          ✨ Explain with AI
-                        </button>
-                      )}
-                    </div>
-                  )}
+            <div className="ks-gr-list">
+              <span className="ks-td-lbl">Examples · {selExamples.length}</span>
+              {selExamples.length === 0 && <div className="ks-wd-noex">No examples yet. Add some with Edit.</div>}
+              {selExamples.map((ex, i) => (
+                <div key={i} className="ks-wd-ex">
+                  <div>
+                    <div className="ks-kr ks-wd-ex-k">{ex.korean}</div>
+                    {ex.english && <div className="ks-wd-ex-e">{ex.english}</div>}
+                  </div>
+                  <SpeakButton text={ex.korean} />
                 </div>
-              )}
+              ))}
             </div>
-          )}
-        </div>
-      ))}
+
+            {(sel.conversation || []).length > 0 && (
+              <div className="ks-gr-list">
+                <span className="ks-td-lbl">Conversation</span>
+                <div className="ks-gr-conv">
+                  {sel.conversation.map((line, i) => (
+                    <div key={i}><b className="ks-kr">{line.speaker}</b><span className="ks-kr">{line.text}</span><SpeakButton text={line.text} /></div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {(sel.tags || []).length > 0 && <div className="ks-wd-tags">{sel.tags.map(t => <span key={t} className="ks-td-tag">{t}</span>)}</div>}
+
+            {apiKey && (
+              <div className="ks-gr-ai">
+                {explanations[sel.id] ? (
+                  <>
+                    <span className="ks-td-lbl">AI explanation</span>
+                    <div className="ks-gr-ai-text">{explanations[sel.id]}</div>
+                    <button className="ks-gr-link" onClick={() => { delete explainCache.current[sel.id]; setExplanations(prev => { const n = { ...prev }; delete n[sel.id]; return n; }); }}>Refresh</button>
+                  </>
+                ) : explainLoading[sel.id] ? (
+                  <div className="ks-gr-skel" aria-label="Loading explanation">{[80, 95, 65].map((w, i) => <i key={i} style={{ width: `${w}%`, animationDelay: `${i * 0.15}s` }} />)}</div>
+                ) : (
+                  <>
+                    {explainErrors[sel.id] && <div className="ks-gr-err">{explainErrors[sel.id]}</div>}
+                    <button className="ks-gr-link" onClick={() => handleExplain(sel)}>Explain with AI</button>
+                  </>
+                )}
+              </div>
+            )}
+
+            {!selMode && (
+              <div className="ks-gr-hint">
+                To practise this pattern, open Edit and add an example sentence with its <b>target text</b>: the part
+                that uses the pattern (for 비가 와서 추워요, the target text is 와서). Practice hides it as the blank to fill in.
+              </div>
+            )}
+            <div className="ks-wd-actions">
+              <button className="ks-btn-ghost" onClick={() => setEditing(sel)}>Edit</button>
+              <button className="ks-btn" disabled={!selMode} onClick={() => onPractise(sel, selMode)}>
+                Practise pattern
+              </button>
+            </div>
+          </div>
+        </aside>
+      )}
 
       {editing && (
         <div className="ks-modal-bg" onClick={e => e.target === e.currentTarget && setEditing(null)}>
-          <div className="ks-modal">
-            <GrammarForm existing={editing} onSave={updated => { onUpdate(updated.id, updated); setEditing(null); }} onCancel={() => setEditing(null)} />
+          <div className="ks-modal ks-gr-modal">
+            <GrammarForm
+              existing={editing}
+              onSave={updated => { onUpdate(updated.id, updated); setEditing(null); }}
+              onCancel={() => setEditing(null)}
+              onDelete={() => { setConfirmDel(editing); setEditing(null); }}
+            />
           </div>
         </div>
       )}
 
       {confirmDel && (
         <div className="ks-modal-bg" onClick={e => e.target === e.currentTarget && setConfirmDel(null)}>
-          <div className="ks-modal" style={{ maxWidth: 360, padding: 28 }}>
-            <p style={{ margin: '0 0 16px' }}>Delete <strong>{confirmDel.pattern}</strong>?</p>
-            <div style={{ display: 'flex', gap: 10 }}>
-              <button className="ks-btn" style={{ background: 'var(--red)', borderColor: 'var(--red)' }}
-                onClick={() => { onDelete(confirmDel.id); setConfirmDel(null); }}>Delete</button>
+          <div className="ks-modal" style={{ maxWidth: 400, padding: 28, textAlign: 'center' }}>
+            <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 8 }}>Delete this pattern?</div>
+            <div className="ks-kr" style={{ fontSize: 22, fontWeight: 600, marginBottom: 20 }}>{confirmDel.pattern}</div>
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
+              <button className="ks-btn-danger" onClick={() => { onDelete(confirmDel.id); setConfirmDel(null); }}>Yes, delete</button>
               <button className="ks-btn-ghost" onClick={() => setConfirmDel(null)}>Cancel</button>
             </div>
           </div>

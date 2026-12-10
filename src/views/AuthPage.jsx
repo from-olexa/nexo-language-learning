@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Illustration from '../components/Illustration';
 
 const ERRORS = {
   state: 'The sign-in session expired. Please try again.',
@@ -16,12 +17,11 @@ export default function AuthPage() {
   });
 
   return (
-    <div style={{ width: '100%', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, boxSizing: 'border-box' }}>
-      <div className="ks-card" style={{ padding: 32, maxWidth: 380, width: '100%', textAlign: 'center' }}>
-        <div style={{ fontSize: 22, fontWeight: 700, marginBottom: 6 }}>Nexo</div>
-        <p style={{ color: 'var(--text-2)', fontSize: 14, margin: '0 0 24px' }}>
-          Sign in to keep your vocabulary, grammar, songs and writing in your account.
-        </p>
+    <div className="ks-auth ks-wd-mesh m1 ks-dots">
+      <div className="ks-card ks-auth-card">
+        <Illustration name="welcome" size={150} />
+        <div className="ks-auth-logo">nexo</div>
+        <p className="ks-auth-text">Sign in to keep your vocabulary, grammar, songs and writing in your account.</p>
         <a
           className="ks-btn"
           href="/api/auth/google"

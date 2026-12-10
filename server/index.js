@@ -6,9 +6,11 @@ import connectPgSimple from 'connect-pg-simple';
 import { pool, initSchema } from './db.js';
 import { authRouter } from './auth.js';
 import { dataRouter } from './data.js';
+import { songsRouter } from './songs.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const distDir = path.join(here, '..', 'dist');
+// DIST_DIR lets local tests serve a build from another folder; production uses dist/.
+const distDir = process.env.DIST_DIR || path.join(here, '..', 'dist');
 const PgSession = connectPgSimple(session);
 
 for (const name of ['DATABASE_URL', 'SESSION_SECRET', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'PUBLIC_URL']) {
@@ -37,6 +39,7 @@ app.use(session({
 
 app.use('/api/auth', authRouter);
 app.use('/api/data', dataRouter);
+app.use('/api/songs', songsRouter);
 app.use('/api', (req, res) => res.status(404).json({ error: 'not_found' }));
 
 app.use(express.static(distDir, { index: 'index.html' }));

@@ -1,10 +1,27 @@
 import React, { useState, useMemo } from 'react';
-import { createSong } from '../../hooks/useSongs';
+import Illustration from '../../components/Illustration';
+import { extractYouTubeId } from './YouTubePlayer';
 
-const delIcon = <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"/></svg>;
+const SearchIcon = () => (
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+);
+const PlayIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+);
 
-export default function SongList({ songs, onOpen, onNew, onDelete }) {
+// Lyric lines only (section labels such as "Chorus" are not counted).
+const lyricCount = (s) => (s.lines || []).filter(l => !l.isSection).length;
+// The current line, counted among lyric lines; a saved section label means the lyric right after it.
+const progressOf = (s) => {
+  const lines = s.lines || [];
+  let i = s.progressLine ?? -1;
+  while (i >= 0 && i < lines.length && lines[i].isSection) i++;
+  return i >= 0 && i < lines.length ? lines.slice(0, i + 1).filter(l => !l.isSection).length : 0;
+};
+
+export default function SongList({ songs, onOpen, onDelete }) {
   const [q, setQ] = useState('');
+  const [confirmId, setConfirmId] = useState(null);
 
   const filtered = useMemo(() => {
     const qq = q.trim().toLowerCase();
@@ -16,49 +33,64 @@ export default function SongList({ songs, onOpen, onNew, onDelete }) {
     );
   }, [songs, q]);
 
-  return (
-    <div>
-      <div style={{ display: 'flex', gap: 10, marginBottom: 12 }}>
-        <button className="ks-btn" onClick={() => onNew(createSong())}>+ Add song</button>
-        {songs.length > 0 && (
-          <input className="ks-input ks-search" style={{ flex: 1 }}
-            placeholder="Search title, artist, tags…"
-            value={q} onChange={e => setQ(e.target.value)} />
-        )}
+  if (songs.length === 0) {
+    return (
+      <div className="ks-card ks-sg-empty">
+        <Illustration name="movie" size={190} />
+        <h3>No songs yet</h3>
+        <p>Add a song, paste the Korean lyrics, and sing along line by line with the translation underneath.</p>
       </div>
+    );
+  }
 
-      {songs.length === 0 && (
-        <div className="ks-card ks-empty" style={{ padding: '60px 20px' }}>
-          <img src="/illus-movie.png" alt="" aria-hidden="true" style={{ width: 200, height: 200, objectFit: 'contain', marginBottom: 12 }} />
-          <p style={{ marginBottom: 8 }}>No songs yet.</p>
-          <p style={{ fontSize: 13, color: 'var(--text-3)', margin: 0 }}>
-            Add a song, paste the Korean lyrics, and annotate line by line.
-          </p>
-        </div>
-      )}
+  return (
+    <div className="ks-sg-list">
+      <label className="ks-wd-search ks-sg-search">
+        <SearchIcon />
+        <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search title, artist or tag" aria-label="Search songs" />
+      </label>
 
-      {songs.length > 0 && filtered.length === 0 && (
-        <div className="ks-card ks-empty" style={{ padding: '40px 20px' }}>No songs match.</div>
-      )}
+      {filtered.length === 0 && <div className="ks-card ks-sg-none">No songs match “{q}”.</div>}
 
-      {filtered.map(song => (
-        <div key={song.id} className="ks-card" style={{ marginBottom: 8, padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ flex: 1, cursor: 'pointer' }} onClick={() => onOpen(song)}>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 3 }}>
-              <span style={{ fontSize: 16, fontWeight: 700 }}>{song.title || 'Untitled'}</span>
-              {song.artist && <span style={{ fontSize: 13, color: 'var(--text-2)' }}>— {song.artist}</span>}
-              {song.level && <span className={`ks-level-pill ${song.level}`}>{song.level}</span>}
-              {song.youtube_url && <span style={{ fontSize: 11, color: 'var(--red)', fontWeight: 700 }}>▶ YT</span>}
-            </div>
-            <div style={{ fontSize: 12, color: 'var(--text-3)' }}>
-              {song.lines?.length || 0} lines
-              {song.progressLine >= 0 ? ` · progress: line ${song.progressLine + 1}` : ''}
-              {song.tags?.length > 0 ? ` · ${song.tags.join(', ')}` : ''}
-            </div>
-          </div>
-          <button className="ks-btn-icon danger" onClick={() => onDelete(song.id)} title="Delete">{delIcon}</button>
-        </div>
-      ))}
+      <div className="ks-sg-grid">
+        {filtered.map((song, i) => {
+          const total = lyricCount(song), done = progressOf(song);
+          const ytId = extractYouTubeId(song.youtube_url);
+          return (
+            <article key={song.id} className="ks-card ks-sg-card">
+              <button className="ks-sg-open" onClick={() => onOpen(song)} aria-label={`Open ${song.title || 'Untitled song'}`}>
+                <span className={`ks-sg-thumb ks-wd-mesh ${i % 2 ? 'm3' : 'm1'} ks-dots`}>
+                  {ytId && <img src={`https://img.youtube.com/vi/${ytId}/mqdefault.jpg`} alt="" loading="lazy" />}
+                  <span className="ks-sg-thumb-play"><PlayIcon /></span>
+                </span>
+                <span className="ks-sg-card-body">
+                  <span className="ks-sg-card-title ks-kr">{song.title || 'Untitled'}</span>
+                  <span className="ks-sg-card-artist">{song.artist || 'Unknown artist'}</span>
+                  <span className="ks-sg-tags">
+                    {song.level && <span className="ks-td-tag new">{song.level}</span>}
+                    {(song.tags || []).map(t => <span key={t} className="ks-td-tag">{t}</span>)}
+                  </span>
+                  <span className="ks-sg-card-progress">
+                    <span className="ks-sg-bar" aria-hidden="true"><i style={{ width: `${total ? Math.round(done / total * 100) : 0}%` }} /></span>
+                    <span>{done ? `Line ${done} of ${total}` : `${total} ${total === 1 ? 'line' : 'lines'}`}</span>
+                  </span>
+                </span>
+              </button>
+              <div className="ks-sg-card-foot">
+                {confirmId === song.id ? (
+                  <>
+                    <span>Delete this song?</span>
+                    <button className="ks-btn-danger" onClick={() => { onDelete(song.id); setConfirmId(null); }}>Delete</button>
+                    <button className="ks-btn-ghost" onClick={() => setConfirmId(null)}>Keep</button>
+                  </>
+                ) : (
+                  <button className="ks-sg-link" onClick={() => setConfirmId(song.id)}>Delete</button>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
     </div>
   );
 }

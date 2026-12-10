@@ -1,12 +1,12 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import PageHeader from '../../components/PageHeader';
+import SessionTop from './SessionTop';
 import { speak, isSpeechAvailable } from '../../lib/audio';
 import { shuffle } from '../../lib/utils';
 
 const SPEEDS = [
-  { label: '🐌 0.7×', v: 0.7 },
-  { label: '▶ 0.9×', v: 0.9 },
-  { label: '⚡ 1.1×', v: 1.1 },
+  { label: 'Slow 0.7×', v: 0.7 },
+  { label: 'Normal 0.9×', v: 0.9 },
+  { label: 'Fast 1.1×', v: 1.1 },
 ];
 
 export default function ShadowingMode({ allEntries, onExit }) {
@@ -35,7 +35,7 @@ export default function ShadowingMode({ allEntries, onExit }) {
   if (!isSpeechAvailable()) {
     return (
       <>
-        <PageHeader title="Shadowing" right={<button className="ks-btn-ghost" onClick={onExit}>← Back</button>} />
+        <SessionTop title="Shadowing" onExit={onExit} />
         <div className="ks-card ks-empty" style={{ padding: '60px 20px' }}>
           <p style={{ marginBottom: 8 }}>TTS not available.</p>
           <p style={{ fontSize: 13, color: 'var(--text-3)', margin: 0 }}>Korean text-to-speech requires Chrome with a Korean voice installed.</p>
@@ -47,7 +47,7 @@ export default function ShadowingMode({ allEntries, onExit }) {
   if (queue.length === 0) {
     return (
       <>
-        <PageHeader title="Shadowing" right={<button className="ks-btn-ghost" onClick={onExit}>← Back</button>} />
+        <SessionTop title="Shadowing" onExit={onExit} />
         <div className="ks-card ks-empty" style={{ padding: '60px 20px' }}>No entries to shadow yet.</div>
       </>
     );
@@ -59,7 +59,7 @@ export default function ShadowingMode({ allEntries, onExit }) {
 
   return (
     <>
-      <PageHeader title="Shadowing" right={<button className="ks-btn-ghost" onClick={onExit}>← Exit</button>} />
+      <SessionTop title="Shadowing" onExit={onExit} />
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
         <span style={{ fontSize: 13, color: 'var(--text-3)', fontWeight: 600 }}>
           {count} {count === 1 ? 'sentence' : 'sentences'} practiced
@@ -95,7 +95,7 @@ export default function ShadowingMode({ allEntries, onExit }) {
 
       <div style={{ marginTop: 18, display: 'flex', gap: 12, justifyContent: 'center' }}>
         <button className="ks-btn-ghost" onClick={replay} style={{ fontSize: 18, padding: '12px 20px' }} title="Replay">
-          🔊 Replay
+          Replay
         </button>
         <button className="ks-btn" onClick={next} style={{ padding: '12px 28px', fontSize: 15 }}>
           Next →

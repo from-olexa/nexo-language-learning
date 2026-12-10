@@ -83,17 +83,17 @@ Files: `App.jsx`, `Today.jsx`, `Tools.jsx`, `SessionSetup.jsx`, any other hits f
 
 ## Todo
 
-- [ ] Progress bar in TypeSession
-- [ ] AI button disabled reason text in WordForm + BulkPaste
-- [ ] Fix Browse modal dismiss (stop propagation + close button)
-- [ ] Unsaved changes warning in SongEditor
-- [ ] Unsaved changes warning in WritingEntry
-- [ ] Empty + loading state in Tracker
-- [ ] Loading skeleton in GrammarBrowse AI explain
+- [x] Progress bar in TypeSession
+- [x] AI button disabled reason text in WordForm + BulkPaste
+- [x] Fix Browse modal dismiss (stop propagation + close button)
+- [x] Unsaved changes warning in SongEditor
+- [x] Unsaved changes warning in WritingEntry
+- [x] Empty + loading state in Tracker
+- [x] Loading skeleton in GrammarBrowse AI explain
 - [ ] Wrap hover rules in `@media (hover: hover)` in globals.css
-- [ ] aria-label on Sidebar hamburger + dark mode buttons
+- [x] aria-label on Sidebar hamburger + dark mode buttons
 - [ ] Remove hardcoded "Korean" display strings
-- [ ] aria-label audit on all icon-only buttons
+- [x] aria-label audit on all icon-only buttons
 - [ ] Fix inline style mutation in Sidebar
 
 ## Success Criteria

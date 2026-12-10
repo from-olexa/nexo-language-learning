@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import Field from '../../components/ui/Field';
+import '../../styles/ds-words-form.css';
 import { parseIndentedBulk } from '../../lib/parsers';
 import { FORMALITY_SHORT } from '../../constants';
 import { useAISettings } from '../../hooks/useAISettings';
@@ -86,126 +86,89 @@ beau | beautiful | adjective | | | appearance
 p | C'est beau! | It's beautiful! | casual`;
 
   return (
-    <div className="ks-card" style={{ padding: 28 }}>
-      <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-        <button
-          className={mode === 'structured' ? 'ks-btn' : 'ks-btn-ghost'}
-          style={{ fontSize: 13, padding: '5px 14px' }}
-          onClick={() => setMode('structured')}
-        >Structured</button>
-        <button
-          className={mode === 'ai' ? 'ks-btn' : 'ks-btn-ghost'}
-          style={{ fontSize: 13, padding: '5px 14px' }}
-          onClick={() => setMode('ai')}
-          title={!apiKey ? 'Add an AI key in Settings to use this feature' : undefined}
-        >AI enrich</button>
-      </div>
-
-      {mode === 'structured' ? (
-        <Field label='Paste — words on any line, children start with "p |" (phrase) or "s |" (sentence)'>
-          <div style={{ fontSize: 12, color: 'var(--text-3)', marginBottom: 8, fontFamily: 'monospace', lineHeight: 1.6 }}>
-            word: <code>word | meaning | pos | formality | notes | tags</code><br/>
-            phrase: <code>&nbsp;&nbsp;p | word | meaning | formality | notes | tags</code><br/>
-            sentence: <code>&nbsp;&nbsp;s | word | translation</code>
-          </div>
-          <textarea
-            className="ks-textarea"
-            style={{ minHeight: 240, fontSize: 14, fontFamily: 'JetBrains Mono, ui-monospace, monospace' }}
-            value={text}
-            onChange={e => refresh(e.target.value)}
-            placeholder={example}
-            spellCheck={false}
-          />
-        </Field>
-      ) : !apiKey ? (
-        <div style={{ padding: '20px 0', color: 'var(--text-3)', fontSize: 13 }}>
-          Add an AI API key in <strong>Settings</strong> to use AI enrichment.
+    <div className="ks-bp">
+      <section className="ks-card ks-bp-card">
+        <div className="ks-bp-segment" role="tablist" aria-label="Import mode">
+          <button role="tab" aria-selected={mode === 'structured'} className={mode === 'structured' ? 'on' : ''} onClick={() => setMode('structured')}>Paste a list</button>
+          <button role="tab" aria-selected={mode === 'ai'} className={mode === 'ai' ? 'on' : ''} onClick={() => setMode('ai')}>AI fills it in</button>
         </div>
-      ) : (
-        <Field label="Paste bare words — one per line. AI fills in meaning, POS, formality, and 2 example sentences.">
-          <textarea
-            className="ks-textarea"
-            style={{ minHeight: 200, fontSize: 15, fontFamily: "'Noto Sans KR', sans-serif" }}
-            value={aiText}
-            onChange={e => { setAiText(e.target.value); setAiError(''); setAiResults([]); }}
-            placeholder={"먹다\n사랑\n학교\n가다"}
-            spellCheck={false}
-            lang="ko"
-          />
-          {aiError && (
-            <div style={{ color: 'var(--red)', fontSize: 13, marginTop: 6 }}>{aiError}</div>
-          )}
-          <div style={{ marginTop: 10 }}>
-            <button
-              className="ks-btn"
-              onClick={handleEnrich}
-              disabled={aiLoading || !aiText.trim()}
-            >
-              {aiLoading ? 'Enriching…' : 'Enrich'}
-            </button>
-          </div>
-        </Field>
-      )}
 
-      {displayResults.length > 0 && (
-        <div style={{ marginTop: 16 }}>
-          <div className="ks-label">
-            Preview · {validEntries.length} valid{errors.length ? ` · ${errors.length} error${errors.length === 1 ? '' : 's'}` : ''}
-          </div>
-          <div className="ks-card-flat" style={{ maxHeight: 320, overflowY: 'auto', marginTop: 8 }}>
-            {displayResults.map((r, i) => {
-              if (!r.ok) {
-                return (
-                  <div key={i} style={{ padding: '10px 14px', background: 'var(--red-soft)', borderBottom: '1px solid var(--border)', fontSize: 12 }}>
-                    <span style={{ color: 'var(--red)', fontWeight: 600 }}>line {r.lineNum}:</span>{' '}
-                    <span style={{ color: 'var(--text-2)' }}>{r.error}</span>{' '}
-                    <code style={{ color: 'var(--text-3)' }}>{r.raw?.trim()}</code>
-                  </div>
-                );
-              }
-              const e = r.entry;
-              const isChild = e.type === 'child';
-              if (isChild) {
-                return (
-                  <div key={i} className="ks-child-row">
-                    <span className="ks-num">L{r.lineNum}</span>
-                    <span className="ks-child-tree">↳</span>
-                    <span className="ks-accent-bar new" />
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap', minWidth: 0 }}>
-                      <span className="ks-row-hangul child">{e.hangul}</span>
-                      <span style={{ fontSize: 13, color: 'var(--text-2)' }}>{e.meaning}</span>
-                    </div>
-                    <span className={`ks-type-pill ${e.subtype}`}>{e.subtype}</span>
-                    <span />
-                  </div>
-                );
-              }
+        {mode === 'structured' ? (
+          <>
+            <div className="ks-bp-help">
+              <div><span className="ks-wf-label">Word</span><code>word | meaning | type | formality | notes | tags</code></div>
+              <div><span className="ks-wf-label">Phrase</span><code>p | phrase | meaning | formality | notes | tags</code></div>
+              <div><span className="ks-wf-label">Sentence</span><code>s | sentence | translation</code></div>
+              <p className="ks-wf-hint">Lines starting with “p |” or “s |” attach to the word above them.</p>
+            </div>
+            <textarea
+              className="ks-wf-input ks-bp-text ks-bp-mono"
+              value={text}
+              onChange={e => refresh(e.target.value)}
+              placeholder={example}
+              spellCheck={false}
+              aria-label="Words to import"
+            />
+          </>
+        ) : !apiKey ? (
+          <p className="ks-wf-hint ks-bp-nokey">Add an AI API key in Settings → AI Settings to let AI add meanings, types and two example sentences for each word.</p>
+        ) : (
+          <>
+            <p className="ks-wf-hint">One Korean word per line. AI adds the meaning, type, formality and two example sentences.</p>
+            <textarea
+              className="ks-wf-input ks-bp-text ks-kr"
+              value={aiText}
+              onChange={e => { setAiText(e.target.value); setAiError(''); setAiResults([]); }}
+              placeholder={"먹다\n사랑\n학교\n가다"}
+              spellCheck={false}
+              lang="ko"
+              aria-label="Words for AI"
+            />
+            {aiError && <div className="ks-wf-error" role="alert">{aiError}</div>}
+            <div><button className="ks-btn" onClick={handleEnrich} disabled={aiLoading || !aiText.trim()}>{aiLoading ? 'Filling in…' : 'Fill in with AI'}</button></div>
+          </>
+        )}
+
+        <div className="ks-bp-actions">
+          <button className="ks-btn-ghost" onClick={doClear} disabled={!text && !aiText}>Clear</button>
+          <button className="ks-btn" onClick={doImport} disabled={!validEntries.length}>
+            {validEntries.length ? `Import ${validEntries.length}` : 'Import'}
+          </button>
+        </div>
+      </section>
+
+      <section className="ks-card ks-bp-card ks-bp-preview" aria-label="Preview">
+        <div className="ks-td-hd">
+          <h3>Preview</h3>
+          <span className="ks-td-lbl">{validEntries.length} ready{errors.length ? ` · ${errors.length} ${errors.length === 1 ? 'problem' : 'problems'}` : ''}</span>
+        </div>
+        {displayResults.length === 0 && <p className="ks-wf-hint">Your words show up here as you paste.</p>}
+        <div className="ks-bp-list">
+          {displayResults.map((r, i) => {
+            if (!r.ok) {
               return (
-                <div key={i} className="ks-word-row">
-                  <span className="ks-num">L{r.lineNum}</span>
-                  <span className="ks-accent-bar new" />
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap', minWidth: 0 }}>
-                    <span className="ks-row-hangul">{e.hangul}</span>
-                    {existingHangul.has(e.hangul) && (
-                      <span title="Word already in your vocabulary" style={{ fontSize: 10, padding: '1px 6px', borderRadius: 8, background: 'var(--amber-soft, #fef3c7)', color: 'var(--amber)', border: '1px solid var(--amber)', fontWeight: 700 }}>exists</span>
-                    )}
-                    <span style={{ fontSize: 14, color: 'var(--text-2)' }}>{e.meaning}</span>
-                  </div>
-                  <span className="ks-type-pill word">word</span>
-                  {e.formality && <span className="ks-formality">{FORMALITY_SHORT(e.formality)}</span>}
+                <div key={i} className="ks-bp-row bad">
+                  <span className="ks-bp-line">Line {r.lineNum}</span>
+                  <span>{r.error} <code>{r.raw?.trim()}</code></span>
                 </div>
               );
-            })}
-          </div>
+            }
+            const e = r.entry;
+            const isChild = e.type === 'child';
+            return (
+              <div key={i} className={`ks-bp-row${isChild ? ' child' : ''}`}>
+                <span className={`ks-kr ks-bp-ko${isChild ? ' child' : ''}`}>{isChild ? '↳ ' : ''}{e.hangul}</span>
+                <span className="ks-bp-m">{e.meaning}</span>
+                <span className="ks-bp-tags">
+                  {!isChild && existingHangul.has(e.hangul) && <span className="ks-td-tag warn" title="Already in your words">exists</span>}
+                  {e.formality && <span className="ks-td-tag">{FORMALITY_SHORT(e.formality)}</span>}
+                  <span className={`ks-td-tag${isChild ? '' : ' new'}`}>{isChild ? e.subtype : (e.part_of_speech || 'word')}</span>
+                </span>
+              </div>
+            );
+          })}
         </div>
-      )}
-
-      <div style={{ marginTop: 20, display: 'flex', gap: 10 }}>
-        <button className="ks-btn" onClick={doImport} disabled={!validEntries.length}>
-          Import {validEntries.length || ''}
-        </button>
-        <button className="ks-btn-ghost" onClick={doClear}>Clear</button>
-      </div>
+      </section>
     </div>
   );
 }

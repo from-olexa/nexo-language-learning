@@ -89,7 +89,7 @@ export default function Onboarding({ onComplete }) {
           <>
             <div style={{ fontSize: 22, fontWeight: 800, marginBottom: 6 }}>What are you learning?</div>
             <div style={{ fontSize: 14, color: 'var(--text-2)', marginBottom: 22, lineHeight: 1.6 }}>
-              Pick a language from the list, or type your own. You can change this later in Tools.
+              Pick a language from the list, or type your own. You can change this later in Settings.
             </div>
             <div style={sectionLabel}>Quick select</div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>

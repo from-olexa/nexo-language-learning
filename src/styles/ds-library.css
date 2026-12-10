@@ -1,0 +1,120 @@
+/* ─── LIBRARY (new design, Library A: a shelf of volumes) ───────
+   Only theme tokens (--t-*); shared parts: ks-card, ks-btn, ks-wd-mesh, ks-dots. The unit view keeps the
+   older .ks-lib-* rules in globals.css; the rules below add to them. */
+
+.ks-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Shelf */
+.ks-lb { display: flex; flex-direction: column; gap: 20px; }
+.ks-lb-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.ks-lb-hero { margin: 0; display: flex; flex-direction: column; font: var(--t-display-weight, 500) clamp(34px, 4.4vw, 48px)/1.05 var(--t-font-display); letter-spacing: -.02em; color: var(--t-ink); }
+.ks-lb-hero-sub { color: var(--t-muted); }
+.ks-lb-add { display: inline-flex; align-items: center; gap: 8px; }
+.ks-lb-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+.ks-lb-chip { height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 999px; border: none; cursor: pointer;
+  background: var(--t-surface2); color: var(--t-ink); font: 500 15px var(--t-font-body); }
+.ks-lb-chip span { color: var(--t-muted); }
+.ks-lb-chip:hover { background: var(--t-tint1); color: var(--t-tint1-ink); }
+.ks-lb-chip.on { background: var(--t-primary); color: var(--t-on-primary); }
+.ks-lb-chip.on span { color: inherit; opacity: .8; }
+.ks-lb-chip:focus-visible { outline: 2px solid var(--t-ink); outline-offset: 2px; }
+
+.ks-lb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.ks-lb-card { position: relative; display: flex; flex-direction: column; padding: 12px 12px 16px; }
+.ks-lb-open { display: flex; flex-direction: column; gap: 14px; text-align: left; border: none; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: none; border-radius: var(--t-r-m); }
+.ks-lb-open:focus-visible { outline: 2px solid var(--t-ink); outline-offset: 3px; }
+.ks-lb-cover { min-height: 0; aspect-ratio: 16 / 11; border-radius: var(--t-r-m); padding: 12px; display: block; overflow: hidden; }
+.ks-lb-tag { position: absolute; left: 12px; top: 12px; font: 600 12px var(--t-font-body); padding: 4px 10px; border-radius: 999px; background: #FFFFFF; color: #15171A; }
+.ks-lb-icon { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: #FFFFFF; color: #15171A; box-shadow: 0 6px 18px -8px rgba(0,0,0,.35); transition: transform .15s; }
+.ks-lb-open:hover .ks-lb-icon { transform: translate(-50%, -50%) scale(1.07); }
+.ks-lb-body { display: flex; flex-direction: column; gap: 3px; padding: 0 4px; min-width: 0; }
+.ks-lb-title { font-weight: 700; font-size: 16px; color: var(--t-ink); overflow-wrap: anywhere; }
+.ks-lb-meta { font-size: 13.5px; color: var(--t-muted); overflow-wrap: anywhere; }
+.ks-lb-notes { font-size: 13.5px; color: var(--t-ink2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ks-lb-bar { display: block; height: 4px; border-radius: 4px; background: var(--t-surface2); margin: 12px 4px 0; overflow: hidden; }
+.ks-lb-bar span { display: block; height: 100%; background: var(--t-data, var(--t-primary)); border-radius: inherit; min-width: 2px; }
+.ks-lb-edit { position: absolute; right: 22px; top: 22px; z-index: 2; background: #FFFFFF; color: #15171A; }
+.ks-lb-h2 { margin: 18px 0 10px; font: 600 18px var(--t-font-body); color: var(--t-ink); }
+.ks-lb-test .ks-lib-unit-n { color: var(--t-tint2-ink); }
+
+/* Add / edit link dialog */
+.ks-lb-dialog { display: flex; flex-direction: column; gap: 6px; width: min(520px, calc(100vw - 32px)); }
+.ks-lb-dialog .ks-td-lbl { margin-top: 8px; }
+.ks-lb-kind { font-size: 13px; color: var(--t-muted); }
+.ks-lb-kind b { color: var(--t-ink); }
+.ks-lb-dialog-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.ks-lb-grow { flex: 1; }
+
+/* Translations: one button for a dialogue or text; "Nexo translation" as a small separate mark */
+.ks-lib-blocktoggle { display: flex; align-items: center; gap: 10px; margin: 8px 0 4px; }
+.ks-lib-by { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .02em; padding: 2px 8px; border-radius: 999px; background: var(--t-surface2); color: var(--t-ink2); white-space: nowrap; vertical-align: middle; }
+.ks-lib-readingblock h4 { margin: 4px 0 2px; font-size: 18px; text-transform: none; letter-spacing: 0; color: var(--t-ink); }
+.ks-lib-readingblock { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--t-line); }
+
+/* Pick blank: a button and a short list instead of the browser's dropdown */
+.ks-lib-pickwrap { position: relative; display: inline-flex; }
+.ks-lib-pick { display: inline-flex; align-items: center; gap: 10px; padding: 4px 10px 4px 12px; font: inherit; font-size: 15px; cursor: pointer; }
+.ks-lib-pick.empty span { color: var(--t-muted); }
+.ks-lib-pick svg { flex-shrink: 0; color: var(--t-muted); }
+.ks-lib-picklist { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; min-width: 100%; display: flex; flex-direction: column; padding: 6px;
+  background: var(--t-surface); border: 1px solid var(--t-line); border-radius: var(--t-r-m); box-shadow: 0 12px 30px -12px rgba(0,0,0,.3); }
+.ks-lib-picklist button { text-align: left; white-space: nowrap; font: inherit; font-size: 15px; padding: 8px 14px; border: none; border-radius: 8px; background: none; color: var(--t-ink); cursor: pointer; }
+.ks-lib-picklist button:hover, .ks-lib-picklist button:focus-visible { background: var(--t-tint1); color: var(--t-tint1-ink); outline: none; }
+.ks-lib-picklist button.on { font-weight: 700; }
+
+/* Exercise footer, keyboard, wide tables */
+.ks-lib-ex-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--t-line); }
+.ks-lib-kb { margin-top: 12px; }
+.ks-lib-tablewrap { overflow-x: auto; }
+
+/* Pictures open larger when clicked */
+.ks-lib-zoomable { display: inline-block; padding: 0; border: none; background: none; cursor: zoom-in; border-radius: 10px; line-height: 0; }
+.ks-lib-zoomable:focus-visible { outline: 2px solid var(--t-ink); outline-offset: 2px; }
+.ks-lib-zoomable.ks-lib-picture, .ks-lib-zoomable.ks-lib-itemimg { border: none; background: none; max-height: none; width: auto; }
+.ks-lib-zoomable.ks-lib-picture img { display: block; max-width: 100%; max-height: 360px; border-radius: 10px; border: 1px solid var(--t-line); background: #fff; }
+.ks-lib-zoomable.ks-lib-itemimg img { width: 110px; max-height: 96px; object-fit: contain; border-radius: 8px; background: #fff; }
+.ks-lib-pictures .ks-lib-zoomable img { display: block; height: 120px; max-width: 100%; border-radius: 10px; border: 1px solid var(--t-line); background: #fff; }
+.ks-lib-example .ks-lib-zoomable img { height: 70px; border-radius: 8px; background: #fff; }
+.ks-lib-zoom-bg { display: grid; place-items: center; padding: 16px; }
+.ks-lib-zoom { position: relative; max-width: min(1100px, 100%); max-height: calc(100vh - 32px); padding: 12px; border-radius: var(--t-r-l); background: #FFFFFF; outline: none; }
+.ks-lib-zoom img { display: block; max-width: 100%; max-height: calc(100vh - 56px); object-fit: contain; margin: 0 auto; }
+.ks-lib-zoom-close { position: absolute; right: 10px; top: 10px; background: #FFFFFF; color: #15171A; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+
+/* Mistakes summary */
+.ks-lib-mistakes { display: flex; gap: 28px; flex-wrap: wrap; }
+.ks-lib-mistakes h4 { margin-top: 0; }
+.ks-lib-mistakes-nums { display: flex; gap: 22px; }
+.ks-lib-mistakes-nums div { display: flex; flex-direction: column; }
+.ks-lib-mistakes-nums b { font: 600 28px var(--t-font-display); color: var(--t-ink); }
+.ks-lib-mistakes-nums span { font-size: 13px; color: var(--t-muted); }
+.ks-lib-missed { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+
+/* Writing task inside the book */
+.ks-lib-writing-box { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 8px; }
+.ks-lib-writing-box textarea { flex: 1; min-height: 140px; font-size: 16px; line-height: 1.7; }
+.ks-lib-writing-actions { margin-top: 12px; }
+.ks-lib-fixes { margin: 10px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.ks-lib-fixes s { color: var(--t-danger); }
+.ks-lib-ok { margin-top: 10px; color: var(--t-good); font-weight: 600; }
+.ks-lib-error { color: var(--t-danger); font-size: 13.5px; }
+
+@media (max-width: 600px) {
+  .ks-lb-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ks-lb-card { padding: 8px 8px 12px; }
+  .ks-lb-icon { width: 40px; height: 40px; }
+  .ks-lb-title { font-size: 14.5px; }
+  .ks-lb-edit { right: 14px; top: 14px; }
+}
+@media (max-width: 380px) { .ks-lb-grid { grid-template-columns: 1fr; } }
+
+/* Exercise hints (book words + grammar) and item translations */
+.ks-lib-hintbtn { display: inline-flex; align-items: center; gap: 4px; margin-left: 10px; padding: 4px 10px; border: none; border-radius: 999px; background: var(--t-surface2); color: var(--t-ink2); font: 600 12.5px var(--t-font-body); cursor: pointer; vertical-align: middle; }
+.ks-lib-hintbtn:hover, .ks-lib-hintbtn.on { background: var(--t-tint1); color: var(--t-tint1-ink); }
+.ks-lib-hintbtn:focus-visible { outline: 2px solid var(--t-ink); outline-offset: 2px; }
+.ks-lib-hint { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; flex-basis: 100%; }
+.ks-lib-hintword { padding: 4px 10px; border-radius: 999px; background: var(--t-tint1); color: var(--t-tint1-ink); font-size: 13px; }
+.ks-lib-hintword .ks-kr { font-weight: 700; margin-right: 2px; }
+.ks-lib-hintgram { display: flex; align-items: flex-start; gap: 8px; padding: 10px 14px; border-radius: var(--t-r-m); background: var(--t-tint1); color: var(--t-tint1-ink); font-size: 13.5px; line-height: 1.45; }
+.ks-lib-hintgram svg { flex-shrink: 0; margin-top: 2px; }
+.ks-lib-itemtr { flex-basis: 100%; margin-top: 6px; color: var(--t-ink2); font-size: 14px; font-style: italic; }
+.ks-lib-extra td { padding-top: 0; border-top: none; }

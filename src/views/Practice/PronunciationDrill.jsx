@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import PageHeader from '../../components/PageHeader';
+import SessionTop from './SessionTop';
 import SpeakButton from '../../components/SpeakButton';
 import { speak } from '../../lib/audio';
 import { isMicAvailable, createRecognition, normalizeKorean, checkMicPermission, requestMicPermission } from '../../lib/speech';
@@ -46,7 +46,7 @@ export default function PronunciationDrill({ allEntries, onExit }) {
   if (!isMicAvailable()) {
     return (
       <>
-        <PageHeader title="Pronunciation Drill" right={<button className="ks-btn-ghost" onClick={onExit}>← Back</button>} />
+        <SessionTop title="Pronunciation" onExit={onExit} />
         <div className="ks-card ks-empty" style={{ padding: '60px 20px' }}>
           <p style={{ marginBottom: 8 }}>Speech recognition not available in this browser.</p>
           <p style={{ fontSize: 13, color: 'var(--text-3)', margin: 0 }}>
@@ -62,7 +62,7 @@ export default function PronunciationDrill({ allEntries, onExit }) {
   if (micStatus === 'denied') {
     return (
       <>
-        <PageHeader title="Pronunciation Drill" right={<button className="ks-btn-ghost" onClick={onExit}>← Back</button>} />
+        <SessionTop title="Pronunciation" onExit={onExit} />
         <div className="ks-card ks-empty" style={{ padding: '60px 20px' }}>
           <p style={{ marginBottom: 8, fontWeight: 600 }}>Microphone access was denied.</p>
           <p style={{ fontSize: 13, color: 'var(--text-3)', margin: '0 0 16px' }}>
@@ -79,9 +79,9 @@ export default function PronunciationDrill({ allEntries, onExit }) {
   if (micStatus === 'prompt') {
     return (
       <>
-        <PageHeader title="Pronunciation Drill" right={<button className="ks-btn-ghost" onClick={onExit}>← Back</button>} />
+        <SessionTop title="Pronunciation" onExit={onExit} />
         <div className="ks-card ks-empty" style={{ padding: '60px 20px' }}>
-          <div style={{ fontSize: 32, marginBottom: 12 }}>🎤</div>
+          <div style={{ marginBottom: 12, color: 'var(--text-2)', display: 'flex', justifyContent: 'center' }}><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/></svg></div>
           <p style={{ fontWeight: 600, marginBottom: 8 }}>Microphone access needed</p>
           <p style={{ fontSize: 13, color: 'var(--text-3)', margin: '0 0 20px' }}>
             This drill listens to your Korean pronunciation and checks it against the correct reading. Click below to allow microphone access.
@@ -98,7 +98,7 @@ export default function PronunciationDrill({ allEntries, onExit }) {
   if (queue.length === 0) {
     return (
       <>
-        <PageHeader title="Pronunciation Drill" right={<button className="ks-btn-ghost" onClick={onExit}>← Back</button>} />
+        <SessionTop title="Pronunciation" onExit={onExit} />
         <div className="ks-card ks-empty" style={{ padding: '60px 20px' }}>No vocabulary to practice yet.</div>
       </>
     );
@@ -108,7 +108,7 @@ export default function PronunciationDrill({ allEntries, onExit }) {
     const pct = Math.round((score / queue.length) * 100);
     return (
       <>
-        <PageHeader title="Pronunciation Drill" right={<button className="ks-btn-ghost" onClick={onExit}>← Done</button>} />
+        <SessionTop title="Pronunciation" onExit={onExit} />
         <div className="ks-card ks-empty" style={{ padding: '60px 20px' }}>
           <div className="ks-display ks-kr" style={{ fontSize: 48, color: 'var(--accent)', marginBottom: 8, fontWeight: 300 }}>완료</div>
           <p className="ks-display" style={{ fontSize: 22, margin: '0 0 6px' }}>Session complete</p>
@@ -178,13 +178,10 @@ export default function PronunciationDrill({ allEntries, onExit }) {
 
   return (
     <>
-      <PageHeader title="Pronunciation Drill" right={<button className="ks-btn-ghost" onClick={onExit}>← Exit</button>} />
+      <SessionTop title="Pronunciation" onExit={onExit} done={idx} total={queue.length} />
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
         <span style={{ fontSize: 13, color: 'var(--text-3)', fontWeight: 600 }}>{idx + 1} / {queue.length}</span>
         <span style={{ fontSize: 13, color: 'var(--green)', fontWeight: 600 }}>{score} recognized</span>
-      </div>
-      <div className="ks-progress" style={{ marginBottom: 16 }}>
-        <div className="ks-progress-bar" style={{ width: `${(idx / queue.length) * 100}%` }} />
       </div>
 
       <div className="ks-flash" style={{ cursor: 'default' }}>
@@ -225,12 +222,12 @@ export default function PronunciationDrill({ allEntries, onExit }) {
             boxShadow: isListening ? '0 0 0 8px rgba(239,68,68,0.2)' : 'none',
             transition: 'all 0.2s',
           }} title={isListening ? 'Stop listening' : 'Start speaking'}>
-            {isListening ? '⏹' : '🎤'}
+            {isListening ? <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg> : <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/></svg>}
           </button>
         ) : (
           <>
             {!correct && (
-              <button className="ks-btn-ghost" onClick={tryAgain}>🎤 Try again</button>
+              <button className="ks-btn-ghost" onClick={tryAgain}>Try again</button>
             )}
             <button className="ks-btn" onClick={next}>
               {idx + 1 >= queue.length ? 'See results' : 'Next →'}

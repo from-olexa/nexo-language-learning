@@ -11,7 +11,7 @@ updated: 2026-06-05
 
 ## Overview
 - **Priority:** High — closes the open feedback loop and makes daily load sustainable.
-- **Status:** Pending
+- **Status:** Done in code. Manual pass (last checklist item) still open.
 - The practice engine is strong but *open-loop*: misses outside flashcards are ignored,
   weak words are buried, new cards flood the due pile, and "Start review" dumps the user
   on a picker instead of into a session. This phase fixes all four.
@@ -87,15 +87,15 @@ updated: 2026-06-05
 8. `TestSession` + `MatchSession`: accept and call `onMiss(id)` on wrong answers.
 
 ## Todo List
-- [ ] `srs.js` helpers (`isLeech`, `recordMiss`, `buildDueQueue`)
-- [ ] `useMeta` new-card limit + daily intro counter
-- [ ] Tools setting UI
-- [ ] Today: split due count
-- [ ] Today: weak-spots card + drill launch
-- [ ] App: practiceLaunch wiring
-- [ ] Practice: consume launch intent + cap new cards
-- [ ] FlashcardsSession: bump intro counter on new-card grade
-- [ ] Test + Match: onMiss → miss_count
+- [x] `srs.js` helpers (`isLeech`, `recordMiss`, `buildDueQueue`)
+- [x] `useMeta` new-card limit + daily intro counter
+- [x] Tools setting UI
+- [x] Today: split due count
+- [x] Today: weak-spots card + drill launch
+- [x] App: practiceLaunch wiring
+- [x] Practice: consume launch intent + cap new cards
+- [x] FlashcardsSession: bump intro counter on new-card grade
+- [x] Test + Match: onMiss → miss_count
 - [ ] Manual pass: add 50 words, confirm due pile is capped; miss in Test → appears in weak spots
 
 ## Success Criteria

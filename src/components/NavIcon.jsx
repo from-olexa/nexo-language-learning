@@ -37,6 +37,13 @@ const ICONS = {
       <path d="M6 2h8M8 18h4"/>
     </svg>
   ),
+  library: (
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="3" width="3.5" height="14" rx="1"/>
+      <rect x="8" y="3" width="3.5" height="14" rx="1"/>
+      <path d="m13.2 4.2 3.3-.9 2.6 13.1-3.3.9z"/>
+    </svg>
+  ),
   songs: (
     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="5.5" cy="15.5" r="2"/>

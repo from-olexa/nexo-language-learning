@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import PageHeader from '../../components/PageHeader';
+import SessionTop from './SessionTop';
 import { shuffle } from '../../lib/utils';
 import { useLanguage } from '../../contexts/LanguageContext';
 
@@ -75,7 +75,7 @@ export default function MatchSession({ items, onExit, onMiss }) {
   if (round * PAIRS_PER_ROUND >= pool.length) {
     return (
       <>
-        <PageHeader title="Match" right={<button className="ks-btn-ghost" onClick={onExit}>← Done</button>} />
+        <SessionTop title="Match" onExit={onExit} />
         <div className="ks-card ks-empty" style={{ padding: '60px 20px' }}>
           <p className="ks-display" style={{ fontSize: 22, margin: '0 0 8px' }}>All matched</p>
           <p style={{ color: 'var(--text-2)', margin: '0 0 8px' }}>Time: {formatTime(elapsed)} · Mistakes: {mistakes}</p>
@@ -87,7 +87,7 @@ export default function MatchSession({ items, onExit, onMiss }) {
 
   return (
     <>
-      <PageHeader title="Match" right={<button className="ks-btn-ghost" onClick={onExit}>← Exit</button>} />
+      <SessionTop title="Match" onExit={onExit} done={round * PAIRS_PER_ROUND + matched.size} total={pool.length} />
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 10 }}>
         <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
@@ -95,8 +95,8 @@ export default function MatchSession({ items, onExit, onMiss }) {
           <span style={{ fontSize: 13, color: 'var(--text-3)' }}>{matched.size} / {currentRoundItems.length} pairs</span>
         </div>
         <div style={{ display: 'flex', gap: 14, fontSize: 13, color: 'var(--text-3)', fontVariantNumeric: 'tabular-nums' }}>
-          <span>⏱ {formatTime(elapsed)}</span>
-          <span>✗ {mistakes}</span>
+          <span>Time {formatTime(elapsed)}</span>
+          <span>Mistakes {mistakes}</span>
         </div>
       </div>
 

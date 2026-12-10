@@ -12,7 +12,7 @@ Deployed to Railway as one Node service (`server/index.js`): serves `dist/` and 
 
 ## Persistence
 
-Local copy lives in **IndexedDB via Dexie** (`src/db/database.js`, currently schema v6). The account copy lives in PostgreSQL (`server/`). Changes flow through the outbox in `src/lib/cloudSync.js` (see **Cloud sync** below).
+Local copy lives in **IndexedDB via Dexie** (`src/db/database.js`, currently schema v8). The account copy lives in PostgreSQL (`server/`). Changes flow through the outbox in `src/lib/cloudSync.js` (see **Cloud sync** below).
 
 | Table | Purpose |
 |-------|---------|
@@ -21,6 +21,8 @@ Local copy lives in **IndexedDB via Dexie** (`src/db/database.js`, currently sch
 | `songs` | Song records with YouTube URL + lyrics |
 | `writingLog` | Free-writing journal entries |
 | `trackerItems` | Learning milestone checklist items |
+| `libraryItems` | Library links (websites, YouTube videos/channels, PDF links) |
+| `books`, `bookProgress` | Imported textbooks and exercise answers/mistakes — local only (copyrighted) |
 | `meta` | Key-value store: `language`, `tts_voice`, `activity_dates`, `new_per_day`, `ai_*` |
 
 No `window.storage` API — that was the old single-file prototype. Use Dexie hooks (`useLiveQuery`) or the custom hooks in `src/hooks/`.
@@ -31,7 +33,7 @@ No `window.storage` API — that was the old single-file prototype. Use Dexie ho
 - `server/auth.js` — Google OAuth (authorization code flow), session cookie `nexo.sid` stored in Postgres (`session` table).
 - `server/data.js` — `GET /api/data` (full snapshot per store) and `POST /api/data/batch` (ordered upsert/delete/clear ops, one transaction).
 - `server/db.js` — pool and schema: `users`, `records (user_id, store, id, data jsonb)`.
-- Synced stores: `entries, grammarPatterns, songs, writingLog, trackerItems, meta`. Everything else is local.
+- Synced stores: `entries, grammarPatterns, songs, writingLog, trackerItems, libraryItems, meta` (`SYNC_STORES` in cloudSync.js and `STORES` in server/data.js must match). Everything else is local.
 - Local-only meta keys (never sent): `ai_api_key`, `ai_provider`, `_synced_user`.
 - Writes are captured by Dexie hooks registered in `cloudSync.js` (creating/updating/deleting). Dexie also fires `deleting` for each row on `table.clear()`; the explicit `cloudClear(store)` calls next to `clear()` additionally wipe the store on the server, so keep them when clearing a whole store.
 - Outbox table `outbox` (`++seq, store`): hooks queue ops, `flushOutbox()` sends them. Upserts send the current local row.
@@ -118,6 +120,10 @@ Korean (and other CJK/target script) text: `.ks-kr` → `Noto Sans KR`. Body: `P
 ## AI layer (`src/lib/ai.js`)
 
 Pluggable: Gemini / Groq / Anthropic. API key stored in Dexie `meta` (local only, never synced). UI for AI features is hidden when no key is set.
+
+## Textbooks
+
+Book files (`.nexobook.json`) are made from PDFs with the project skill `.claude/skills/nexo-textbook` and kept in `private-books/` (gitignored). Never commit or upload them.
 
 ## Migration
 

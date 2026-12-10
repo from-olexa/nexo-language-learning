@@ -30,7 +30,6 @@ export const GRAMMAR_LEVEL_OPTIONS = ['beginner', 'intermediate', 'advanced'];
 export const NAV_MAIN = [
   { section: 'DASHBOARD', items: [
     { id: 'today',   label: 'Today',          icon: 'today' },
-    { id: 'stats',   label: 'Stats',          icon: 'stats' },
     { id: 'tracker', label: 'Tracker',        icon: 'tracker' },
   ]},
   { section: 'LEARN', items: [
@@ -41,11 +40,12 @@ export const NAV_MAIN = [
     { id: 'practice', label: 'Practice',      icon: 'practice' },
   ]},
   { section: 'RESOURCES', items: [
+    { id: 'library', label: 'Library',        icon: 'library' },
     { id: 'songs',   label: 'Songs',          icon: 'songs' },
     { id: 'writing', label: 'Writing log',    icon: 'writing' },
   ]},
   { section: 'SYSTEM', items: [
-    { id: 'tools',   label: 'Tools & backup', icon: 'tools' },
+    { id: 'tools',   label: 'Settings', icon: 'tools' },
   ]},
 ];
 

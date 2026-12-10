@@ -17,14 +17,14 @@ updated: 2026-06-16
 | CSV cleanup | Parent-child import/export via `parent_hangul` column; Formality Drill removed |
 | Speaking & output | Pronunciation drill, Shadowing mode, Writing log with corrections |
 | Language config | First-launch Setup screen: language name + TTS voice picker |
-| Mobile deploy | Netlify deploy; public URL; works on any device |
+| Mobile deploy | Netlify deploy, public URL (moved to Railway on 2026-12-08) |
 | Grammar redesign | Notebook-style redesign; SRS removed from grammar patterns |
 | Pronunciation fix | Mic / SpeechRecognition issues resolved |
 | Writing log redesign | Entry flow redesigned |
 | CSV template | Downloadable example CSV from Tools |
 | Statistics & forecast | Stats page: activity heatmap, 7-day SRS forecast, progress snapshot |
 | AI features | Pluggable provider (Gemini/Groq/Anthropic); example generation, grammar explain, writing correction |
-| Cloud sync + accounts | Supabase email/password auth, cross-device sync |
+| Cloud sync + accounts | Supabase auth and sync (replaced on 2026-12-08 by Google sign-in and PostgreSQL sync on Railway) |
 
 ---
 
@@ -34,12 +34,12 @@ updated: 2026-06-16
 |---|-------|--------|
 | 01 | [Statistics & SRS Forecast](phase-01-statistics-forecast.md) | done |
 | 02 | [AI Features](phase-02-ai-features.md) | done |
-| 03 | Cloud sync + accounts — Supabase email/password auth, cross-device sync | done |
-| 04 | [Review Loop & SRS Sustainability](phase-04-review-loop.md) | done |
-| 05 | [AI-Assisted Capture](phase-05-ai-capture.md) | done |
-| 06 | [Critical Bug Fixes](phase-06-bug-fixes.md) | done |
-| 07 | [UX Polish](phase-07-ux-polish.md) | done |
-| 08 | [Mobile & PWA Polish](phase-08-mobile-pwa.md) | pending |
+| 03 | Cloud sync + accounts — Google sign-in, PostgreSQL sync on Railway (replaced Supabase) | done |
+| 04 | [Review Loop & SRS Sustainability](phase-04-review-loop.md) | done in code; manual pass open |
+| 05 | [AI-Assisted Capture](phase-05-ai-capture.md) | done in code; manual pass open |
+| 06 | [Critical Bug Fixes](phase-06-bug-fixes.md) | done (verified in code) |
+| 07 | [UX Polish](phase-07-ux-polish.md) | mostly done; hover rules, Korean strings, Sidebar style open |
+| 09 | [Library](phase-09-library.md) — PDFs (Railway volume), YouTube channels, links, linked to words and songs | draft, next up |
 
 ### Phase 04 — Review Loop & SRS Sustainability
 Daily new-card limit (user-settable) · split due count (review vs new) · one-tap "Start review" ·
@@ -57,7 +57,7 @@ FlashcardsSession stale keyboard handler · ai.js fetch timeout · SongEditor in
 Progress bar in TypeSession · AI button disabled-state explanations · Browse modal close button ·
 Unsaved-changes warnings · empty/loading states · hover guards for touch · aria-labels · language context strings.
 
-### Phase 08 — Mobile & PWA Polish
+### Phase 08 — Mobile & PWA Polish (moved to backlog)
 Swipe gestures on flashcards · safe-area insets (toast above home indicator) · 44px touch targets ·
 offline banner + fallback · icon set expansion · haptic feedback · swipe-to-open sidebar.
 
@@ -70,5 +70,5 @@ offline banner + fallback · icon set expansion · haptic feedback · swipe-to-o
 | Personal roadmap / TOPIK milestones | Milestone checklist layered on the Tracker |
 | Romanization toggle | Deterministic Revised Romanization under hangul for beginners |
 | Lyrics auto-fetch / synced karaoke | Best-effort LRClib fetch + YouTube-synced highlight (deferred — flaky K-pop coverage) |
+| Mobile & PWA polish (phase 08) | Swipe gestures, safe-area insets, offline banner, icon set, haptics. See phase-08-mobile-pwa.md |
 | Capacitor (native iOS) | Wrap PWA in Capacitor for true native .ipa — needs Apple Dev account ($99/yr). Revisit if PWA feels insufficient. |
-| Automated Netlify deploy | Connect GitHub repo → auto-rebuild on push, no manual drag-drop |

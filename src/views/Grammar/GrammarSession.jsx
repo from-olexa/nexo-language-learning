@@ -1,8 +1,7 @@
 import React from 'react';
 import GrammarFillSession from './GrammarFillSession';
-import GrammarConversationSession from './GrammarConversationSession';
 
-export default function GrammarSession({ patterns, mode, onExit }) {
-  if (mode === 'conversation') return <GrammarConversationSession patterns={patterns} onExit={onExit} />;
+// Grammar practice is fill-in-the-blank only (the conversation mode was removed).
+export default function GrammarSession({ patterns, onExit }) {
   return <GrammarFillSession patterns={patterns} onExit={onExit} />;
 }

@@ -1,7 +1,7 @@
 ---
 phase: 08
 title: Mobile & PWA Polish
-status: pending
+status: backlog
 priority: medium
 updated: 2026-06-16
 depends_on: phase-07-ux-polish
@@ -21,7 +21,7 @@ Make Nexo feel like a native iOS app when installed via "Add to Home Screen." Th
 | Factor | PWA | Capacitor |
 |--------|-----|-----------|
 | Install | Share → Add to Home Screen | Need Apple Dev account ($99/yr) + Xcode |
-| Update | Instant (deploy to Netlify) | New build + TestFlight submission |
+| Update | Instant (deploy to Railway) | New build + TestFlight submission |
 | Native APIs | Vibration, notifications, camera (partial) | Full native API access |
 | Effort | ~3 days polish | ~2 weeks new pipeline |
 | App Store | No | No (TestFlight only) or Yes (submission) |

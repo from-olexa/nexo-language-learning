@@ -11,7 +11,7 @@ const delIcon = (
   </svg>
 );
 
-export default function GrammarForm({ existing, onSave, onCancel }) {
+export default function GrammarForm({ existing, onSave, onCancel, onDelete }) {
   const { language } = useLanguage();
   const isEdit = !!existing;
   const [pattern, setPattern] = useState(existing?.pattern || '');
@@ -49,9 +49,23 @@ export default function GrammarForm({ existing, onSave, onCancel }) {
     onSave(isEdit ? { ...existing, ...base } : createGrammarPattern(base));
   };
 
+  // Dialogues from Library books use names as speakers; keep them selectable next to A and B.
+  const speakers = [...new Set(['A', 'B', ...conversation.map(l => l.speaker).filter(Boolean)])];
+
   return (
-    <div className="ks-card" style={{ padding: 28 }}>
-      <div style={{ display: 'grid', gap: 14, gridTemplateColumns: '1fr 1fr' }}>
+    <div className="ks-gr-form">
+      <div className="ks-gr-form-head">
+        <h2>{isEdit ? 'Edit pattern' : 'Add a pattern'}</h2>
+        <div className="ks-gr-form-tools">
+          {isEdit && onDelete && <button className="ks-btn-ghost ks-gr-del" onClick={onDelete}>{delIcon} Delete</button>}
+          {onCancel && (
+            <button className="ks-btn-icon" onClick={onCancel} aria-label="Close">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          )}
+        </div>
+      </div>
+      <div className="ks-gr-form-grid">
         <Field label="Pattern">
           <input className="ks-input" value={pattern} onChange={e => setPattern(e.target.value)} placeholder="-아/어서" />
         </Field>
@@ -97,7 +111,7 @@ export default function GrammarForm({ existing, onSave, onCancel }) {
       <div className="ks-children-section">
         <div className="ks-children-header">
           <div className="title">Examples ({examples.length})</div>
-          <button className="ks-btn-mini" onClick={addExample}>+ Add example</button>
+          <button className="ks-btn-mini" onClick={addExample}>Add example</button>
         </div>
         {examples.length === 0 && (
           <div style={{ fontSize: 12, color: 'var(--text-3)', fontStyle: 'italic' }}>
@@ -106,7 +120,7 @@ export default function GrammarForm({ existing, onSave, onCancel }) {
         )}
         {examples.map((ex, i) => (
           <div key={i} style={{ display: 'grid', gap: 8, marginBottom: 10 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: 8, alignItems: 'center' }}>
+            <div className="ks-gr-exrow">
               <input className="ks-input ks-kr-input" placeholder={`${language} sentence`} value={ex.korean}
                 onChange={e => updExample(i, { korean: e.target.value })} lang="ko" />
               <input className="ks-input" placeholder="English translation" value={ex.english}
@@ -122,7 +136,7 @@ export default function GrammarForm({ existing, onSave, onCancel }) {
       <div className="ks-children-section">
         <div className="ks-children-header">
           <div className="title">Conversation example ({conversation.length} lines)</div>
-          <button className="ks-btn-mini" onClick={addConvLine}>+ Add line</button>
+          <button className="ks-btn-mini" onClick={addConvLine}>Add line</button>
         </div>
         {conversation.length === 0 ? (
           <div style={{ fontSize: 12, color: 'var(--text-3)', fontStyle: 'italic' }}>
@@ -130,10 +144,9 @@ export default function GrammarForm({ existing, onSave, onCancel }) {
           </div>
         ) : conversation.map((line, i) => (
           <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8 }}>
-            <select className="ks-select" style={{ width: 56, flexShrink: 0 }} value={line.speaker}
-              onChange={e => updConvLine(i, { speaker: e.target.value })}>
-              <option value="A">A:</option>
-              <option value="B">B:</option>
+            <select className="ks-select" style={{ width: 'auto', minWidth: 64, flexShrink: 0 }} value={line.speaker}
+              onChange={e => updConvLine(i, { speaker: e.target.value })} aria-label="Speaker">
+              {speakers.map(sp => <option key={sp} value={sp}>{sp}</option>)}
             </select>
             <input className="ks-input ks-kr-input" style={{ flex: 1 }} placeholder={`${language} sentence`} value={line.text}
               onChange={e => updConvLine(i, { text: e.target.value })} lang="ko" />
@@ -148,7 +161,7 @@ export default function GrammarForm({ existing, onSave, onCancel }) {
         </Field>
       </div>
 
-      <div style={{ marginTop: 24, display: 'flex', gap: 10 }}>
+      <div className="ks-gr-form-foot">
         <button className="ks-btn" onClick={save} disabled={!pattern.trim()}>
           {isEdit ? 'Save changes' : 'Save pattern'}
         </button>

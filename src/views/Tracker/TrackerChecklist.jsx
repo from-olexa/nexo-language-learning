@@ -1,4 +1,5 @@
 import React, { useMemo, useState, useRef, useEffect } from 'react';
+import Illustration from '../../components/Illustration';
 
 function ProgressBar({ value, total }) {
   const pct = total > 0 ? Math.round((value / total) * 100) : 0;
@@ -107,7 +108,7 @@ export default function TrackerChecklist({ items, onToggle, onUpdate, onDelete, 
   if (items.length === 0) {
     return (
       <div className="ks-card ks-empty" style={{ padding: '60px 20px', textAlign: 'center' }}>
-        <img src="/illus-tracker.png" alt="" aria-hidden="true" style={{ width: 180, height: 180, objectFit: 'contain', marginBottom: 12 }} />
+        <Illustration name="tracker" size={180} style={{ marginBottom: 12 }} />
         <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>No roadmap yet</div>
         <div style={{ fontSize: 13, color: 'var(--text-3)', lineHeight: 1.6 }}>
           Use <strong>Get roadmap prompt</strong> above to generate one with any AI chatbot,<br />

@@ -11,7 +11,7 @@ The Korean Learning System is a browser-based vocabulary learning platform built
 
 **Target Users:** Korean language learners (TOPIK prep, conversation fluency, study enhancement)
 
-**Current State:** Shipped Vite + React app (modular `src/` tree) on IndexedDB (Dexie v5) with optional Supabase cloud sync. Vocabulary, Grammar, 7 practice modes, Songs, Writing log, Tracker, Stats, and opt-in AI assistance are all live. (`korean_system.jsx` is a legacy reference snapshot only.)
+**Current State:** Shipped Vite + React app (modular `src/` tree) on IndexedDB (Dexie v6), with Google sign-in and per-account sync through an Express + PostgreSQL server on Railway. Vocabulary, Grammar, 7 practice modes, Songs, Writing log, Tracker, Stats, and opt-in AI assistance are all live. (`korean_system.jsx` is a legacy reference snapshot only.)
 
 ---
 
@@ -79,7 +79,7 @@ The Korean Learning System is a browser-based vocabulary learning platform built
 | **Load Time** | <1s (single file) | <500ms (lazy-loaded components) |
 | **Code Maintainability** | Single 2.6k file | Modular 50+ files |
 | **Browser Support** | ES6 modern | All modern browsers |
-| **Deployment** | Manual embedding | Vercel/Netlify (push-to-deploy) |
+| **Deployment** | Manual embedding | Railway (push-to-deploy from GitHub) |
 | **Test Coverage** | 0% | ≥60% (unit + integration) |
 | **Accessibility (a11y)** | Basic (ARIA labels) | WCAG 2.1 AA compliant |
 
@@ -116,7 +116,7 @@ The Korean Learning System is a browser-based vocabulary learning platform built
 | **Bundle Size** | N/A | <200 KB (all deps) |
 | **State Management** | useState + effects | Dexie hooks + hooks |
 | **Testing** | Manual | Jest + React Testing Library |
-| **Deployment** | Custom embedding | Vercel / Netlify |
+| **Deployment** | Custom embedding | Railway |
 | **Accessibility** | Basic | WCAG 2.1 AA |
 | **Performance (LCP)** | <1s | <500ms |
 
@@ -174,15 +174,15 @@ The Korean Learning System is a browser-based vocabulary learning platform built
 ## Constraints
 
 ### Technical Constraints
-- **No Paid Services:** Zero API costs (Web Speech API free tier only)
+- **Low Cost:** Web Speech API and Google sign-in are free; hosting uses a Railway plan (trial first); AI is optional and billed to the user
 - **Browser-Only:** No backend server required
 - **No TypeScript:** Plain JavaScript + JSX
 - **One-File Source:** `korean_system.jsx` is canonical; phases split it
 
 ### Business Constraints
-- **Free Deployment:** Vercel/Netlify free tier only
+- **Hosting:** Railway. Free trial credit first, then a paid plan
 - **Open Source-Ready:** Code must be shareable (GitHub)
-- **Single User:** No authentication or multi-device sync (Phase 5+)
+- **Accounts:** Google sign-in only. Access is limited to Test users while the OAuth app is in Testing mode
 
 ### User Constraints
 - **Browser Required:** Web-only, no native app
@@ -196,7 +196,7 @@ The Korean Learning System is a browser-based vocabulary learning platform built
 ### Launch (Phase 01)
 - All current features work in Vite app
 - Data persists via IndexedDB
-- Builds and deploys to Vercel/Netlify without errors
+- Builds and deploys to Railway without errors
 - CSV export/import fully compatible
 
 ### Phase 02 Completion

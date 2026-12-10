@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import PageHeader from '../../components/PageHeader';
+import SessionTop from '../Practice/SessionTop';
 import SpeakButton from '../../components/SpeakButton';
 import { shuffle } from '../../lib/utils';
 
@@ -33,7 +33,7 @@ export default function GrammarFillSession({ patterns, onExit }) {
   if (questions.length === 0) {
     return (
       <>
-        <PageHeader title="Fill in Blank" right={<button className="ks-btn-ghost" onClick={onExit}>← Back</button>} />
+        <SessionTop title="Fill in the blank" onExit={onExit} />
         <div className="ks-card ks-empty" style={{ padding: '60px 20px' }}>
           <p style={{ marginBottom: 8 }}>No fill-in-blank examples yet.</p>
           <p style={{ fontSize: 13, color: 'var(--text-3)', margin: 0 }}>Add examples with a target text field when editing patterns.</p>
@@ -46,9 +46,9 @@ export default function GrammarFillSession({ patterns, onExit }) {
     const pct = Math.round((score / questions.length) * 100);
     return (
       <>
-        <PageHeader title="Fill in Blank" right={<button className="ks-btn-ghost" onClick={onExit}>← Done</button>} />
+        <SessionTop title="Fill in the blank" onExit={onExit} />
         <div className="ks-card ks-empty" style={{ padding: '60px 20px' }}>
-          <div className="ks-display ks-kr" style={{ fontSize: 48, color: 'var(--accent)', marginBottom: 8, fontWeight: 300 }}>완료</div>
+          <div className="ks-display ks-kr" style={{ fontSize: 48, color: 'var(--text)', marginBottom: 8, fontWeight: 300 }}>완료</div>
           <p className="ks-display" style={{ fontSize: 22, margin: '0 0 6px' }}>Session complete</p>
           <p style={{ color: 'var(--text-2)', margin: '0 0 20px', fontSize: 14 }}>{score} / {questions.length} correct — {pct}%</p>
           <button className="ks-btn" onClick={onExit}>Back to grammar</button>
@@ -63,7 +63,7 @@ export default function GrammarFillSession({ patterns, onExit }) {
 
   return (
     <>
-      <PageHeader title="Fill in Blank" right={<button className="ks-btn-ghost" onClick={onExit}>← Exit</button>} />
+      <SessionTop title="Fill in the blank" onExit={onExit} done={idx} total={questions.length} />
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
         <span style={{ fontSize: 13, color: 'var(--text-3)', fontWeight: 600 }}>{idx + 1} / {questions.length}</span>
         <span style={{ fontSize: 13, color: 'var(--green)', fontWeight: 600 }}>{score} correct</span>

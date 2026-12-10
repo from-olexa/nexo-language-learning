@@ -12,7 +12,7 @@ updated: 2026-06-15
 ## Overview
 - **Priority:** High — the practice engine is starved by manual data entry; this removes the
   two heaviest capture chores.
-- **Status:** Pending
+- **Status:** Done in code. Dedupe for AI rows and the manual pass are still open.
 - Today every meaning, part-of-speech, formality, and example is hand-typed. Two AI helpers
   turn "point at Korean → get a reviewable draft" into reality.
 
@@ -71,10 +71,10 @@ updated: 2026-06-15
 4. Dedupe extraction against words already in vocab / `addedWords`.
 
 ## Todo List
-- [ ] `ai.js`: `enrichWords` (+ chunking)
-- [ ] `ai.js`: `extractVocabFromLyrics`
-- [ ] BulkPaste: AI bare-words mode + preview reuse
-- [ ] SongEditor: Extract vocab button + checklist modal
+- [x] `ai.js`: `enrichWords` (+ chunking)
+- [x] `ai.js`: `extractVocabFromLyrics`
+- [x] BulkPaste: AI bare-words mode + preview reuse
+- [x] SongEditor: Extract vocab button + checklist modal
 - [ ] Dedupe + graceful empty/error states
 - [ ] Manual pass: paste 10 bare words → enriched draft; extract from a song → add 5 words
 

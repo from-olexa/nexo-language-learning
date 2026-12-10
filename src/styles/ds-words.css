@@ -1,0 +1,5 @@
+/* Words: search and filters stick to the top of the screen while the list scrolls. */
+.ks-wd-sticky { position: sticky; top: 0; z-index: 5; display: flex; flex-direction: column; gap: 10px;
+  margin: -8px 0 0; padding: 8px 0 10px; background: var(--t-bg); }
+.ks-wd-sticky .ks-wd-filters { margin: 0; }
+@media (max-width: 860px) { .ks-wd-sticky { top: calc(64px + env(safe-area-inset-top, 0px)); } }

@@ -1,0 +1,16 @@
+/* On-screen Korean keyboard (components/KoreanKeyboard.jsx) */
+.ks-kb { display: grid; gap: 6px; padding: 10px; border-radius: var(--t-r-m); background: var(--t-surface2); user-select: none; max-width: 560px; }
+.ks-kb-row { display: flex; gap: 5px; justify-content: center; }
+.ks-kb-key { flex: 1 1 0; min-width: 0; height: 44px; border: none; border-radius: 10px; background: var(--t-surface); color: var(--t-ink);
+  font-size: 18px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 0 color-mix(in srgb, var(--t-ink) 14%, transparent); }
+.ks-kb-key:hover { background: var(--t-tint1); color: var(--t-tint1-ink); }
+.ks-kb-key:active { transform: translateY(1px); }
+.ks-kb-key:focus-visible { outline: 2px solid var(--t-ink); outline-offset: 1px; }
+.ks-kb-key.wide { flex: 1.5 1 0; font-size: 16px; }
+.ks-kb-key.on { background: var(--t-primary); color: var(--t-on-primary); }
+.ks-kb-key.space { flex: 5 1 0; font: 500 13px var(--t-font-body); color: var(--t-muted); }
+.ks-kb-key.enter { flex: 2 1 0; font: 600 14px var(--t-font-body); background: var(--t-primary); color: var(--t-on-primary); }
+.ks-kb-toggle { width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px; border: none; background: var(--t-surface2); color: var(--t-ink2); font-size: 15px; font-weight: 700; cursor: pointer; }
+.ks-kb-toggle.on { background: var(--t-primary); color: var(--t-on-primary); }
+.ks-kb-toggle:focus-visible { outline: 2px solid var(--t-ink); outline-offset: 2px; }
+@media (max-width: 540px) { .ks-kb { padding: 6px; gap: 5px; } .ks-kb-row { gap: 3px; } .ks-kb-key { height: 42px; font-size: 16px; border-radius: 8px; } }

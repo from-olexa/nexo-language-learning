@@ -2,7 +2,7 @@ import { db } from '../db/database';
 import { apiFetch } from './api';
 
 // Local Dexie tables that are mirrored to the account.
-export const SYNC_STORES = ['entries', 'grammarPatterns', 'songs', 'writingLog', 'trackerItems', 'meta'];
+export const SYNC_STORES = ['entries', 'grammarPatterns', 'songs', 'writingLog', 'trackerItems', 'libraryItems', 'meta'];
 
 // Meta keys that stay on this device only (API keys, bookkeeping). Never sent to the server.
 const LOCAL_ONLY_META = new Set(['ai_api_key', 'ai_provider', '_synced_user']);
@@ -102,12 +102,8 @@ export async function pullFromServer() {
     await db.transaction('rw', SYNC_STORES.map(s => db[s]), async () => {
       const keep = await db.meta.bulkGet([...LOCAL_ONLY_META]);
       for (const store of SYNC_STORES) await db[store].clear();
-      await db.entries.bulkPut(stores.entries);
-      await db.grammarPatterns.bulkPut(stores.grammarPatterns);
-      await db.songs.bulkPut(stores.songs);
-      await db.writingLog.bulkPut(stores.writingLog);
-      await db.trackerItems.bulkPut(stores.trackerItems);
-      await db.meta.bulkPut(stores.meta);
+      // A server from before a store existed sends no list for it.
+      for (const store of SYNC_STORES) await db[store].bulkPut(stores[store] || []);
       await db.meta.bulkPut(keep.filter(Boolean));
     });
   } finally {

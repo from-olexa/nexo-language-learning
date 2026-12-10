@@ -53,5 +53,26 @@ export function useMeta() {
     await db.meta.put({ key: 'dark_mode', value: String(val) });
   }, []);
 
-  return { meta, markActivity, autoplayAudio, setAutoplayAudio, language, tts_voice, langCode, setLanguageConfig, newPerDay, setNewPerDay, darkMode, setDarkMode };
+  // New design theme (see src/lib/themes.js); synced with the account like the other settings.
+  const themeRow = useLiveQuery(() => db.meta.get('theme'), []);
+  const theme = themeRow?.value || null;
+  const setTheme = useCallback(async (val) => {
+    await db.meta.put({ key: 'theme', value: val });
+  }, []);
+
+  // Font pair chosen separately from the colours (see FONTS in src/lib/themes.js).
+  const fontRow = useLiveQuery(() => db.meta.get('font'), []);
+  const font = fontRow?.value || null;
+  const setFont = useCallback(async (val) => {
+    await db.meta.put({ key: 'font', value: val });
+  }, []);
+
+  // The name the app greets you with; empty means "use the first name from the Google account".
+  const displayNameRow = useLiveQuery(() => db.meta.get('display_name'), []);
+  const displayName = displayNameRow?.value || '';
+  const setDisplayName = useCallback(async (val) => {
+    await db.meta.put({ key: 'display_name', value: String(val).trim() });
+  }, []);
+
+  return { meta, markActivity, autoplayAudio, setAutoplayAudio, language, tts_voice, langCode, setLanguageConfig, newPerDay, setNewPerDay, darkMode, setDarkMode, theme, setTheme, font, setFont, displayName, setDisplayName };
 }

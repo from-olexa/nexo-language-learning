@@ -1,14 +1,15 @@
 import React, { useState, useMemo } from 'react';
 import PageHeader from '../../components/PageHeader';
-import Browse from './Browse';
-import WordForm from './WordForm';
+import BrowseDS from './BrowseDS';
 import BulkPaste from './BulkPaste';
+import { AddWordModal } from './WordModals';
 import { buildStarterData } from '../../lib/starter-data';
 import { useLanguage } from '../../contexts/LanguageContext';
 
-export default function Vocabulary({ entries, onAdd, onAddMany, onUpdate, onDelete, onUpsertWithChildren, flash }) {
-  const [tab, setTab] = useState('browse');
-  const { language } = useLanguage();
+// Words: the word list with "Add word" as a dialog over it and "Import" as its own page.
+export default function Vocabulary({ entries, onAdd, onAddMany, onUpdate, onDelete, onUpsertWithChildren, flash, onPractise, startAdding = false }) {
+  const [importing, setImporting] = useState(false);
+  const [adding, setAdding] = useState(startAdding); // "Add words" on Today opens the dialog straight away
 
   const topLevel = useMemo(() => entries.filter(e => e.type === 'word'), [entries]);
   const childrenByParent = useMemo(() => {
@@ -21,46 +22,47 @@ export default function Vocabulary({ entries, onAdd, onAddMany, onUpdate, onDele
     return m;
   }, [entries]);
 
+  const examples = entries.length - topLevel.length;
+  const subtitle = `${topLevel.length} ${topLevel.length === 1 ? 'word' : 'words'}, ${examples} ${examples === 1 ? 'example' : 'examples'}`;
+
+  // The built-in starter set is Korean, so it is only offered to Korean learners with an empty list.
+  const { language } = useLanguage();
+  const onAddStarter = language === 'Korean' ? async () => {
+    const items = buildStarterData();
+    await onAddMany(items);
+    flash(`Added ${items.filter(e => e.type === 'word').length} starter words`, 'success');
+  } : undefined;
+
+  if (importing) {
+    return (
+      <>
+        <PageHeader title="Import words" subtitle="Paste a list, or let AI fill in meanings and examples." right={<button className="ks-btn-ghost" onClick={() => setImporting(false)}>← All words</button>} />
+        <BulkPaste entries={topLevel} onImport={(items) => { onAddMany(items); flash(`Imported ${items.length}`, 'success'); setImporting(false); }} />
+      </>
+    );
+  }
+
   return (
     <>
       <PageHeader
-        title="Vocabulary"
-        subtitle={`${topLevel.length} ${topLevel.length === 1 ? 'word' : 'words'} · ${entries.filter(e => e.type === 'child').length} attached phrases & sentences`}
+        title="Words"
+        subtitle={subtitle}
+        right={<>
+          <button className="ks-btn-ghost" onClick={() => setImporting(true)}>Import</button>
+          <button className="ks-btn" onClick={() => setAdding(true)}>Add word</button>
+        </>}
       />
-
-      <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
-        <button className={`ks-tab ${tab === 'browse' ? 'active' : ''}`} onClick={() => setTab('browse')}>Browse</button>
-        <button className={`ks-tab ${tab === 'add' ? 'active' : ''}`} onClick={() => setTab('add')}>Add word</button>
-        <button className={`ks-tab ${tab === 'bulk' ? 'active' : ''}`} onClick={() => setTab('bulk')}>Bulk paste</button>
-      </div>
-
-      {tab === 'browse' && (
-        <Browse
+      <BrowseDS topLevel={topLevel} childrenByParent={childrenByParent} onUpsertWithChildren={onUpsertWithChildren} onDelete={onDelete} flash={flash} onPractise={onPractise} onAddStarter={onAddStarter} />
+      {adding && (
+        <AddWordModal
           topLevel={topLevel}
-          childrenByParent={childrenByParent}
-          onUpsertWithChildren={onUpsertWithChildren}
-          onDelete={onDelete}
-          flash={flash}
-          // The starter set is Korean, so it is only offered to Korean learners.
-          onAddStarter={language === 'Korean' ? async () => {
-            const items = buildStarterData();
-            await onAddMany(items);
-            flash(`Added ${items.filter(e => e.type === 'word').length} starter words`, 'success');
-          } : undefined}
-        />
-      )}
-      {tab === 'add' && (
-        <WordForm
-          entries={topLevel}
-          onSave={(word, children) => {
+          onClose={() => setAdding(false)}
+          onSave={(word, children, { another } = {}) => {
             onUpsertWithChildren(word, children);
-            flash(`Added "${word.hangul}"${children.length ? ` + ${children.length} children` : ''}`, 'success');
-            setTab('browse');
+            flash(`Added "${word.hangul}"${children.length ? ` with ${children.length} ${children.length === 1 ? 'example' : 'examples'}` : ''}`, 'success');
+            if (!another) setAdding(false);
           }}
         />
-      )}
-      {tab === 'bulk' && (
-        <BulkPaste entries={topLevel} onImport={(items) => { onAddMany(items); flash(`Imported ${items.length}`, 'success'); setTab('browse'); }} />
       )}
     </>
   );

@@ -80,22 +80,22 @@ export default function TrackerImport({ items, onImport, onClear }) {
   return (
     <div style={{ marginBottom: 20 }}>
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginBottom: promptOpen || importOpen ? 12 : 0 }}>
-        <button className="ks-btn-ghost" style={{ fontSize: 12 }} onClick={togglePrompt}>
-          {promptOpen ? '▾' : '▸'} Get roadmap prompt
+        <button className="ks-btn-ghost" onClick={togglePrompt} aria-expanded={promptOpen}>
+          Get roadmap prompt
         </button>
-        <button className="ks-btn-ghost" style={{ fontSize: 12 }} onClick={toggleImport}>
-          {importOpen ? '▾' : '▸'} Import
+        <button className="ks-btn-ghost" onClick={toggleImport} aria-expanded={importOpen}>
+          Import roadmap
         </button>
         {items.length > 0 && (
           <div style={{ marginLeft: 'auto' }}>
             {confirmClear ? (
               <span style={{ display: 'flex', gap: 8 }}>
-                <button className="ks-btn-ghost" style={{ fontSize: 12, color: 'var(--red)', borderColor: 'var(--red)' }}
+                <button className="ks-btn-ghost" style={{ color: 'var(--red)' }}
                   onClick={() => { onClear(); setConfirmClear(false); }}>Confirm clear</button>
-                <button className="ks-btn-ghost" style={{ fontSize: 12 }} onClick={() => setConfirmClear(false)}>Cancel</button>
+                <button className="ks-btn-ghost" onClick={() => setConfirmClear(false)}>Cancel</button>
               </span>
             ) : (
-              <button className="ks-btn-ghost" style={{ fontSize: 12, color: 'var(--text-3)' }}
+              <button className="ks-btn-ghost" style={{ color: 'var(--text-2)' }}
                 onClick={() => setConfirmClear(true)}>Clear all</button>
             )}
           </div>

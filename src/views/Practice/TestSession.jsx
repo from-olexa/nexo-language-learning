@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import PageHeader from '../../components/PageHeader';
+import SessionTop from './SessionTop';
+import KrInput from './KrInput';
 import { shuffle, disambiguationHint } from '../../lib/utils';
 import { useLanguage } from '../../contexts/LanguageContext';
 
@@ -52,12 +53,16 @@ export default function TestSession({ items, allItems, onExit, onMiss }) {
   const [answers, setAnswers] = useState({});
   const [typed, setTyped] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  // Options already tried and wrong on this question. A wrong pick doesn't reveal the answer:
+  // the learner keeps choosing until they find it. Only the first try counts for the score.
+  const [tried, setTried] = useState([]);
+  const [typedWrong, setTypedWrong] = useState(false);
   const [finished, setFinished] = useState(false);
 
   if (finished) {
     if (!questions.length) return (
       <>
-        <PageHeader title="Test results" right={<button className="ks-btn-ghost" onClick={onExit}>← Done</button>} />
+        <SessionTop title="Quiz results" onExit={onExit} />
         <div className="ks-card ks-empty" style={{ padding: '60px 20px' }}>Not enough variety to build questions. Add more words.</div>
       </>
     );
@@ -65,7 +70,7 @@ export default function TestSession({ items, allItems, onExit, onMiss }) {
     const pct = Math.round((correctCount / questions.length) * 100);
     return (
       <>
-        <PageHeader title="Test results" right={<button className="ks-btn-ghost" onClick={onExit}>← Done</button>} />
+        <SessionTop title="Quiz results" onExit={onExit} />
         <div className="ks-card" style={{ padding: 32, textAlign: 'center' }}>
           <div className="ks-display" style={{ fontSize: 56, color: pct >= 70 ? 'var(--green)' : 'var(--amber)', fontWeight: 400 }}>{pct}%</div>
           <div style={{ fontSize: 15, color: 'var(--text-2)', marginTop: 6 }}>{correctCount} / {questions.length} correct</div>
@@ -98,7 +103,7 @@ export default function TestSession({ items, allItems, onExit, onMiss }) {
   if (!q) {
     return (
       <>
-        <PageHeader title="Test" right={<button className="ks-btn-ghost" onClick={onExit}>← Exit</button>} />
+        <SessionTop title="Quiz" onExit={onExit} />
         <div className="ks-card ks-empty" style={{ padding: '40px 20px' }}>No questions could be generated.</div>
       </>
     );
@@ -106,31 +111,42 @@ export default function TestSession({ items, allItems, onExit, onMiss }) {
 
   const submit = (userAnswer, userDisplay) => {
     const correct = q.check(userAnswer);
-    if (!correct && onMiss && q.itemId) onMiss(q.itemId);
-    setAnswers(a => ({ ...a, [idx]: { correct, userDisplay, userAnswer } }));
+    const first = !answers[idx];
+    if (first) {
+      if (!correct && onMiss && q.itemId) onMiss(q.itemId);
+      setAnswers(a => ({ ...a, [idx]: { correct, userDisplay, userAnswer } }));
+    }
+    if (correct) { setSubmitted(true); return; }
+    if (q.kind === 'type') setTypedWrong(true);
+    else setTried(t => [...t, userAnswer]);
+  };
+  // Typed answers can be given up on: the answer is shown and the question counts as missed.
+  const giveUp = () => {
+    if (!answers[idx]) {
+      if (onMiss && q.itemId) onMiss(q.itemId);
+      setAnswers(a => ({ ...a, [idx]: { correct: false, userDisplay: typed.trim() || '—', userAnswer: typed.trim() } }));
+    }
     setSubmitted(true);
   };
 
   const next = () => {
-    setSubmitted(false); setTyped('');
+    setSubmitted(false); setTyped(''); setTried([]); setTypedWrong(false);
     if (idx + 1 >= questions.length) setFinished(true);
     else setIdx(i => i + 1);
   };
 
   return (
     <>
-      <PageHeader title="Test" right={<button className="ks-btn-ghost" onClick={onExit}>← Exit</button>} />
+      <SessionTop title="Quiz" onExit={onExit} done={idx} total={questions.length} />
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
         <span style={{ fontSize: 13, color: 'var(--text-3)', fontWeight: 600 }}>Q{idx + 1} / {questions.length}</span>
         <span style={{ fontSize: 11, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: 0.05, fontWeight: 600 }}>{q.kindLabel}</span>
       </div>
-      <div className="ks-progress" style={{ marginBottom: 16 }}>
-        <div className="ks-progress-bar" style={{ width: `${Math.round((idx / questions.length) * 100)}%` }} />
-      </div>
 
-      <div className="ks-test-q">
+      <div className="ks-test-q ks-pr-qcard">
         <div style={{ fontSize: 14, color: 'var(--text-2)', marginBottom: 8 }}>{q.prompt}</div>
         <div className={q.promptKr ? 'ks-kr' : ''} style={{ fontSize: q.promptKr ? 28 : 20, fontWeight: 600 }}>{q.promptDisplay}</div>
+        {!submitted && tried.length > 0 && <div className="ks-pr-verdict no" role="status">Not that one. Try again.</div>}
         {q.promptKr && q.hint && (
           <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 6, fontStyle: 'italic' }}>· {q.hint}</div>
         )}
@@ -138,12 +154,10 @@ export default function TestSession({ items, allItems, onExit, onMiss }) {
         {q.kind === 'mc' && (
           <div className="ks-test-options">
             {q.options.map((opt, i) => {
-              const a = answers[idx];
-              const isSelected = a?.userAnswer === opt.value;
               const isCorrect = submitted && opt.value === q.correctValue;
-              const isWrong = submitted && isSelected && !isCorrect;
+              const isWrong = tried.includes(opt.value);
               return (
-                <button key={i} className={`ks-test-option ${opt.isKr ? 'kr' : ''} ${isSelected && !submitted ? 'selected' : ''} ${isCorrect ? 'correct' : ''} ${isWrong ? 'wrong' : ''}`} onClick={() => !submitted && submit(opt.value, opt.display)}>
+                <button key={i} className={`ks-test-option ${opt.isKr ? 'kr' : ''} ${isCorrect ? 'correct' : ''} ${isWrong ? 'wrong' : ''}`} disabled={isWrong || submitted} aria-disabled={isWrong || submitted} onClick={() => submit(opt.value, opt.display)}>
                   {opt.display}
                 </button>
               );
@@ -153,14 +167,20 @@ export default function TestSession({ items, allItems, onExit, onMiss }) {
 
         {q.kind === 'type' && (
           <div style={{ marginTop: 18 }}>
-            <input className="ks-input ks-kr-input" value={typed} onChange={e => setTyped(e.target.value)} placeholder={`type the ${language}…`} lang="ko" disabled={submitted}
-              onKeyDown={e => { if (e.key === 'Enter' && !submitted && typed.trim()) submit(typed.trim(), typed.trim()); }} autoFocus />
+            <KrInput value={typed} onChange={v => { setTyped(v); setTypedWrong(false); }} placeholder={`type the ${language}…`} disabled={submitted}
+              onEnter={() => { if (!submitted && typed.trim()) submit(typed.trim(), typed.trim()); }} />
             {submitted && (
-              <div style={{ marginTop: 10, fontSize: 13, color: answers[idx]?.correct ? 'var(--green)' : 'var(--red)' }}>
-                {answers[idx]?.correct ? '✓ Correct' : `✗ Answer: ${q.correctDisplay}`}
+              <div className={`ks-pr-verdict ${answers[idx]?.correct ? 'ok' : 'no'}`} role="status">
+                {answers[idx]?.correct ? 'Correct' : <>Answer: <span className="ks-kr">{q.correctDisplay}</span></>}
               </div>
             )}
-            {!submitted && <button className="ks-btn" style={{ marginTop: 12 }} onClick={() => typed.trim() && submit(typed.trim(), typed.trim())} disabled={!typed.trim()}>Submit</button>}
+            {!submitted && typedWrong && <div className="ks-pr-verdict no" role="status">Not quite. Try again.</div>}
+            {!submitted && (
+              <div className="ks-pr-btnrow">
+                <button className="ks-btn" onClick={() => typed.trim() && submit(typed.trim(), typed.trim())} disabled={!typed.trim()}>Check</button>
+                {typedWrong && <button className="ks-btn-ghost" onClick={giveUp}>Show answer</button>}
+              </div>
+            )}
           </div>
         )}
 
@@ -168,12 +188,10 @@ export default function TestSession({ items, allItems, onExit, onMiss }) {
           <div className="ks-test-options">
             {['True', 'False'].map(label => {
               const value = label === 'True';
-              const a = answers[idx];
-              const isSelected = a?.userAnswer === value;
               const isCorrect = submitted && value === q.correctValue;
-              const isWrong = submitted && isSelected && !isCorrect;
+              const isWrong = tried.includes(value);
               return (
-                <button key={label} className={`ks-test-option ${isSelected && !submitted ? 'selected' : ''} ${isCorrect ? 'correct' : ''} ${isWrong ? 'wrong' : ''}`} onClick={() => !submitted && submit(value, label)}>
+                <button key={label} className={`ks-test-option ${isCorrect ? 'correct' : ''} ${isWrong ? 'wrong' : ''}`} disabled={isWrong || submitted} onClick={() => submit(value, label)}>
                   {label}
                 </button>
               );

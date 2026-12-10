@@ -1,35 +1,76 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db/database';
-import Field from '../../components/ui/Field';
 import { createEntry, srsDefaultsForStatus } from '../../lib/srs';
 import { uuid } from '../../lib/utils';
 import { FORMALITY_OPTIONS, POS_OPTIONS } from '../../constants';
+import { conjugate } from '../../lib/conjugate';
+import { useLanguage } from '../../contexts/LanguageContext';
+import '../../styles/ds-words-form.css';
 
 const STATUS_OPTIONS = ['new', 'learning', 'reviewing', 'mastered'];
 const SUBTYPE_OPTIONS = ['phrase', 'sentence', 'conjugation'];
+// The types most words use; the rest open with "More types".
+const MAIN_TYPES = ['noun', 'verb', 'adjective', 'adverb', 'expression'];
 
 const blankRow = () => ({ key: uuid(), record: null, subtype: 'phrase', hangul: '', meaning: '' });
+const emptyForm = (prefillHangul = '') => ({ hangul: prefillHangul, meaning: '', part_of_speech: '', formality: '', status: 'new', notes: '', tags: '' });
+
+const CloseIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+);
+const PlusIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+);
+
+// One row of choice chips; clicking the chosen chip again clears it when `clearable`.
+function Chips({ options, value, onChange, clearable = true, label }) {
+  return (
+    <div className="ks-wf-chips" role="radiogroup" aria-label={label}>
+      {options.map(o => {
+        const v = typeof o === 'string' ? o : o.v;
+        const text = typeof o === 'string' ? o : o.label.split(' / ')[0];
+        return (
+          <button key={v} type="button" role="radio" aria-checked={value === v} className={`ks-wf-chip${value === v ? ' on' : ''}`}
+            onClick={() => onChange(value === v && clearable ? '' : v)}>{text}</button>
+        );
+      })}
+    </div>
+  );
+}
 
 // Add / edit a word together with its attached phrases, sentences and conjugations.
-// Children keep their SRS state when the word is edited (matched by existing record).
-export default function WordForm({ existing, prefillHangul = '', entries = [], onSave, onCancel }) {
-  const [form, setForm] = useState({
-    hangul: existing?.hangul ?? prefillHangul,
-    meaning: existing?.meaning ?? '',
-    part_of_speech: existing?.part_of_speech ?? '',
-    formality: existing?.formality ?? '',
-    status: existing?.status ?? 'new',
-    notes: existing?.notes ?? '',
-    tags: (existing?.tags ?? []).join(', '),
-  });
+// Children keep their SRS state when the word is edited (matched by their stored record).
+// `onSave(word, children, { another })`: `another` is true for "Save and add another" (add mode only);
+// the form then clears itself and stays open.
+export default function WordForm({ existing, prefillHangul = '', entries = [], onSave, onCancel, headerExtra }) {
+  // Callers pass { word, children }. Children are always read from the database, because
+  // some callers (Songs) pass an empty list; trusting it would delete examples on save.
+  const word0 = existing?.word ?? null;
+  const [form, setForm] = useState(() => word0 ? {
+    hangul: word0.hangul ?? '',
+    meaning: word0.meaning ?? '',
+    part_of_speech: word0.part_of_speech ?? '',
+    formality: word0.formality ?? '',
+    status: word0.status ?? 'new',
+    notes: word0.notes ?? '',
+    tags: (word0.tags ?? []).join(', '),
+  } : emptyForm(prefillHangul));
   const [rows, setRows] = useState([]);
-  const [seeded, setSeeded] = useState(!existing);
+  const [seeded, setSeeded] = useState(!word0);
   const [error, setError] = useState('');
+  const [moreOpen, setMoreOpen] = useState(() => !!(word0 && (word0.notes || word0.tags?.length || word0.status !== 'new')));
+  const [allTypes, setAllTypes] = useState(false);
+  const [formKey, setFormKey] = useState(0); // remounts the Korean input (autofocus) after "Save and add another"
+  // Korean verbs and adjectives get their conjugated forms generated (src/lib/conjugate.js).
+  // New words start with them on; an existing word gets them only when asked, so editing never adds cards by surprise.
+  const { language } = useLanguage();
+  const [conjOn, setConjOn] = useState(!word0);
+  const [conjEdits, setConjEdits] = useState({}); // key → { form?, off? }
 
   const savedChildren = useLiveQuery(
-    () => (existing ? db.entries.where('parent_id').equals(existing.id).toArray() : Promise.resolve([])),
-    [existing?.id]
+    () => (word0 ? db.entries.where('parent_id').equals(word0.id).toArray() : Promise.resolve([])),
+    [word0?.id]
   );
 
   // Seed child rows once from the database; later live updates must not overwrite unsaved edits.
@@ -40,27 +81,36 @@ export default function WordForm({ existing, prefillHangul = '', entries = [], o
   }, [savedChildren, seeded]);
 
   const set = (field) => (e) => setForm(f => ({ ...f, [field]: e.target.value }));
+  const setValue = (field) => (v) => setForm(f => ({ ...f, [field]: v }));
 
   const duplicate = useMemo(() => {
     const h = form.hangul.trim();
-    return h && entries.some(e => e.hangul === h && e.id !== existing?.id);
-  }, [form.hangul, entries, existing?.id]);
+    return h && entries.some(e => e.hangul === h && e.id !== word0?.id);
+  }, [form.hangul, entries, word0?.id]);
+
+  const conjType = form.part_of_speech === 'adjective' ? 'adjective' : 'verb';
+  const canConjugate = language === 'Korean' && (form.part_of_speech === 'verb' || form.part_of_speech === 'adjective') && /다$/.test(form.hangul.trim());
+  const hasSavedConj = rows.some(r => r.subtype === 'conjugation');
+  const generated = useMemo(() => (canConjugate ? conjugate(form.hangul.trim(), conjType) : []), [canConjugate, form.hangul, conjType]);
+  const conjForms = generated.map(f => ({ ...f, form: conjEdits[f.key]?.form ?? f.form, off: !!conjEdits[f.key]?.off }));
+  const showConj = canConjugate && generated.length > 0 && !hasSavedConj;
+  const editConj = (key, patch) => setConjEdits(c => ({ ...c, [key]: { ...c[key], ...patch } }));
 
   const updateRow = (key, patch) => setRows(rs => rs.map(r => (r.key === key ? { ...r, ...patch } : r)));
   const removeRow = (key) => setRows(rs => rs.filter(r => r.key !== key));
 
-  const handleSave = () => {
+  const handleSave = (another = false) => {
     const hangul = form.hangul.trim();
     const meaning = form.meaning.trim();
-    if (!hangul) return setError('Hangul is required.');
-    if (!meaning) return setError('Meaning is required.');
+    if (!hangul) return setError('Add the Korean word.');
+    if (!meaning) return setError('Add what the word means.');
     const orphan = rows.find(r => !r.hangul.trim() && r.meaning.trim());
-    if (orphan) return setError('Each phrase or sentence needs its Hangul text.');
+    if (orphan) return setError('Each phrase or sentence needs its Korean text.');
     setError('');
 
-    const srs = existing && existing.status === form.status ? {} : srsDefaultsForStatus(form.status);
+    const srs = word0 && word0.status === form.status ? {} : srsDefaultsForStatus(form.status);
     const word = {
-      ...(existing ?? createEntry({ type: 'word' })),
+      ...(word0 ?? createEntry({ type: 'word' })),
       hangul,
       meaning,
       part_of_speech: form.part_of_speech,
@@ -81,76 +131,130 @@ export default function WordForm({ existing, prefillHangul = '', entries = [], o
         meaning: r.meaning.trim(),
       }));
 
-    onSave(word, children);
+    // Ticked conjugated forms become 'conjugation' cards: "polite past · to eat".
+    const existingForms = new Set(children.map(c => c.hangul));
+    const conjChildren = showConj && conjOn ? conjForms
+      .filter(f => !f.off && f.form.trim() && !existingForms.has(f.form.trim()))
+      .map(f => createEntry({ type: 'child', subtype: 'conjugation', parent_id: word.id, hangul: f.form.trim(), meaning: `${f.label} · ${meaning}` })) : [];
+
+    onSave(word, [...children, ...conjChildren], { another });
+    setConjEdits({});
+    if (another) {
+      // Keep the tags and type: words are usually added in batches from one source.
+      setForm(f => ({ ...emptyForm(), tags: f.tags, part_of_speech: f.part_of_speech }));
+      setRows([]);
+      setFormKey(k => k + 1);
+    }
+  };
+
+  const onKeyDown = (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); handleSave(); }
   };
 
   return (
-    <div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 12 }}>
-        <div style={{ gridColumn: '1 / -1' }}>
-          <Field label="Hangul">
-            <input className="ks-input ks-kr-input" value={form.hangul} onChange={set('hangul')} autoFocus placeholder="e.g. 먹다" />
-          </Field>
-          {duplicate && (
-            <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 6 }}>This word is already in your vocabulary.</div>
-          )}
-        </div>
-        <div style={{ gridColumn: '1 / -1' }}>
-          <Field label="Meaning">
-            <input className="ks-input" value={form.meaning} onChange={set('meaning')} placeholder="to eat" />
-          </Field>
-        </div>
-        <Field label="Part of speech">
-          <select className="ks-select" value={form.part_of_speech} onChange={set('part_of_speech')}>
-            <option value="">—</option>
-            {POS_OPTIONS.map(p => <option key={p} value={p}>{p}</option>)}
-          </select>
-        </Field>
-        <Field label="Formality">
-          <select className="ks-select" value={form.formality} onChange={set('formality')}>
-            {FORMALITY_OPTIONS.map(o => <option key={o.v} value={o.v}>{o.label}</option>)}
-          </select>
-        </Field>
-        <Field label="Status">
-          <select className="ks-select" value={form.status} onChange={set('status')}>
-            {STATUS_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}
-          </select>
-        </Field>
-        <Field label="Tags">
-          <input className="ks-input" value={form.tags} onChange={set('tags')} placeholder="comma-separated" />
-        </Field>
-        <div style={{ gridColumn: '1 / -1' }}>
-          <Field label="Notes">
-            <textarea className="ks-textarea" value={form.notes} onChange={set('notes')} placeholder="Usage, mnemonics, context" />
-          </Field>
+    <div className="ks-wf" onKeyDown={onKeyDown}>
+      <div className="ks-wf-head">
+        <h2 className="ks-wf-title">{word0 ? 'Edit word' : 'Add a word'}</h2>
+        <div className="ks-wf-head-actions">
+          {headerExtra}
+          {onCancel && <button type="button" className="ks-wf-close" onClick={onCancel} aria-label="Close"><CloseIcon /></button>}
         </div>
       </div>
 
-      <div style={{ borderTop: '1px solid var(--border)', paddingTop: 14, marginBottom: 14 }}>
-        <div className="ks-label">Phrases, sentences &amp; conjugations</div>
-        {rows.length === 0 && (
-          <div style={{ fontSize: 13, color: 'var(--text-3)', marginBottom: 10 }}>No attached examples yet.</div>
-        )}
+      <div className="ks-wf-grid">
+        <label className="ks-wf-field">
+          <span className="ks-wf-label">Korean</span>
+          <input key={formKey} className="ks-wf-input ks-kr ks-wf-korean" value={form.hangul} onChange={set('hangul')} autoFocus placeholder="먹다" />
+          {duplicate && <span className="ks-wf-warn">This word is already in your words. Saving adds a second entry.</span>}
+        </label>
+        <label className="ks-wf-field">
+          <span className="ks-wf-label">Meaning</span>
+          <input className="ks-wf-input" value={form.meaning} onChange={set('meaning')} placeholder="to eat" />
+        </label>
+        <div className="ks-wf-field">
+          <span className="ks-wf-label">Type</span>
+          <Chips
+            label="Type" value={form.part_of_speech} onChange={setValue('part_of_speech')}
+            options={allTypes ? POS_OPTIONS : POS_OPTIONS.filter(p => MAIN_TYPES.includes(p) || p === form.part_of_speech)}
+          />
+          {!allTypes && <button type="button" className="ks-wf-more ks-wf-more-types" onClick={() => setAllTypes(true)}>+ More types</button>}
+        </div>
+        <div className="ks-wf-field">
+          <span className="ks-wf-label">Formality</span>
+          <Chips label="Formality" options={FORMALITY_OPTIONS.filter(o => o.v)} value={form.formality} onChange={setValue('formality')} />
+        </div>
+      </div>
+
+      <div className="ks-wf-section">
+        <div className="ks-wf-section-head">
+          <span className="ks-wf-label">Phrases and sentences</span>
+          <span className="ks-wf-hint">Join your reviews once the word reaches “reviewing”</span>
+        </div>
         {rows.map(r => (
-          <div key={r.key} style={{ display: 'grid', gridTemplateColumns: '120px 1fr 1fr auto', gap: 8, marginBottom: 8, alignItems: 'center' }}>
-            <select className="ks-select" value={r.subtype} onChange={e => updateRow(r.key, { subtype: e.target.value })}>
+          <div key={r.key} className="ks-wf-row">
+            <input className="ks-wf-input ks-kr ks-wf-row-ko" value={r.hangul} placeholder="Korean" aria-label="Phrase in Korean" onChange={e => updateRow(r.key, { hangul: e.target.value })} />
+            <input className="ks-wf-input" value={r.meaning} placeholder="Meaning" aria-label="Phrase meaning" onChange={e => updateRow(r.key, { meaning: e.target.value })} />
+            <select className="ks-wf-input ks-wf-select" value={r.subtype} aria-label="Kind" onChange={e => updateRow(r.key, { subtype: e.target.value })}>
               {SUBTYPE_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}
             </select>
-            <input className="ks-input ks-kr-input" value={r.hangul} placeholder="Hangul" onChange={e => updateRow(r.key, { hangul: e.target.value })} />
-            <input className="ks-input" value={r.meaning} placeholder="Meaning" onChange={e => updateRow(r.key, { meaning: e.target.value })} />
-            <button className="ks-btn-icon" onClick={() => removeRow(r.key)} aria-label="Remove">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            </button>
+            <button type="button" className="ks-wf-close small" onClick={() => removeRow(r.key)} aria-label="Remove this phrase"><CloseIcon /></button>
           </div>
         ))}
-        <button className="ks-btn-ghost" onClick={() => setRows(rs => [...rs, blankRow()])}>+ Add example</button>
+        <button type="button" className="ks-wf-add" onClick={() => setRows(rs => [...rs, blankRow()])}><PlusIcon /> Add a phrase</button>
       </div>
 
-      {error && <div style={{ color: 'var(--red)', fontSize: 13, marginBottom: 12 }}>{error}</div>}
+      {showConj && (
+        <div className="ks-wf-section ks-wf-conj">
+          <div className="ks-wf-section-head">
+            <span className="ks-wf-label">Conjugated forms</span>
+            {conjOn
+              ? <span className="ks-wf-hint">{conjForms.filter(f => !f.off).length} of {conjForms.length} will be saved as cards · <button type="button" className="ks-wf-linkbtn" onClick={() => setConjOn(false)}>Don’t add</button></span>
+              : <button type="button" className="ks-wf-more" onClick={() => setConjOn(true)}>+ Add conjugated forms</button>}
+          </div>
+          {conjOn && (
+            <ul className="ks-wf-conj-list">
+              {conjForms.map(f => (
+                <li key={f.key} className={f.off ? 'off' : ''}>
+                  <input type="checkbox" checked={!f.off} onChange={e => editConj(f.key, { off: !e.target.checked })} aria-label={`Save ${f.label}`} />
+                  <input className="ks-wf-input ks-kr" value={f.form} onChange={e => editConj(f.key, { form: e.target.value })} aria-label={f.label} disabled={f.off} />
+                  <span className="ks-wf-conj-label">{f.label}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
 
-      <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
-        {onCancel && <button className="ks-btn-ghost" onClick={onCancel}>Cancel</button>}
-        <button className="ks-btn" onClick={handleSave}>{existing ? 'Save changes' : 'Add word'}</button>
+      <div className="ks-wf-section">
+        <button type="button" className="ks-wf-more" onClick={() => setMoreOpen(o => !o)} aria-expanded={moreOpen}>
+          {moreOpen ? '−' : '+'} Status, tags and notes
+        </button>
+        {moreOpen && (
+          <div className="ks-wf-grid ks-wf-more-body">
+            <div className="ks-wf-field">
+              <span className="ks-wf-label">Status</span>
+              <Chips label="Status" options={STATUS_OPTIONS} value={form.status} onChange={setValue('status')} clearable={false} />
+            </div>
+            <label className="ks-wf-field">
+              <span className="ks-wf-label">Tags</span>
+              <input className="ks-wf-input" value={form.tags} onChange={set('tags')} placeholder="food, daily (comma-separated)" />
+            </label>
+            <label className="ks-wf-field ks-wf-wide">
+              <span className="ks-wf-label">Notes</span>
+              <textarea className="ks-wf-input ks-wf-notes" value={form.notes} onChange={set('notes')} placeholder="Usage, mnemonics, context" />
+            </label>
+          </div>
+        )}
+      </div>
+
+      {error && <div className="ks-wf-error" role="alert">{error}</div>}
+
+      <div className="ks-wf-foot">
+        <span className="ks-wf-hint">Audio plays with your device’s voice.</span>
+        <div className="ks-wf-foot-actions">
+          {!word0 && <button type="button" className="ks-btn-ghost" onClick={() => handleSave(true)}>Save and add another</button>}
+          <button type="button" className="ks-btn" onClick={() => handleSave(false)}>{word0 ? 'Save changes' : 'Save word'}</button>
+        </div>
       </div>
     </div>
   );

@@ -1,12 +1,16 @@
+import { eraseAllData } from '../lib/eraseAll';
 import React, { useState, useRef, useEffect } from 'react';
 import PageHeader from '../components/PageHeader';
+import '../styles/ds-settings.css';
+import { todayKey } from '../lib/utils';
+import { THEMES, FONTS, resolveTheme } from '../lib/themes';
 import { toCSV, parseCSV, downloadFile } from '../lib/parsers';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useMeta } from '../hooks/useMeta';
 import { POPULAR_LANGUAGES } from '../constants';
 import AISettings from './AISettings';
 
-const th = { padding: '6px 10px', borderBottom: '1px solid var(--border)', borderRight: '1px solid var(--border)', textAlign: 'left', fontWeight: 700, fontSize: 11, color: 'var(--text-3)', whiteSpace: 'nowrap', background: 'var(--surface-2)' };
+const th = { padding: '6px 10px', borderBottom: '1px solid var(--border)', borderRight: '1px solid var(--border)', textAlign: 'left', fontWeight: 700, fontSize: 12, color: 'var(--text-2)', whiteSpace: 'nowrap', background: 'var(--surface-2)' };
 const td = { padding: '5px 10px', borderBottom: '1px solid var(--border)', borderRight: '1px solid var(--border)', fontSize: 12, color: 'var(--text-2)' };
 const tdKr = { ...td, fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 600, color: 'var(--text)' };
 const tdBlank = { ...td, color: 'var(--text-3)', fontStyle: 'italic' };
@@ -31,7 +35,7 @@ const LABEL_STYLES = {
   sentence: { background: 'var(--accent-soft)', color: 'var(--accent-text)', border: '1px solid var(--accent-deep)' },
 };
 
-export default function Tools({ entries, onAddMany, flash, clearAll, onSaveLanguageConfig }) {
+export default function Tools({ entries, onAddMany, flash, clearAll, onSaveLanguageConfig, theme, onSetTheme, font, onSetFont, displayName, onSetDisplayName }) {
   const [csvText, setCsvText] = useState('');
   const [selectedFile, setSelectedFile] = useState(null);
   const [confirmWipe, setConfirmWipe] = useState(false);
@@ -72,7 +76,7 @@ export default function Tools({ entries, onAddMany, flash, clearAll, onSaveLangu
   };
 
   const exportCSV = () => {
-    downloadFile(`vocabulary_${new Date().toISOString().slice(0, 10)}.csv`, toCSV(entries));
+    downloadFile(`vocabulary_${todayKey()}.csv`, toCSV(entries));
     flash('Exported', 'success');
   };
 
@@ -150,14 +154,64 @@ export default function Tools({ entries, onAddMany, flash, clearAll, onSaveLangu
   };
 
   const wipe = async () => {
-    await clearAll();
+    await eraseAllData();
     setConfirmWipe(false);
-    flash('All data cleared', 'success');
+    flash('All data erased', 'success');
   };
 
   return (
     <>
-      <PageHeader title="Tools & backup" />
+      <PageHeader title="Settings" subtitle="Learning, language, AI and your data" />
+
+      <div className="ks-card" style={{ padding: 24, marginBottom: 14 }}>
+        <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>Your name</div>
+        <p style={{ color: 'var(--text-2)', fontSize: 13, marginBottom: 16, marginTop: 0 }}>How Nexo greets you. Leave it empty to use the first name from your Google account.</p>
+        <input
+          key={displayName} className="ks-input" style={{ maxWidth: 320 }} defaultValue={displayName} placeholder="Your name" aria-label="Your name"
+          onBlur={e => { if (e.target.value.trim() !== displayName) { onSetDisplayName(e.target.value); flash('Name saved', 'success'); } }}
+          onKeyDown={e => { if (e.key === 'Enter') e.target.blur(); }}
+        />
+      </div>
+
+      <div className="ks-card" style={{ padding: 24, marginBottom: 14 }}>
+        <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>Colours</div>
+        <p style={{ color: 'var(--text-2)', fontSize: 13, marginBottom: 16, marginTop: 0 }}>The palette and photo of the app. Combine it with any fonts below. Saved to your account.</p>
+        <div className="ks-theme-grid" role="radiogroup" aria-label="Colours">
+          {Object.entries(THEMES).map(([id, t]) => (
+            <button key={id} role="radio" aria-checked={theme === id} className={`ks-theme-opt${theme === id ? ' on' : ''}`} onClick={() => onSetTheme(id)}>
+              <span className="ks-theme-swatch" style={{ background: t.bg }} aria-hidden="true">
+                <span className="side" style={{ background: t.side, borderRight: `1px solid ${t.line}` }} />
+                <span className="main">
+                  <span className="hero" style={{ background: t.hero }} />
+                  <span className="row"><i style={{ background: t.surface }} /><i style={{ background: t.tint1 }} /><i style={{ background: t.primary }} /></span>
+                </span>
+              </span>
+              <b>{t.name}</b>
+              <span>{t.description}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="ks-card" style={{ padding: 24, marginBottom: 14 }}>
+        <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>Fonts</div>
+        <p style={{ color: 'var(--text-2)', fontSize: 13, marginBottom: 16, marginTop: 0 }}>Headings and text. Korean always uses Noto Sans KR.</p>
+        <div className="ks-font-grid" role="radiogroup" aria-label="Fonts">
+          {Object.entries(FONTS).map(([id, f]) => {
+            const r = resolveTheme(theme, id);
+            return (
+              <button key={id} role="radio" aria-checked={font === id} className={`ks-theme-opt ks-font-opt${font === id ? ' on' : ''}`} onClick={() => onSetFont(id)}>
+                <span className="ks-font-sample" aria-hidden="true">
+                  <span style={{ fontFamily: r.fontDisplay, fontWeight: r.displayWeight }}>Good morning</span>
+                  <span style={{ fontFamily: r.fontBody }}>12 cards are ready for today.</span>
+                </span>
+                <b>{f.name}</b>
+                <span>{f.description}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       <AISettings />
 
@@ -165,7 +219,7 @@ export default function Tools({ entries, onAddMany, flash, clearAll, onSaveLangu
       <div className="ks-card" style={{ padding: 24, marginBottom: 14 }}>
         <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>Practice</div>
         <p style={{ color: 'var(--text-2)', fontSize: 13, marginBottom: 16, marginTop: 0 }}>
-          Total cards per session. Reviews go first; new cards fill the rest. Raising the limit immediately updates Today and Stats.
+          Total cards per session. Reviews go first; new cards fill the rest. Raising the limit immediately updates Today.
         </p>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <label style={{ fontSize: 13, color: 'var(--text-2)', whiteSpace: 'nowrap' }}>Cards per day</label>
@@ -228,8 +282,9 @@ export default function Tools({ entries, onAddMany, flash, clearAll, onSaveLangu
         <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 16 }}>Import CSV</div>
 
         {/* ── Guide ── */}
-        <div style={{ marginBottom: 20, padding: 16, background: 'var(--surface-2)', borderRadius: 8, border: '1px solid var(--border)' }}>
-          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 10 }}>How to structure your file</div>
+        <details style={{ marginBottom: 20, padding: 16, background: 'var(--surface-2)', borderRadius: 8, border: '1px solid var(--border)' }}>
+          <summary style={{ fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>How to structure your file</summary>
+          <div style={{ marginTop: 10 }}>
 
           {/* Rule callouts */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14 }}>
@@ -293,7 +348,7 @@ export default function Tools({ entries, onAddMany, flash, clearAll, onSaveLangu
               </tbody>
             </table>
           </div>
-          <div style={{ fontSize: 11, color: 'var(--text-3)', marginTop: 8 }}>
+          <div style={{ fontSize: 12.5, color: 'var(--text-2)', marginTop: 8 }}>
             ✱ <code>word</code> is the only required column. All others are optional.
             The <code>id</code> and <code>parent_id</code> columns must exist in the file header but always stay blank.
           </div>
@@ -301,7 +356,8 @@ export default function Tools({ entries, onAddMany, flash, clearAll, onSaveLangu
           <button className="ks-btn-ghost" style={{ fontSize: 12, marginTop: 12 }} onClick={downloadExample}>
             ↓ Download this as example.csv
           </button>
-        </div>
+          </div>
+        </details>
 
         {/* ── File picker ── */}
         <input ref={fileRef} type="file" accept=".csv,text/csv" onChange={onFile} style={{ display: 'none' }} />
@@ -363,7 +419,7 @@ export default function Tools({ entries, onAddMany, flash, clearAll, onSaveLangu
           <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--red)' }}>Danger zone</div>
         </div>
         <p style={{ color: 'var(--text-2)', fontSize: 13, marginBottom: 14, marginTop: 0 }}>
-          Permanently delete every entry. There is no undo. Export first.
+          Deletes everything you added: words, grammar, songs, writing, tracker, library and imported books, plus your streak, on this device and in your account. Settings stay. There is no undo: export your words first.
         </p>
         {!confirmWipe ? (
           <button className="ks-btn-danger" onClick={() => setConfirmWipe(true)}>Erase all data</button>

@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { pool } from './db.js';
 
 // Dexie tables that are synced. Anything else is rejected.
-export const STORES = ['entries', 'grammarPatterns', 'songs', 'writingLog', 'trackerItems', 'meta'];
+export const STORES = ['entries', 'grammarPatterns', 'songs', 'writingLog', 'trackerItems', 'libraryItems', 'meta'];
 const MAX_OPS = 500;
 const MAX_ID_LENGTH = 200;
 

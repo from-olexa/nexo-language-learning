@@ -2,7 +2,7 @@ function stripFences(raw) {
   return raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
 }
 
-function fetchWithTimeout(url, opts, ms = 15000) {
+function fetchWithTimeout(url, opts, ms = 45000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
   return fetch(url, { ...opts, signal: controller.signal })
@@ -36,20 +36,25 @@ async function callAnthropic(apiKey, system, user, maxTokens = 1024) {
 
 // ── Google Gemini ──────────────────────────────────────────────────────────
 async function callGemini(apiKey, system, user, maxTokens = 1024) {
-  const url = `https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+  // "gemini-flash-latest" always points at Google's current Flash model (the 1.5 models were retired).
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${apiKey}`;
   const res = await fetchWithTimeout(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
       contents: [{ role: 'user', parts: [{ text: `${system}\n\n${user}` }] }],
-      generationConfig: { maxOutputTokens: maxTokens },
+      // No hidden reasoning: it would use up the output budget and these tasks don't need it.
+      generationConfig: { maxOutputTokens: maxTokens, thinkingConfig: { thinkingBudget: 0 } },
     }),
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err?.error?.message || `Gemini API error ${res.status}`);
   }
-  return (await res.json()).candidates[0].content.parts[0].text;
+  const data = await res.json();
+  const text = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('');
+  if (!text) throw new Error('Gemini returned an empty answer. Try again.');
+  return text;
 }
 
 // ── Groq ───────────────────────────────────────────────────────────────────
@@ -152,4 +157,70 @@ Return: [{"hangul":"...","meaning":"...","part_of_speech":"...","formality":"...
     2048
   );
   return JSON.parse(stripFences(raw));
+}
+
+// Natural English for each lyric line, in order. Lines go in chunks with the whole song as context,
+// so a line is translated as part of the song, not on its own.
+export async function translateLyrics(provider, apiKey, language, lines, { title = '', artist = '' } = {}) {
+  const CHUNK = 20;
+  const out = [];
+  for (let i = 0; i < lines.length; i += CHUNK) {
+    const chunk = lines.slice(i, i + CHUNK);
+    const raw = await callAI(
+      provider, apiKey,
+      `You translate ${language} song lyrics for a language learner. Return JSON only, no markdown fences.`,
+      `Song: ${title}${artist ? ` by ${artist}` : ''}.
+Translate each line into natural English that stays close to the original meaning, one translation per line, same order, same count (${chunk.length}).
+Lines: ${JSON.stringify(chunk)}
+Return: ["...", "..."]`,
+      4096
+    );
+    const parsed = JSON.parse(stripFences(raw));
+    out.push(...chunk.map((_, j) => (typeof parsed[j] === 'string' ? parsed[j] : '')));
+  }
+  return out;
+}
+
+// Checks a translation put together from a lyrics site: each Korean line against the English under it.
+// Returns only the lines that need attention: [{ index, problem, fix }] (index into `pairs`).
+// A pasted translation can drift by a line, or give a line half of its neighbour's translation; the model
+// sees the lines around each one, so it can tell which translation belongs where.
+export async function checkLyricTranslations(provider, apiKey, language, pairs, { title = '', artist = '' } = {}) {
+  const CHUNK = 30;
+  const out = [];
+  for (let i = 0; i < pairs.length; i += CHUNK) {
+    const chunk = pairs.slice(i, i + CHUNK).map(([ko, en], k) => ({ n: k, line: ko, translation: en || '' }));
+    const raw = await callAI(
+      provider, apiKey,
+      `You check English translations of ${language} song lyrics for a language learner. Return JSON only, no markdown fences.`,
+      `Song: ${title}${artist ? ` by ${artist}` : ''}.
+Each item is a lyric line and the English translation shown under it. The translations were copied from a lyrics site and lined up automatically, so some may belong to a neighbouring line, cover only part of the line, include another line's words, or be empty.
+For every item whose translation does not match its own line, give a short reason and a correct natural translation of that line only. Ignore small differences in wording or style. English words that are already in the line stay as they are.
+Items: ${JSON.stringify(chunk)}
+Return: [{"n": 0, "problem": "...", "fix": "..."}] (an empty list when every translation is right)`,
+      4096
+    );
+    const parsed = JSON.parse(stripFences(raw));
+    for (const f of Array.isArray(parsed) ? parsed : []) {
+      if (Number.isInteger(f?.n) && f.n >= 0 && f.n < chunk.length && typeof f.fix === 'string' && f.fix.trim()) {
+        out.push({ index: i + f.n, problem: String(f.problem || ''), fix: f.fix.trim() });
+      }
+    }
+  }
+  return out;
+}
+
+// Natural English for textbook sentences (exercise items with their answers filled in), same order and count.
+export async function translateSentences(provider, apiKey, language, sentences) {
+  const raw = await callAI(
+    provider, apiKey,
+    `You translate ${language} textbook sentences for a beginner. Return JSON only, no markdown fences.`,
+    `Translate each item into natural English, one translation per item, same order, same count (${sentences.length}).
+An item may hold two parts separated by " · " (a table row) or "→" (a prompt and its answer): translate each part and keep the separator.
+Items: ${JSON.stringify(sentences)}
+Return: ["...", "..."]`,
+    4096
+  );
+  const parsed = JSON.parse(stripFences(raw));
+  return sentences.map((_, i) => (typeof parsed[i] === 'string' ? parsed[i] : ''));
 }

@@ -1,0 +1,8 @@
+/* Settings: AI provider chips and links (readable in every theme) */
+.ks-ai-chip { padding: 8px 16px; border-radius: var(--t-r-btn); font: 500 13.5px var(--t-font-body); cursor: pointer; border: 1.5px solid var(--t-line); background: var(--t-surface); color: var(--t-ink); }
+.ks-ai-chip:hover { border-color: var(--t-ink2); }
+.ks-ai-chip.on { background: var(--t-primary); border-color: var(--t-primary); color: var(--t-on-primary); font-weight: 600; }
+.ks-ai-chip:focus-visible { outline: 2px solid var(--t-ink); outline-offset: 2px; }
+.ks-ai-link { color: var(--t-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.ks-ai-link:hover { color: var(--t-tint1-ink); }
+.ks-ai-actions button:disabled { opacity: 1; background: var(--t-surface2); color: var(--t-ink2); border-color: transparent; cursor: not-allowed; }

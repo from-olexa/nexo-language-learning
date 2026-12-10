@@ -9,6 +9,9 @@ dist/
 .env.*
 !.env.example
 
+# imported textbooks (copyrighted, personal use only)
+private-books/
+
 # OS / editor
 .DS_Store
 *.log

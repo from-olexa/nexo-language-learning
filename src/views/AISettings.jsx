@@ -91,30 +91,25 @@ export default function AISettings() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           {/* Provider toggle */}
           <div>
-            <div style={{ fontSize: 12, color: 'var(--text-3)', marginBottom: 8 }}>AI provider</div>
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div style={{ fontSize: 13, color: 'var(--text-2)', marginBottom: 8 }}>AI provider</div>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {Object.entries(PROVIDERS).map(([key, p]) => (
                 <button key={key}
                   onClick={() => { setDraftProvider(key); setDraftKey(''); setStatus(null); }}
-                  style={{
-                    padding: '7px 16px', borderRadius: 8, fontSize: 13, cursor: 'pointer',
-                    fontWeight: draftProvider === key ? 700 : 400,
-                    border: `1.5px solid ${draftProvider === key ? 'var(--accent)' : 'var(--border)'}`,
-                    background: draftProvider === key ? 'var(--accent-soft)' : 'var(--surface)',
-                    color: draftProvider === key ? 'var(--accent)' : 'var(--text-2)',
-                  }}>
+                  aria-pressed={draftProvider === key}
+                  className={`ks-ai-chip${draftProvider === key ? ' on' : ''}`}>
                   {p.label}
                 </button>
               ))}
             </div>
-            <div style={{ fontSize: 11, color: 'var(--text-3)', marginTop: 6 }}>{prov.note}</div>
+            <div style={{ fontSize: 12.5, color: 'var(--text-2)', marginTop: 8 }}>{prov.note}</div>
           </div>
 
           {/* Key input */}
           <div>
-            <div style={{ fontSize: 12, color: 'var(--text-3)', marginBottom: 6 }}>
+            <div style={{ fontSize: 13, color: 'var(--text-2)', marginBottom: 6 }}>
               API key —{' '}
-              <a href={prov.link} target="_blank" rel="noreferrer" style={{ color: 'var(--accent)' }}>
+              <a href={prov.link} target="_blank" rel="noreferrer" className="ks-ai-link">
                 {prov.linkText}
               </a>
             </div>
@@ -134,14 +129,14 @@ export default function AISettings() {
             </div>
           )}
 
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <div className="ks-ai-actions" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <button className="ks-btn" onClick={save} disabled={!draftKey.trim()}>Save</button>
             <button className="ks-btn-ghost" onClick={test} disabled={testing || !draftKey.trim()}>
               {testing ? 'Testing…' : 'Test connection'}
             </button>
             <button className="ks-btn-ghost" onClick={cancel}>Cancel</button>
           </div>
-          <div style={{ fontSize: 11, color: 'var(--text-3)', lineHeight: 1.6 }}>
+          <div style={{ fontSize: 12.5, color: 'var(--text-2)', lineHeight: 1.6 }}>
             Stored locally in your browser only.
           </div>
         </div>

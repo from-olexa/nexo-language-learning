@@ -62,15 +62,15 @@ Wrap all `JSON.parse()` calls (lines 9, 24) in try/catch.
 
 ## Todo
 
-- [ ] Create `src/components/ErrorBoundary.jsx`
-- [ ] Wrap app in ErrorBoundary in `src/main.jsx`
-- [ ] Fix JSON.parse in `useMeta.js`
-- [ ] Fix double-miss in `MatchSession.jsx`
-- [ ] Fix timer cleanup in `MatchSession.jsx`
-- [ ] Fix keyboard handler deps in `FlashcardsSession.jsx`
-- [ ] Fix FORMALITY_SHORT in `constants.js`
-- [ ] Add fetch timeout in `ai.js`
-- [ ] Fix lyricNumToIndex bounds in `SongEditor.jsx`
+- [x] Create `src/components/ErrorBoundary.jsx`
+- [x] Wrap app in ErrorBoundary in `src/main.jsx`
+- [x] Fix JSON.parse in `useMeta.js`
+- [x] Fix double-miss in `MatchSession.jsx`
+- [x] Fix timer cleanup in `MatchSession.jsx`
+- [x] Fix keyboard handler deps in `FlashcardsSession.jsx`
+- [x] Fix FORMALITY_SHORT in `constants.js`
+- [x] Add fetch timeout in `ai.js`
+- [x] Fix lyricNumToIndex bounds in `SongEditor.jsx`
 
 ## Success Criteria
 

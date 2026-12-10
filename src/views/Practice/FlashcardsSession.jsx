@@ -1,24 +1,31 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import PageHeader from '../../components/PageHeader';
 import SpeakButton from '../../components/SpeakButton';
-import { applySM2 } from '../../lib/srs';
-import { speak } from '../../lib/audio';
-import { todayKey, disambiguationHint } from '../../lib/utils';
+import SessionTop from './SessionTop';
+import { applySM2, extraNewWords, reviewAheadQueue } from '../../lib/srs';
+import { speak, isSpeechAvailable } from '../../lib/audio';
+import { todayKey, disambiguationHint, computeStreak } from '../../lib/utils';
 import { useMeta } from '../../hooks/useMeta';
 import { FORMALITY_SHORT } from '../../constants';
 import { useLanguage } from '../../contexts/LanguageContext';
 
-export default function FlashcardsSession({ items, mode, onUpdate, onExit, allEntries = [] }) {
+const GRADES = [
+  { q: 1, key: '1', label: 'Again', tone: 'again' },
+  { q: 3, key: '2', label: 'Hard', tone: 'hard' },
+  { q: 5, key: '3', label: 'Good', tone: 'good' },
+];
+const LABEL = { 1: 'Again', 3: 'Hard', 5: 'Good' };
+
+export default function FlashcardsSession({ items, mode, onUpdate, onExit, onMore, allEntries = [] }) {
   const [idx, setIdx] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [direction, setDirection] = useState('kr_to_en');
-  const [initialSize] = useState(items.length);
   const [queue, setQueue] = useState(items);
+  const [startedAt] = useState(Date.now());
+  // Every answer of this session, for the summary at the end.
+  const answers = useRef([]);
 
-  const { autoplayAudio, setAutoplayAudio } = useMeta();
+  const { autoplayAudio, setAutoplayAudio, meta } = useMeta();
   const { language } = useLanguage();
-  const autoplayRef = useRef(autoplayAudio);
-  autoplayRef.current = autoplayAudio;
 
   const current = queue[idx];
   const gradeRef = useRef(null);
@@ -29,53 +36,62 @@ export default function FlashcardsSession({ items, mode, onUpdate, onExit, allEn
     return new Set([...counts.entries()].filter(([, c]) => c > 1).map(([h]) => h));
   }, [allEntries]);
 
+  // Auto-play: the Korean is spoken when it first shows — on the front (Korean → English) or after the flip
+  // (English → Korean, so the audio doesn't give the answer away). A short delay lets the browser finish
+  // cancelling the previous word; speaking straight after a cancel is sometimes dropped.
+  const canSpeak = isSpeechAvailable();
   useEffect(() => {
-    if (autoplayRef.current && current) speak(current.hangul);
-  }, [idx]);
+    if (!autoplayAudio || !current) return undefined;
+    const show = direction === 'kr_to_en' ? !revealed : revealed;
+    if (!show) return undefined;
+    const t = setTimeout(() => speak(current.hangul), 220);
+    return () => clearTimeout(t);
+  }, [idx, revealed, direction, autoplayAudio]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const onKey = (e) => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
-      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!revealed) setRevealed(true); }
+      if (!current) return;
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setRevealed(r => !r); }
+      if (e.key === 'p' || e.key === 'P') speak(current.hangul);
       if (revealed) {
-        if (e.key === '1') gradeRef.current(1);
-        if (e.key === '2') gradeRef.current(3);
-        if (e.key === '3') gradeRef.current(5);
+        const g = GRADES.find(x => x.key === e.key);
+        if (g) gradeRef.current(g.q);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [revealed]);
+  }, [revealed, current]);
+
+  const title = mode === 'srs' ? 'Daily review' : 'Free practice';
 
   if (idx >= queue.length) {
-    return (
-      <>
-        <PageHeader title={mode === 'srs' ? 'SRS Flashcards' : 'Free flashcards'} right={<button className="ks-btn-ghost" onClick={onExit}>← Done</button>} />
-        <div className="ks-card ks-empty" style={{ padding: '60px 20px' }}>
-          <img src="/illus-highfive.png" alt="" aria-hidden="true" style={{ width: 240, height: 220, objectFit: 'contain', marginBottom: 16 }} />
-          <p className="ks-display" style={{ fontSize: 22, margin: '0 0 4px' }}>Session complete</p>
-          <p style={{ color: 'var(--text-3)', margin: '0 0 24px' }}>You reviewed {initialSize} {initialSize === 1 ? 'item' : 'items'}.</p>
-          <button className="ks-btn" onClick={onExit}>Back to practice</button>
-        </div>
-      </>
-    );
+    return <SessionDone mode={mode} title={title} answers={answers.current} total={items.length} startedAt={startedAt} allEntries={allEntries} meta={meta} onExit={onExit} onMore={onMore} />;
   }
 
-  const exampleSentences = allEntries.filter(
-    e => e.parent_id === current.id && e.subtype === 'sentence'
-  );
+  const examples = allEntries.filter(e => e.parent_id === current.id && e.subtype === 'sentence').slice(0, 2);
+  const kind = current.type === 'child' ? current.subtype : (current.part_of_speech || 'word');
+  // Phrases, sentences and verb forms are shown with the word they belong to, so a meaning like
+  // "polite past" reads as "polite past of 먹다 · to eat".
+  const parent = current.type === 'child' ? allEntries.find(e => e.id === current.parent_id) : null;
 
-  const subtypeLabel = current.type === 'child' ? current.subtype : 'word';
+  // When the card comes back for each answer, computed with the same SM-2 step as grading.
+  const comesBack = (q) => {
+    if (mode !== 'srs') return q < 3 ? 'Show again' : 'Next card';
+    const days = applySM2(current, q).srs_interval_days;
+    if (days <= 0) return 'Again today';
+    if (days === 1) return 'Tomorrow';
+    return `In ${days} days`;
+  };
 
   const grade = (q) => {
+    answers.current.push({ entry: current, q, back: comesBack(q) });
     if (mode === 'srs') {
       const updated = applySM2(current, q);
       const wasNew = current.status === 'new';
       onUpdate(current.id, wasNew ? { ...updated, first_reviewed: todayKey() } : updated);
     }
-    if (mode === 'review' && q < 3) {
-      setQueue(qu => [...qu, current]);
-    }
+    if (mode === 'review' && q < 3) setQueue(qu => [...qu, current]);
     setRevealed(false);
     setIdx(i => i + 1);
   };
@@ -83,146 +99,132 @@ export default function FlashcardsSession({ items, mode, onUpdate, onExit, allEn
   // grade is declared; assigning it earlier throws on every render and crashes the session.
   gradeRef.current = grade;
 
-  const autoplayToggle = (
-    <label className="ks-check" style={{ fontSize: 12, gap: 6, cursor: 'pointer' }}>
-      <input type="checkbox" checked={autoplayAudio} onChange={e => setAutoplayAudio(e.target.checked)} />
-      <span className="ks-check-box" />
-      Auto-play
-    </label>
-  );
+  const front = direction === 'kr_to_en'
+    ? <div className="ks-kr ks-pr-word" style={{ fontSize: `min(${Math.max(30, Math.min(96, Math.floor(560 / Math.max(2, [...current.hangul].length))))}px, ${Math.floor(70 / Math.max(2, [...current.hangul].length))}vw)` }}>{current.hangul}</div>
+    : <div className="ks-pr-meaning-front">{current.meaning}</div>;
 
   return (
-    <>
-      <PageHeader
-        title={mode === 'srs' ? 'SRS Flashcards' : 'Free flashcards'}
-        right={<button className="ks-btn-ghost" onClick={onExit}>← Exit</button>}
-      />
+    <div className="ks-pr-stage">
+      <SessionTop title={title} onExit={onExit} done={idx} total={queue.length} />
 
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, flexWrap: 'wrap', gap: 10 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span style={{ fontSize: 13, color: 'var(--text-3)', fontWeight: 600 }}>{idx + 1} / {queue.length}</span>
-          <span className={`ks-type-pill ${subtypeLabel}`}>{subtypeLabel}</span>
-        </div>
-        <div style={{ display: 'flex', align: 'center', gap: 14 }}>
-          {autoplayToggle}
-          <select className="ks-select" style={{ width: 'auto', fontSize: 12, padding: '6px 28px 6px 12px' }} value={direction} onChange={e => setDirection(e.target.value)}>
-            <option value="kr_to_en">{language} → English</option>
-            <option value="en_to_kr">English → {language}</option>
-          </select>
-        </div>
-      </div>
-
-      <div className="ks-progress" style={{ marginBottom: 16 }}>
-        <div className="ks-progress-bar" style={{ width: `${Math.round((idx / queue.length) * 100)}%` }} />
-      </div>
-
-      <div className="ks-flash" onClick={() => !revealed && setRevealed(true)}>
-        {direction === 'kr_to_en' ? (
-          <>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <div className="ks-kr" style={{ fontSize: current.type === 'child' ? 32 : 56, fontWeight: 600, lineHeight: 1.3, letterSpacing: '-0.01em', maxWidth: 680 }}>{current.hangul}</div>
-              <SpeakButton text={current.hangul} />
+      <div className="ks-pr-card-wrap">
+        {/* Clicking the card flips it both ways; the buttons inside keep their own action. */}
+        <article className={`ks-pr-card${revealed ? ' open' : ''}`} onClick={() => setRevealed(r => !r)}
+          aria-label={revealed ? 'Card, answer shown. Click to hide the answer' : 'Card. Click to show the answer'}>
+          <div className="ks-pr-card-top">
+            <span className="ks-td-tag">{kind}{current.status === 'new' ? ' · new' : mode === 'srs' ? ' · review' : ''}</span>
+            <span className="ks-pr-speak" onClick={e => e.stopPropagation()}><SpeakButton text={current.hangul} /></span>
+          </div>
+          <div className="ks-pr-card-body">
+            {front}
+            {direction === 'en_to_kr' && parent && !revealed && <div className="ks-pr-parent">{kind} of <span className="ks-kr">{parent.hangul}</span></div>}
+            {ambiguousHangul.has(current.hangul) && disambiguationHint(current) && <div className="ks-pr-hint">{disambiguationHint(current)}</div>}
+            {revealed && (
+              <>
+                <div className="ks-pr-rule" />
+                {direction === 'kr_to_en'
+                  ? <div className="ks-pr-answer">{current.meaning}</div>
+                  : <div className="ks-kr ks-pr-answer ks-pr-answer-kr">{current.hangul}</div>}
+                {parent && (
+                  <div className="ks-pr-parent">
+                    {current.subtype === 'conjugation' ? 'of' : 'with'} <span className="ks-kr">{parent.hangul}</span>{parent.meaning ? ` · ${parent.meaning}` : ''}
+                  </div>
+                )}
+                <div className="ks-pr-meta">
+                  {current.formality && <span className="ks-td-tag">{FORMALITY_SHORT(current.formality)}</span>}
+                </div>
+                {current.notes && <div className="ks-pr-notes">{current.notes}</div>}
+              </>
+            )}
+          </div>
+          {revealed && examples.length > 0 && (
+            <div className="ks-pr-examples">
+              {examples.map(s => (
+                <div key={s.id} className="ks-pr-ex"><div className="ks-kr">{s.hangul}</div><div>{s.meaning}</div></div>
+              ))}
             </div>
-            {ambiguousHangul.has(current.hangul) && disambiguationHint(current) && (
-              <div style={{ fontSize: 13, color: 'var(--text-3)', marginTop: 8, fontStyle: 'italic' }}>
-                · {disambiguationHint(current)}
-              </div>
-            )}
-            {revealed && (
-              <>
-                <div style={{ height: 1, background: 'var(--border)', width: 60, margin: '24px 0 18px' }} />
-                <div style={{ fontSize: 20, fontWeight: 500 }}>{current.meaning}</div>
-                <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
-                  {current.part_of_speech && <span style={{ fontSize: 11, color: 'var(--text-3)', fontStyle: 'italic' }}>{current.part_of_speech}</span>}
-                  {current.formality && <span className="ks-formality">{FORMALITY_SHORT(current.formality)}</span>}
-                </div>
-                {current.notes && <div style={{ marginTop: 14, color: 'var(--text-3)', fontSize: 13, fontStyle: 'italic', maxWidth: 480, whiteSpace: 'pre-wrap' }}>{current.notes}</div>}
-                {exampleSentences.length > 0 && (
-                  <div style={{ marginTop: 22, width: '100%', maxWidth: 500, textAlign: 'left' }}>
-                    <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-3)', marginBottom: 10 }}>Example sentences</div>
-                    {exampleSentences.map(s => (
-                      <div key={s.id} style={{ marginBottom: 12, display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-                        <SpeakButton text={s.hangul} />
-                        <div>
-                          <div className="ks-kr" style={{ fontSize: 15, fontWeight: 500, color: 'var(--text)', lineHeight: 1.4 }}>{s.hangul}</div>
-                          <div style={{ fontSize: 13, color: 'var(--text-2)', marginTop: 2 }}>{s.meaning}</div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </>
-            )}
-          </>
-        ) : (
-          <>
-            <div className="ks-display" style={{ fontSize: 28, fontWeight: 500 }}>{current.meaning}</div>
-            {current.part_of_speech && <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 8, fontStyle: 'italic' }}>{current.part_of_speech}</div>}
-            {revealed && (
-              <>
-                <div style={{ height: 1, background: 'var(--border)', width: 60, margin: '24px 0 18px' }} />
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <div className="ks-kr" style={{ fontSize: current.type === 'child' ? 28 : 48, fontWeight: 600, color: 'var(--accent)', maxWidth: 680 }}>{current.hangul}</div>
-                  <SpeakButton text={current.hangul} />
-                </div>
-                {current.formality && <div className="ks-formality" style={{ marginTop: 12 }}>{FORMALITY_SHORT(current.formality)}</div>}
-                {current.notes && <div style={{ marginTop: 14, color: 'var(--text-3)', fontSize: 13, fontStyle: 'italic', maxWidth: 480, whiteSpace: 'pre-wrap' }}>{current.notes}</div>}
-                {exampleSentences.length > 0 && (
-                  <div style={{ marginTop: 22, width: '100%', maxWidth: 500, textAlign: 'left' }}>
-                    <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-3)', marginBottom: 10 }}>Example sentences</div>
-                    {exampleSentences.map(s => (
-                      <div key={s.id} style={{ marginBottom: 12, display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-                        <SpeakButton text={s.hangul} />
-                        <div>
-                          <div className="ks-kr" style={{ fontSize: 15, fontWeight: 500, color: 'var(--text)', lineHeight: 1.4 }}>{s.hangul}</div>
-                          <div style={{ fontSize: 13, color: 'var(--text-2)', marginTop: 2 }}>{s.meaning}</div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </>
-            )}
-          </>
+          )}
+          {!revealed && <button className="ks-pr-reveal" onClick={e => { e.stopPropagation(); setRevealed(true); }}>Show answer</button>}
+        </article>
+
+        {revealed && (
+          <div className="ks-pr-grades">
+            {GRADES.map(g => (
+              <button key={g.q} className={`ks-pr-grade ${g.tone}`} onClick={() => grade(g.q)}>
+                <span><b>{g.label}</b><small>{comesBack(g.q)}</small></span>
+                <kbd>{g.key}</kbd>
+              </button>
+            ))}
+          </div>
         )}
-        {!revealed && <div className="hint">tap to reveal</div>}
+
+        <div className="ks-pr-foot">
+          <span className="ks-pr-keys">Space to flip · 1 2 3 to answer{canSpeak ? ' · P to play audio' : ''}</span>
+          {canSpeak && (
+            <button type="button" className={`ks-pr-opt${autoplayAudio ? ' on' : ''}`} aria-pressed={autoplayAudio} onClick={() => setAutoplayAudio(!autoplayAudio)}>
+              <span className="ks-pr-switch" aria-hidden="true"><span /></span>Auto-play
+            </button>
+          )}
+          <span className="ks-pr-seg" role="radiogroup" aria-label="Card direction">
+            {[['kr_to_en', `${language} → English`], ['en_to_kr', `English → ${language}`]].map(([v, label]) => (
+              <button key={v} type="button" role="radio" aria-checked={direction === v} className={direction === v ? 'on' : ''} onClick={() => { setDirection(v); setRevealed(false); }}>{label}</button>
+            ))}
+          </span>
+        </div>
       </div>
+    </div>
+  );
+}
 
-      {revealed ? (
-        <div style={{ marginTop: 18, display: 'grid', gap: 10, gridTemplateColumns: 'repeat(3, 1fr)' }}>
-          <button className="ks-grade-miss" onClick={() => grade(1)}>
-            <span style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 5, justifyContent: 'center' }}>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-              Missed
-            </span>
-            <span style={{ fontSize: 11, opacity: 0.65, marginTop: 2, fontWeight: 400 }}>{mode === 'srs' ? 'reset interval' : 'show again'}</span>
-            <span style={{ fontSize: 10, opacity: 0.45, marginTop: 1 }}>key 1</span>
-          </button>
-          <button className="ks-grade-hard" onClick={() => grade(3)}>
-            <span style={{ fontWeight: 600 }}>Hard</span>
-            <span style={{ fontSize: 11, opacity: 0.65, marginTop: 2, fontWeight: 400 }}>{mode === 'srs' ? 'small interval' : 'next'}</span>
-            <span style={{ fontSize: 10, opacity: 0.45, marginTop: 1 }}>key 2</span>
-          </button>
-          <button className="ks-grade-knew" onClick={() => grade(5)}>
-            <span style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 5, justifyContent: 'center' }}>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              Knew it
-            </span>
-            <span style={{ fontSize: 11, opacity: 0.75, marginTop: 2, fontWeight: 400 }}>{mode === 'srs' ? 'full interval' : 'next'}</span>
-            <span style={{ fontSize: 10, opacity: 0.55, marginTop: 1 }}>key 3</span>
-          </button>
-        </div>
-      ) : (
-        <div style={{ marginTop: 18, textAlign: 'center' }}>
-          <button className="ks-btn" onClick={() => setRevealed(true)}>Reveal answer <span style={{ opacity: 0.5, fontSize: 11, fontWeight: 400 }}>space</span></button>
-        </div>
-      )}
+// Session complete (layout B): summary on the left, every answer on the right.
+function SessionDone({ mode, title, answers, total, startedAt, allEntries, meta, onExit, onMore }) {
+  const [minutes] = useState(() => Math.max(1, Math.round((Date.now() - startedAt) / 60000)));
+  const firstTry = answers.filter((a, i) => answers.findIndex(b => b.entry.id === a.entry.id) === i);
+  const remembered = firstTry.length ? Math.round(firstTry.filter(a => a.q >= 3).length / firstTry.length * 100) : 0;
+  // Free practice ('review') never touches the schedule, so it claims no new words and no return dates.
+  const scheduled = mode === 'srs';
+  const newLearned = scheduled ? firstTry.filter(a => a.entry.status === 'new' && a.q >= 3).length : 0;
+  const streak = computeStreak(allEntries, meta);
+  const fresh = useMemo(() => (mode === 'srs' ? extraNewWords(allEntries, 10) : []), [mode, allEntries]);
+  const ahead = useMemo(() => (mode === 'srs' ? reviewAheadQueue(allEntries, 20) : []), [mode, allEntries]);
+  const date = new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' });
+  const tone = { 1: 'again', 3: 'hard', 5: 'good' };
 
-      {mode === 'srs' && (
-        <div style={{ marginTop: 28, fontSize: 11, color: 'var(--text-3)', textAlign: 'center', fontWeight: 500 }}>
-          reps {current.srs_repetitions} · interval {current.srs_interval_days}d · ease {current.srs_ease_factor?.toFixed?.(2) ?? '2.50'}
+  return (
+    <div className="ks-pr-done">
+      <section className="ks-pr-done-left">
+        <div className="ks-td-lbl">{title} · {date}</div>
+        <h1 className="ks-pr-done-title">{total} of {total} done.<span>{remembered >= 80 ? 'Nice work.' : remembered >= 50 ? 'Good effort.' : 'Keep going.'}</span></h1>
+        <div className="ks-pr-stats">
+          <div><b>{remembered}%</b><span>remembered</span></div>
+          <div><b>{minutes} min</b><span>time</span></div>
+          <div><b>{streak} {streak === 1 ? 'day' : 'days'}</b><span>streak</span></div>
+          {scheduled
+            ? <div><b>+{newLearned}</b><span>new words</span></div>
+            : <div><b>{firstTry.length}</b><span>words practised</span></div>}
         </div>
-      )}
-    </>
+        <div className="ks-pr-done-actions">
+          {fresh.length > 0 && <button className="ks-btn-ghost" onClick={() => onMore(fresh.slice(0, 5))}>Learn {Math.min(5, fresh.length)} new {Math.min(5, fresh.length) === 1 ? 'word' : 'words'}</button>}
+          {ahead.length > 0 && <button className="ks-btn-ghost" onClick={() => onMore(ahead)}>Review ahead · {ahead.length}</button>}
+          <button className="ks-btn" onClick={onExit}>Back to Practice</button>
+        </div>
+      </section>
+      <section className="ks-pr-done-right">
+        <div className="ks-td-hd"><h3>Your answers</h3>
+          <span className="ks-pr-legend"><span><i className="good" />Good</span><span><i className="hard" />Hard</span><span><i className="again" />Again</span></span>
+        </div>
+        <div className="ks-pr-answers">
+          {answers.map((a, i) => (
+            <div key={i} className="ks-pr-ans">
+              <span className="ks-kr ks-pr-ans-k">{a.entry.hangul}</span>
+              <span className="ks-pr-ans-m">{a.entry.meaning}</span>
+              <span className="ks-pr-ans-g"><i className={tone[a.q]} />{LABEL[a.q]}</span>
+              <span className="ks-pr-ans-b">{scheduled ? a.back.toLowerCase() : 'schedule unchanged'}</span>
+            </div>
+          ))}
+        </div>
+        {answers.some(a => a.q === 1) && <div className="ks-td-lbl ks-pr-ans-note">Cards marked Again come back {mode === 'srs' ? 'in your next review' : 'later in the session'}.</div>}
+      </section>
+    </div>
   );
 }

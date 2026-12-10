@@ -1,4 +1,4 @@
-import { uuid, nowISO, todayKey } from './utils';
+import { uuid, nowISO, todayKey, dayKey } from './utils';
 
 export function createEntry(partial = {}) {
   return {
@@ -70,7 +70,7 @@ export function applySM2(item, quality) {
 }
 
 // Compare dates only — a card due at 18:00 is available from the start of that day.
-export const isDue = (e) => e.srs_next_due.slice(0, 10) <= todayKey();
+export const isDue = (e) => dayKey(e.srs_next_due) <= todayKey();
 
 export const isLeech = (e) => (e.miss_count || 0) >= 3 && e.status !== 'mastered';
 
@@ -78,17 +78,30 @@ export function recordMiss(e) {
   return { ...e, miss_count: (e.miss_count || 0) + 1 };
 }
 
+// Phrases, sentences and conjugations join the review only after their word is known well
+// (reviewing or mastered): first the word, then the examples with it. Examples that are
+// already in progress keep their schedule, so nothing a learner started gets frozen.
+const UNLOCKING_PARENT_STATUS = new Set(['reviewing', 'mastered']);
+
+export function isChildUnlocked(child, parent) {
+  if (child.status !== 'new') return true;
+  return !!parent && UNLOCKING_PARENT_STATUS.has(parent.status);
+}
+
 // Daily cap: once you've reviewed dailyLimit items today, queue is empty.
 // Reviews go first (most overdue), new cards fill remaining slots up to the new-card budget.
 export function buildDueQueue(entries, dailyLimit) {
   const today = todayKey();
-  const reviewedToday = entries.filter(e => e.last_reviewed && e.last_reviewed.slice(0, 10) === today).length;
+  const reviewedToday = entries.filter(e => e.last_reviewed && dayKey(e.last_reviewed) === today).length;
   if (reviewedToday >= dailyLimit) return [];
+
+  const words = new Map(entries.filter(e => e.type === 'word').map(e => [e.id, e]));
+  const eligible = entries.filter(e => e.type !== 'child' || isChildUnlocked(e, words.get(e.parent_id)));
 
   const slotsLeft = dailyLimit - reviewedToday;
   const introduced = entries.filter(e => e.first_reviewed === today).length;
-  const reviews = entries.filter(e => isDue(e) && e.status !== 'new');
-  const newCards = entries.filter(e => isDue(e) && e.status === 'new');
+  const reviews = eligible.filter(e => isDue(e) && e.status !== 'new');
+  const newCards = eligible.filter(e => isDue(e) && e.status === 'new');
 
   const reviewsToShow = reviews.slice(0, slotsLeft);
   const newSlots = Math.min(
@@ -96,6 +109,23 @@ export function buildDueQueue(entries, dailyLimit) {
     Math.max(0, dailyLimit - introduced)
   );
   return [...reviewsToShow, ...newCards.slice(0, newSlots)];
+}
+
+// Extra study after the daily goal is done ("study more").
+// New words that have never been studied, oldest first, so they come in the order they were added.
+export function extraNewWords(entries, count) {
+  return entries
+    .filter(e => e.type === 'word' && e.status === 'new' && !e.first_reviewed)
+    .sort((a, b) => new Date(a.date_added) - new Date(b.date_added))
+    .slice(0, count);
+}
+
+// Items already in progress that are not due yet, soonest first: reviewing ahead of schedule.
+export function reviewAheadQueue(entries, count) {
+  return entries
+    .filter(e => e.status !== 'new' && !isDue(e))
+    .sort((a, b) => new Date(a.srs_next_due) - new Date(b.srs_next_due))
+    .slice(0, count);
 }
 
 export function countNewIntroToday(entries) {
