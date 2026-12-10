@@ -1014,7 +1014,7 @@ html, body { height: 100%; margin: 0; padding: 0; background: #f6f6f8; }
    On a desktop screen the page is exactly one screen tall; lists hide the rows that do not fit. */
 .ks-td { display: grid; gap: 18px; grid-template-rows: auto minmax(0, 1fr); }
 .ks-td-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.ks-td-board { display: grid; gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr));
+.ks-td-board { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
   grid-template-rows: auto minmax(150px, 1fr) minmax(230px, 1fr);
   grid-template-areas: "hero hero streak phrase" "hero hero weak phrase" "up up week week"; }
 .ks-td-board > .ks-td-hero { grid-area: hero; }
@@ -1024,13 +1024,14 @@ html, body { height: 100%; margin: 0; padding: 0; background: #f6f6f8; }
 .ks-td-board > .ks-td-upnext { grid-area: up; }
 .ks-td-board > .ks-td-week { grid-area: week; }
 .ks-td-board > * { min-width: 0; }
-@media (min-width: 1101px) and (min-height: 720px) {
+@media (min-width: 1301px) and (min-height: 720px) {
   .ks-td { height: calc(100dvh - 44px); }
   .ks-td-board { min-height: 0; }
   .ks-td-board > .ks-card { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
   .ks-td-rows { flex: 1; min-height: 0; overflow: hidden; }
 }
-@media (max-width: 1100px) {
+/* Narrower screens (or a zoomed-in browser): two columns, the page scrolls. */
+@media (max-width: 1300px) {
   .ks-td-board { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none;
     grid-template-areas: "hero hero" "streak phrase" "weak phrase" "up up" "week week"; }
 }
@@ -1236,8 +1237,9 @@ html, body { height: 100%; margin: 0; padding: 0; background: #f6f6f8; }
 .ks-td-hero > .ks-td-stack, .ks-td-hero > .ks-td-art { position: absolute; }
 .ks-td-hero > .ks-td-art { top: 50%; bottom: auto; right: 48px; transform: translateY(-50%); }
 @container (max-width: 860px) { .ks-td-hero > .ks-td-art { right: 16px; transform: translateY(-50%) scale(.82); transform-origin: right center; } }
-@container (max-width: 860px) { .ks-td-stack { right: -14px; transform: translateY(-50%) scale(.7); transform-origin: right center; } }
-@container (max-width: 500px) { .ks-td-stack, .ks-td-art { display: none; } }
+@container (max-width: 860px) { .ks-td-stack { right: 0; transform: translateY(-50%) scale(.72); transform-origin: right center; } }
+/* Too narrow for the cards beside the session: the session gets the whole hero, so its buttons stay on one row. */
+@container (max-width: 540px) { .ks-td-stack, .ks-td-art { display: none; } .ks-td-hero .ks-td-hp { width: 100%; } }
 /* Font picker (Settings) */
 .ks-font-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
 .ks-font-sample { display: grid; gap: 4px; padding: 14px; border-radius: 12px; background: var(--surface-2); min-height: 86px; align-content: center; }
@@ -1259,14 +1261,15 @@ button.ks-wd-status { border: none; font-family: inherit; }
 
 /* Today B: tile contents */
 .ks-td-board .ks-td-hero { min-height: 0; height: auto; }
-.ks-td-board .ks-td-hp { width: min(350px, 100%); }
+.ks-td-board .ks-td-hp { width: min(360px, 100%); }
+.ks-td-board .ks-td-hb { padding: 0 18px; gap: 8px; }
 .ks-td-board .ks-td-big { font-size: clamp(42px, 3.6vw, 56px); }
 .ks-td-board .ks-td-streak { display: flex; flex-direction: column; }
 .ks-td-board .ks-td-weak { padding: 16px 20px; }
 .ks-td-board .ks-td-weak .ks-td-wide { margin-top: auto; }
 .ks-td-board .ks-td-phrase { display: flex; }
 .ks-td-board .ks-td-glass { flex: 1; display: flex; flex-direction: column; }
-.ks-td-board .ks-td-phrase-k { padding-right: 0; font-size: 28px; margin-top: auto; }
+.ks-td-board .ks-td-phrase-k { padding-right: 0; font-size: 28px; margin-top: auto; word-break: keep-all; overflow-wrap: anywhere; }
 .ks-td-board .ks-td-phrase-e { margin-bottom: auto; font-size: 15px; }
 .ks-td-phrase-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(21,23,26,.1); display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: #3A3D43; }
 .ks-td-tiles { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
@@ -1304,7 +1307,7 @@ button.ks-wd-status { border: none; font-family: inherit; }
 @media (max-width: 640px) { .ks-td-board .ks-td-week { flex-direction: column; } .ks-td-stats { width: auto; padding-left: 0; border-left: none; } }
 
 /* ─── TRACKER: the roadmap as a path of wide milestone cards ─── */
-.ks-tr { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; align-items: start; }
+.ks-tr { display: grid; grid-template-columns: minmax(240px, 26%) minmax(0, 1fr); gap: 18px; align-items: start; }
 .ks-tr-side { position: sticky; top: 22px; display: grid; gap: 14px; }
 .ks-tr-sum { padding: 20px 22px; display: grid; gap: 4px; }
 .ks-tr-sum h2 { margin: 4px 0 0; font-family: var(--t-font-display); font-weight: var(--t-display-weight); font-size: 26px; line-height: 1.15; letter-spacing: -.025em; text-wrap: balance; }
@@ -1365,6 +1368,14 @@ button.ks-wd-status { border: none; font-family: inherit; }
 }
 .ks-td-avgkey { display: inline-block; width: 14px; height: 0; border-top: 1.5px dashed color-mix(in srgb, var(--t-ink) 45%, transparent); vertical-align: middle; margin: 0 5px 2px 2px; }
 .ks-td-week .ks-td-hd { flex-wrap: wrap; row-gap: 2px; }
-/* Today with no words yet: just the heading and the hero, at its natural height. */
-.ks-td.empty { height: auto; grid-template-rows: auto auto; align-content: start; }
+/* Today with no words yet: the hero fills the screen under the heading. */
+@media (min-width: 641px) { .ks-td.empty { min-height: calc(100dvh - 44px); } }
 .ks-td.empty .ks-td-hp { width: min(400px, 100%); }
+/* Today B: tiles get their height from content on two-column screens */
+@media (max-width: 1300px) {
+  .ks-td-board .ks-td-hero { min-height: 300px; }
+  .ks-td-board .ks-td-phrase { min-height: 220px; }
+  .ks-td-board .ks-td-week { min-height: 280px; }
+}
+.ks-td-weak .ks-td-hd h3 { white-space: nowrap; }
+.ks-td-hd .ks-td-lbl .nw { white-space: nowrap; }

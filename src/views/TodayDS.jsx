@@ -174,7 +174,7 @@ export default function Today({ entries, meta, setView, onLaunch, displayName, o
         </section>
 
         <section className="ks-card ks-td-card ks-td-weak">
-          <div className="ks-td-hd"><h3>Needs attention</h3>{leeches.length > 0 && <span className="ks-td-tag warn">{leeches.length} {leeches.length === 1 ? 'word' : 'words'}</span>}</div>
+          <div className="ks-td-hd"><h3>Needs attention</h3>{leeches.length > 0 && <span className="ks-td-tag warn">{leeches.length}</span>}</div>
           <div className="ks-td-rows">
             {leeches.length === 0 && <div className="ks-td-empty">No trouble words right now.</div>}
             {leeches.map(e => (
@@ -191,7 +191,7 @@ export default function Today({ entries, meta, setView, onLaunch, displayName, o
             <div className="ks-td-lbl">Phrase of the day</div>
             <div className="ks-kr ks-td-phrase-k">{phrase.hangul}</div>
             <div className="ks-td-phrase-e">{phrase.meaning}</div>
-            <div className="ks-td-phrase-foot"><span>Listen and say it aloud</span><SpeakButton text={phrase.hangul} /></div>
+            <div className="ks-td-phrase-foot"><span>Say it aloud</span><SpeakButton text={phrase.hangul} /></div>
           </div>
         </section>
 
@@ -212,7 +212,7 @@ export default function Today({ entries, meta, setView, onLaunch, displayName, o
 
         <section className="ks-card ks-td-card ks-td-week">
           <div className="ks-td-chart">
-            <div className="ks-td-hd"><h3>This week</h3><span className="ks-td-lbl">{weekTotal} cards <span className="ks-td-avgkey" aria-hidden="true" />avg {weekAvg < 10 ? weekAvg.toFixed(1).replace(/\.0$/, '') : Math.round(weekAvg)} a day</span></div>
+            <div className="ks-td-hd"><h3>This week</h3><span className="ks-td-lbl">{weekTotal} cards <span className="nw"><span className="ks-td-avgkey" aria-hidden="true" />avg {weekAvg < 10 ? weekAvg.toFixed(1).replace(/\.0$/, '') : Math.round(weekAvg)} a day</span></span></div>
             <div className="ks-td-bars" role="img" aria-label={`Cards reviewed in the last 7 days: ${week.map(d => `${d.label} ${d.n}`).join(', ')}`}>
               {weekAvg > 0 && <div className="ks-td-avg" style={{ '--f': weekAvg / weekMax }} />}
               {week.map(d => (
