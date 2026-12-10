@@ -2,6 +2,33 @@ function stripFences(raw) {
   return raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
 }
 
+// Reads the JSON in an AI answer. Models sometimes add a sentence around it, or the answer is cut off at the
+// output limit mid-list: then the complete items before the cut are kept instead of failing on the whole answer.
+export function parseJSON(raw) {
+  const text = stripFences(String(raw || ''));
+  try { return JSON.parse(text); } catch { /* try harder below */ }
+  const start = text.search(/[[{]/);
+  if (start < 0) throw new Error('The AI answer had no data in it. Try again.');
+  const body = text.slice(start);
+  const close = body[0] === '[' ? ']' : '}';
+  try { return JSON.parse(body.slice(0, body.lastIndexOf(close) + 1)); } catch { /* maybe cut off */ }
+  // Cut off: keep everything up to the last complete object, then close the open brackets.
+  for (let end = body.lastIndexOf('}'); end > 0; end = body.lastIndexOf('}', end - 1)) {
+    const part = body.slice(0, end + 1);
+    const stack = [];
+    let inStr = false, esc = false;
+    for (const ch of part) {
+      if (inStr) { if (esc) esc = false; else if (ch === '\\') esc = true; else if (ch === '"') inStr = false; continue; }
+      if (ch === '"') inStr = true;
+      else if (ch === '[' || ch === '{') stack.push(ch === '[' ? ']' : '}');
+      else if (ch === ']' || ch === '}') stack.pop();
+    }
+    if (inStr) continue;
+    try { return JSON.parse(part + stack.reverse().join('')); } catch { /* try an earlier cut */ }
+  }
+  throw new Error('The AI answer was cut off. Try again.');
+}
+
 function fetchWithTimeout(url, opts, ms = 45000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
@@ -159,7 +186,7 @@ export async function generatePhrases(provider, apiKey, language, word, meaning)
     `You are a ${language} language teacher. Return JSON only, no markdown fences.`,
     `Give 3 short common phrases or collocations in ${language} that use the word "${word}" (${meaning}). Each should be 2-5 words — idiomatic expressions, fixed collocations, or very common short usages. Not full sentences.\nReturn: {"phrases":[{"hangul":"...","meaning":"..."},{"hangul":"...","meaning":"..."},{"hangul":"...","meaning":"..."}]}`
   );
-  return JSON.parse(stripFences(raw)).phrases;
+  return parseJSON(raw).phrases;
 }
 
 export async function generateExamples(provider, apiKey, language, word, meaning) {
@@ -168,7 +195,7 @@ export async function generateExamples(provider, apiKey, language, word, meaning
     `You are a ${language} language teacher. Return JSON only, no markdown fences.`,
     `Give 2 natural example sentences in ${language} for the word "${word}" (${meaning}).\nReturn: {"sentences":[{"hangul":"...","meaning":"..."},{"hangul":"...","meaning":"..."}]}`
   );
-  return JSON.parse(stripFences(raw)).sentences;
+  return parseJSON(raw).sentences;
 }
 
 export async function explainGrammar(provider, apiKey, language, pattern, meaning) {
@@ -177,7 +204,7 @@ export async function explainGrammar(provider, apiKey, language, pattern, meanin
     `You are a ${language} language teacher. Return JSON only, no markdown fences.`,
     `Explain the grammar pattern "${pattern}" (${meaning}) in 3-4 sentences: what it means, when to use it, one common mistake.\nReturn: {"explanation":"..."}`
   );
-  return JSON.parse(stripFences(raw)).explanation;
+  return parseJSON(raw).explanation;
 }
 
 export async function correctWriting(provider, apiKey, language, text) {
@@ -186,7 +213,7 @@ export async function correctWriting(provider, apiKey, language, text) {
     `You are a ${language} language teacher. Return JSON only, no markdown fences.`,
     `Correct this ${language} text: "${text}"\nReturn: {"corrected":"...","corrections":[{"wrong":"...","right":"...","explanation":"..."}]}`
   );
-  return JSON.parse(stripFences(raw));
+  return parseJSON(raw);
 }
 
 export async function enrichWords(provider, apiKey, language, words) {
@@ -202,7 +229,7 @@ Words: ${JSON.stringify(chunk)}
 Return a JSON array: [{"hangul":"...","meaning":"...","part_of_speech":"...","formality":"...","sentences":[{"hangul":"...","meaning":"..."},{"hangul":"...","meaning":"..."}]}]`,
       2048
     );
-    results.push(...JSON.parse(stripFences(raw)));
+    results.push(...parseJSON(raw));
   }
   return results;
 }
@@ -224,7 +251,7 @@ Words: ${JSON.stringify(chunk)}
 Return a JSON array in the same order: [{"word":"...","phrases":[{"hangul":"...","meaning":"..."}],"sentences":[{"hangul":"...","meaning":"..."},{"hangul":"...","meaning":"..."}]}]`,
       3000
     );
-    const list = JSON.parse(stripFences(raw));
+    const list = parseJSON(raw);
     chunk.forEach((w, k) => {
       const r = list.find(x => x.word === w.word) || list[k] || {};
       results.push({ hangul: w.word, phrases: r.phrases || [], sentences: r.sentences || [] });
@@ -238,12 +265,12 @@ export async function extractVocabFromLyrics(provider, apiKey, language, lyricsT
   const raw = await callAI(
     provider, apiKey,
     `You are a ${language} language teacher. Return JSON only, no markdown fences.`,
-    `Extract useful vocabulary from these ${language} lyrics for a language learner. Return base forms only, deduplicated. Skip trivial particles and basic conjugation endings. For each word return hangul (base form), meaning (English), part_of_speech (noun/verb/adjective/adverb/particle/expression/other), formality (formal/informal/neutral).
+    `Extract the most useful vocabulary (at most 40 words) from these ${language} lyrics for a language learner. Return base forms only, deduplicated. Skip trivial particles and basic conjugation endings. For each word return hangul (base form), meaning (English), part_of_speech (noun/verb/adjective/adverb/particle/expression/other), formality (formal/informal/neutral).
 Lyrics:\n${lyricsText}
 Return: [{"hangul":"...","meaning":"...","part_of_speech":"...","formality":"..."}]`,
-    2048
+    4096
   );
-  return JSON.parse(stripFences(raw));
+  return parseJSON(raw);
 }
 
 // Natural English for each lyric line, in order. Lines go in chunks with the whole song as context,
@@ -262,7 +289,7 @@ Lines: ${JSON.stringify(chunk)}
 Return: ["...", "..."]`,
       4096
     );
-    const parsed = JSON.parse(stripFences(raw));
+    const parsed = parseJSON(raw);
     out.push(...chunk.map((_, j) => (typeof parsed[j] === 'string' ? parsed[j] : '')));
   }
   return out;
@@ -287,7 +314,7 @@ Items: ${JSON.stringify(chunk)}
 Return: [{"n": 0, "problem": "...", "fix": "..."}] (an empty list when every translation is right)`,
       4096
     );
-    const parsed = JSON.parse(stripFences(raw));
+    const parsed = parseJSON(raw);
     for (const f of Array.isArray(parsed) ? parsed : []) {
       if (Number.isInteger(f?.n) && f.n >= 0 && f.n < chunk.length && typeof f.fix === 'string' && f.fix.trim()) {
         out.push({ index: i + f.n, problem: String(f.problem || ''), fix: f.fix.trim() });
@@ -308,6 +335,6 @@ Items: ${JSON.stringify(sentences)}
 Return: ["...", "..."]`,
     4096
   );
-  const parsed = JSON.parse(stripFences(raw));
+  const parsed = parseJSON(raw);
   return sentences.map((_, i) => (typeof parsed[i] === 'string' ? parsed[i] : ''));
 }
