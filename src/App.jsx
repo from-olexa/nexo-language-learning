@@ -2,6 +2,7 @@ import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { useEntries } from './hooks/useEntries';
 import { useMeta } from './hooks/useMeta';
 import { runMigration } from './db/migrate-legacy';
+import { missingAutoTags } from './lib/autoTags';
 import { initSpeech, configureAudio } from './lib/audio';
 import { isDue, buildDueQueue } from './lib/srs';
 import { LanguageContext } from './contexts/LanguageContext';
@@ -63,6 +64,14 @@ export default function App() {
     if (!theme && !font && !accent) return;
     try { localStorage.setItem('nexo_look', JSON.stringify({ theme, font, accent })); } catch { /* storage unavailable */ }
   }, [theme, font, accent]);
+
+  // Auto tags (src/lib/autoTags.js): question words get "question-words", whichever way they were added.
+  // Writes only when a word still lacks its tag, so this settles after one pass.
+  useEffect(() => {
+    if (!entries || !language) return;
+    const fix = missingAutoTags(entries, language);
+    if (fix.length) addEntries(fix).catch(console.error);
+  }, [entries, language, addEntries]);
 
   useEffect(() => {
     runMigration().catch(console.error);

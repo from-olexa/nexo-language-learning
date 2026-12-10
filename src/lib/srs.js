@@ -44,10 +44,13 @@ export function applySM2(item, quality) {
   let ef = item.srs_ease_factor ?? 2.5;
   let interval = item.srs_interval_days ?? 0;
   let reps = item.srs_repetitions ?? 0;
+  // "Hard to recall" (3) waits less than "Knew it" (5), so the two answers never schedule the same day:
+  // first review 1 vs 2 days, second 3 vs 6, then ×1.2 vs ×ease.
+  const hard = quality < 4;
   if (quality >= 3) {
-    if (reps === 0) interval = 1;
-    else if (reps === 1) interval = 6;
-    else interval = Math.max(1, Math.round(interval * ef));
+    if (reps === 0) interval = hard ? 1 : 2;
+    else if (reps === 1) interval = hard ? 3 : 6;
+    else interval = Math.max(interval + 1, Math.round(interval * (hard ? 1.2 : ef)));
     reps += 1;
   } else { reps = 0; interval = 1; }
   ef = Math.max(1.3, ef + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02)));

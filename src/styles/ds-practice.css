@@ -259,3 +259,10 @@
 .ks-tagp-head { display: flex; gap: 8px; align-items: center; }
 .ks-tagp-search { flex: 1; min-width: 0; }
 .ks-tagp-list { display: flex; flex-wrap: wrap; gap: 8px; overflow-y: auto; align-content: flex-start; padding: 2px; }
+/* Grade buttons: the question above them, and the same colour dots as the summary legend */
+.ks-pr-grades-q { width: min(780px, 100%); margin: 4px 0 -2px; }
+.ks-pr-grade b { display: flex; align-items: center; gap: 8px; }
+.ks-pr-gdot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.ks-pr-gdot.again { background: var(--t-danger); }
+.ks-pr-gdot.hard { background: #C08A1E; }
+.ks-pr-gdot.good { background: var(--t-data); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--t-on-primary) 70%, transparent); }

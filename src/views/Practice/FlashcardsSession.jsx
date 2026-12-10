@@ -8,12 +8,13 @@ import { useMeta } from '../../hooks/useMeta';
 import { FORMALITY_SHORT } from '../../constants';
 import { useLanguage } from '../../contexts/LanguageContext';
 
+// Answers say how well you knew the card, in plain words; each button also says when the card comes back.
 const GRADES = [
-  { q: 1, key: '1', label: 'Again', tone: 'again' },
-  { q: 3, key: '2', label: 'Hard', tone: 'hard' },
-  { q: 5, key: '3', label: 'Good', tone: 'good' },
+  { q: 1, key: '1', label: 'Didn’t know', tone: 'again' },
+  { q: 3, key: '2', label: 'Hard to recall', tone: 'hard' },
+  { q: 5, key: '3', label: 'Knew it', tone: 'good' },
 ];
-const LABEL = { 1: 'Again', 3: 'Hard', 5: 'Good' };
+const LABEL = { 1: 'Didn’t know', 3: 'Hard', 5: 'Knew it' };
 
 export default function FlashcardsSession({ items, mode, onUpdate, onExit, onMore, allEntries = [] }) {
   const [idx, setIdx] = useState(0);
@@ -77,7 +78,8 @@ export default function FlashcardsSession({ items, mode, onUpdate, onExit, onMor
 
   // When the card comes back for each answer, computed with the same SM-2 step as grading.
   const comesBack = (q) => {
-    if (mode !== 'srs') return q < 3 ? 'Show again' : 'Next card';
+    if (q < 3) return 'Again in this session';
+    if (mode !== 'srs') return 'Next card';
     const days = applySM2(current, q).srs_interval_days;
     if (days <= 0) return 'Again today';
     if (days === 1) return 'Tomorrow';
@@ -91,7 +93,8 @@ export default function FlashcardsSession({ items, mode, onUpdate, onExit, onMor
       const wasNew = current.status === 'new';
       onUpdate(current.id, wasNew ? { ...updated, first_reviewed: todayKey() } : updated);
     }
-    if (mode === 'review' && q < 3) setQueue(qu => [...qu, current]);
+    // A card you didn't know comes back at the end of this session (in the daily review too, with its new schedule).
+    if ((mode === 'review' || mode === 'srs') && q < 3) setQueue(qu => [...qu, mode === 'srs' ? applySM2(current, q) : current]);
     setRevealed(false);
     setIdx(i => i + 1);
   };
@@ -147,16 +150,17 @@ export default function FlashcardsSession({ items, mode, onUpdate, onExit, onMor
           {!revealed && <button className="ks-pr-reveal" onClick={e => { e.stopPropagation(); setRevealed(true); }}>Show answer</button>}
         </article>
 
-        {revealed && (
+        {revealed && (<>
+          <div className="ks-td-lbl ks-pr-grades-q">How did it go?</div>
           <div className="ks-pr-grades">
             {GRADES.map(g => (
               <button key={g.q} className={`ks-pr-grade ${g.tone}`} onClick={() => grade(g.q)}>
-                <span><b>{g.label}</b><small>{comesBack(g.q)}</small></span>
+                <span><b><i className={`ks-pr-gdot ${g.tone}`} aria-hidden="true" />{g.label}</b><small>{comesBack(g.q)}</small></span>
                 <kbd>{g.key}</kbd>
               </button>
             ))}
           </div>
-        )}
+        </>)}
 
         <div className="ks-pr-foot">
           <span className="ks-pr-keys">Space to flip · 1 2 3 to answer{canSpeak ? ' · P to play audio' : ''}</span>
@@ -211,7 +215,7 @@ function SessionDone({ mode, title, answers, total, startedAt, allEntries, meta,
       </section>
       <section className="ks-pr-done-right">
         <div className="ks-td-hd"><h3>Your answers</h3>
-          <span className="ks-pr-legend"><span><i className="good" />Good</span><span><i className="hard" />Hard</span><span><i className="again" />Again</span></span>
+          <span className="ks-pr-legend"><span><i className="good" />Knew it</span><span><i className="hard" />Hard</span><span><i className="again" />Didn’t know</span></span>
         </div>
         <div className="ks-pr-answers">
           {answers.map((a, i) => (
@@ -223,7 +227,7 @@ function SessionDone({ mode, title, answers, total, startedAt, allEntries, meta,
             </div>
           ))}
         </div>
-        {answers.some(a => a.q === 1) && <div className="ks-td-lbl ks-pr-ans-note">Cards marked Again come back {mode === 'srs' ? 'in your next review' : 'later in the session'}.</div>}
+        {answers.some(a => a.q === 1) && <div className="ks-td-lbl ks-pr-ans-note">Cards you didn’t know came back later in the session.</div>}
       </section>
     </div>
   );
