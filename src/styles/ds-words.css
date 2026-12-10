@@ -4,3 +4,7 @@
 .ks-wd-sticky .ks-wd-filters { margin: 0; }
 @media (max-width: 860px) { .ks-wd-sticky { top: calc(64px + env(safe-area-inset-top, 0px)); } }
 .ks-wd-aiex { align-self: flex-start; margin-top: 8px; }
+/* Delete in the word panel: a small icon button beside Edit / Practise */
+.ks-wd-actions > .ks-wd-del { flex: 0 0 auto; width: 48px; min-height: 44px; display: grid; place-items: center; border-radius: var(--t-r-btn); border: none; cursor: pointer; background: var(--t-surface2); color: var(--t-ink2); }
+.ks-wd-del:hover { background: var(--t-danger-soft); color: var(--t-danger); }
+.ks-wd-del:focus-visible { outline: 2px solid var(--t-ink); outline-offset: 2px; }
