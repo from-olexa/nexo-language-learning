@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import TagPicker from '../../components/TagPicker';
 import PageHeader from '../../components/PageHeader';
 import { isDue, buildDueQueue } from '../../lib/srs';
 import { shuffle } from '../../lib/utils';
@@ -25,12 +26,23 @@ export default function SessionSetup({ mode, entries, onStart, onBack }) {
   const [incSentences, setIncSentences] = useState(false);
   const [statusFilters, setStatusFilters] = useState(new Set());
   const [tagFilters, setTagFilters] = useState(new Set());
+  const [typeFilters, setTypeFilters] = useState(new Set()); // part of speech: noun, verb, …
   const [count, setCount] = useState(20);
 
+  // Tags with how many cards carry them, most used first (TagPicker shows the top ones and hides the rest).
   const allTags = useMemo(() => {
-    const set = new Set();
-    entries.forEach(e => (e.tags || []).forEach(t => set.add(t)));
-    return Array.from(set).sort();
+    const counts = new Map();
+    entries.forEach(e => (e.tags || []).forEach(t => counts.set(t, (counts.get(t) || 0) + 1)));
+    return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }, [entries]);
+
+  // Types the words actually have, with counts. A phrase or sentence takes the type of its word.
+  const byId = useMemo(() => new Map(entries.map(e => [e.id, e])), [entries]);
+  const typeOf = (e) => (e.type === 'child' ? byId.get(e.parent_id)?.part_of_speech : e.part_of_speech) || 'other';
+  const allTypes = useMemo(() => {
+    const counts = new Map();
+    entries.filter(e => e.type === 'word').forEach(e => { const t = e.part_of_speech || 'other'; counts.set(t, (counts.get(t) || 0) + 1); });
+    return [...counts].sort((a, b) => b[1] - a[1]);
   }, [entries]);
 
   const pool = useMemo(() => {
@@ -45,13 +57,14 @@ export default function SessionSetup({ mode, entries, onStart, onBack }) {
         );
         if (!matches) return false;
       }
+      if (typeFilters.size > 0 && !typeFilters.has(typeOf(e))) return false;
       if (tagFilters.size > 0 && !(e.tags || []).some(t => tagFilters.has(t))) return false;
       if (!e.meaning?.trim()) return false;
       return true;
     });
     if (mode !== 'srs') return filtered;
     return buildDueQueue(filtered, newPerDay);
-  }, [entries, mode, incWords, incPhrases, incSentences, statusFilters, tagFilters, newPerDay]);
+  }, [entries, mode, incWords, incPhrases, incSentences, statusFilters, typeFilters, tagFilters, newPerDay, byId]);
 
   const modeTitle = { srs: 'Daily review', review: 'Free practice', match: 'Match', test: 'Quiz', type: 'Typing' }[mode];
   const minNeeded = mode === 'match' ? 6 : mode === 'test' ? 4 : 1;
@@ -91,14 +104,21 @@ export default function SessionSetup({ mode, entries, onStart, onBack }) {
           </div>
         </div>
 
+        {allTypes.length > 1 && (
+          <div className="ks-pr-setup-sec">
+            <div className="ks-td-lbl">Type{typeFilters.size > 0 && ` · ${typeFilters.size} selected`}</div>
+            <div className="ks-pr-chips">
+              {allTypes.map(([t, n]) => (
+                <button key={t} className={chip(typeFilters.has(t))} aria-pressed={typeFilters.has(t)} onClick={() => setTypeFilters(s => toggle(s, t))}>{t} <span>{n}</span></button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {allTags.length > 0 && (
           <div className="ks-pr-setup-sec">
             <div className="ks-td-lbl">Tags{tagFilters.size > 0 && ` · ${tagFilters.size} selected`}</div>
-            <div className="ks-pr-chips">
-              {allTags.map(t => (
-                <button key={t} className={chip(tagFilters.has(t))} aria-pressed={tagFilters.has(t)} onClick={() => setTagFilters(s => toggle(s, t))}>{t}</button>
-              ))}
-            </div>
+            <TagPicker tags={allTags} selected={tagFilters} onToggle={t => setTagFilters(s => toggle(s, t))} onClear={() => setTagFilters(new Set())} />
           </div>
         )}
 
