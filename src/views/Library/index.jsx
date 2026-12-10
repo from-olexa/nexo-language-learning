@@ -66,7 +66,7 @@ function Card({ kind, title, meta, notes, progress, onOpen, href, onEdit, index 
 function BookPage({ book, done, onOpenUnit, onOpenTest, onBack, onDelete }) {
   const [confirm, setConfirm] = useState(false);
   return (
-    <div className="ks-lib-unitview">
+    <div className="ks-lib-unitview ks-lib-bookpage">
       <button className="ks-btn-ghost ks-lib-back" onClick={onBack}>← Library</button>
       <div className="ks-lib-book-head">
         <div>

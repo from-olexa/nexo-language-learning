@@ -895,6 +895,8 @@ html, body { height: 100%; margin: 0; padding: 0; background: #f6f6f8; }
 .ks-lib-unit-title { font-size: 20px; font-weight: 600; }
 
 .ks-lib-unitview { max-width: 980px; }
+/* The book's contents page is a grid of cards: it uses the full width like the other pages. */
+.ks-lib-unitview.ks-lib-bookpage { max-width: none; }
 .ks-lib-back { margin-bottom: 14px; }
 .ks-lib-hero { margin-bottom: 18px; }
 .ks-lib-hero h1 { font-size: 34px; margin: 6px 0 2px; letter-spacing: -.02em; }
