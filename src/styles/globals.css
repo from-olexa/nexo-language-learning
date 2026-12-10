@@ -1381,3 +1381,11 @@ button.ks-wd-status { border: none; font-family: inherit; }
 }
 .ks-td-weak .ks-td-hd h3 { white-space: nowrap; }
 .ks-td-hd .ks-td-lbl .nw { white-space: nowrap; }
+
+/* Logo (components/Logo.jsx): the brand keeps one typeface in every theme */
+.ks-logo { display: inline-flex; align-items: center; gap: 9px; }
+.ks-logo-mark { flex-shrink: 0; display: block; }
+.ks-logo-word { font: 700 23px 'Onest', sans-serif; letter-spacing: -.045em; line-height: 1; }
+.ks-auth-logo .ks-logo-word { font-size: 32px; }
+.ks-auth-logo { display: flex; justify-content: center; }
+.ks-ds-side.rail .ks-ds-logo .ks-logo { justify-content: center; }

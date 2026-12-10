@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Logo from './Logo';
 import NavIcon from './NavIcon';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -42,7 +43,7 @@ export default function SideNav({ view, onNavigate, counts, open, collapsed, onT
   return (
     <aside className={`ks-ds-side${collapsed ? ' rail' : ''}${open ? ' open' : ''}`} aria-label="Main menu">
       <div className="ks-ds-logo">
-        <span>nexo</span>
+        <Logo wordmark={!collapsed} />
         <button className="ks-ds-tog" onClick={onToggleCollapsed} aria-label={collapsed ? 'Expand menu' : 'Collapse menu'} title={collapsed ? 'Expand menu' : 'Collapse menu'}>
           <PanelIcon />
         </button>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Logo from '../components/Logo';
 import Illustration from '../components/Illustration';
 
 const ERRORS = {
@@ -20,7 +21,7 @@ export default function AuthPage() {
     <div className="ks-auth ks-wd-mesh m1 ks-dots">
       <div className="ks-card ks-auth-card">
         <Illustration name="welcome" size={190} />
-        <div className="ks-auth-logo">nexo</div>
+        <div className="ks-auth-logo"><Logo size={34} /></div>
         <p className="ks-auth-text">Sign in to keep your vocabulary, grammar, songs and writing in your account.</p>
         <a
           className="ks-btn"
