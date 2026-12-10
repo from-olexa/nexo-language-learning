@@ -157,11 +157,16 @@ export default function BrowseDS({ topLevel, childrenByParent, onUpsertWithChild
             </div>
             {sel.notes && <div className="ks-wd-notes">{sel.notes}</div>}
             <div>
-              <span className="ks-td-lbl">Examples · {selChildren.length}</span>
-              {selChildren.length === 0 && <div className="ks-wd-noex">No phrases or sentences yet. Add some with Edit{onAIExamples ? ', or let AI write them' : ''}.</div>}
-              {onAIExamples && needsExamples(sel, selChildren) && (
-                <button className="ks-btn-ghost ks-wd-aiex" onClick={() => onAIExamples(sel)} disabled={aiBusy}>{aiBusy ? 'Writing examples…' : 'Write examples with AI'}</button>
-              )}
+              <div className="ks-wd-exhead">
+                <span className="ks-td-lbl">Examples · {selChildren.length}</span>
+                {onAIExamples && needsExamples(sel, selChildren) && (
+                  <button className="ks-wd-aiex" onClick={() => onAIExamples(sel)} disabled={aiBusy} title="AI writes a phrase and two sentences with this word">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" /></svg>
+                    {aiBusy ? 'Writing…' : 'Add with AI'}
+                  </button>
+                )}
+              </div>
+              {selChildren.length === 0 && <div className="ks-wd-noex">No phrases or sentences yet. Add some with Edit{onAIExamples ? ', or with AI' : ''}.</div>}
               {selChildren.map(c => (
                 <div key={c.id} className="ks-wd-ex">
                   <div><div className="ks-kr ks-wd-ex-k">{c.hangul}</div><div className="ks-wd-ex-e">{c.meaning}</div></div>
