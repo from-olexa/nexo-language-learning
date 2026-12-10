@@ -111,7 +111,7 @@ export default function BrowseDS({ topLevel, childrenByParent, onUpsertWithChild
           {f.filtered.length === 0 && (
             <div className="ks-td-empty ks-wd-empty">
               {topLevel.length ? 'No words match your filters.' : <>
-                <Illustration name="idea" size={170} />
+                <Illustration name="idea" size={210} />
                 <div>No words yet. Add your first one, or add a unit from Library.</div>
                 {onAddStarter && <button className="ks-btn" onClick={onAddStarter}>Add a starter set of words</button>}
               </>}
