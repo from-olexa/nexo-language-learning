@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 
-// Words the AI found in the lyrics; everything is ticked, untick what you don't want, then Add.
+// Words the AI found in the lyrics. New ones are ticked; ones already in your Words list are marked and
+// left unticked (ticking one links it to the song instead of adding it twice).
 export default function ExtractVocabModal({ candidates, onAdd, onClose }) {
-  const [picked, setPicked] = useState(() => new Set(candidates.map((_, i) => i)));
+  const [picked, setPicked] = useState(() => new Set(candidates.map((c, i) => (c.existing ? -1 : i)).filter(i => i >= 0)));
+  const known = candidates.filter(c => c.existing).length;
   const toggle = (i) => setPicked(prev => { const next = new Set(prev); next.has(i) ? next.delete(i) : next.add(i); return next; });
 
   return (
@@ -13,7 +15,7 @@ export default function ExtractVocabModal({ candidates, onAdd, onClose }) {
           <p className="ks-sg-hint">No new words found. Everything in these lyrics is already in your list.</p>
         ) : (
           <>
-            <p className="ks-sg-hint">{candidates.length} found · {picked.size} selected</p>
+            <p className="ks-sg-hint">{candidates.length} found{known ? ` · ${known} already in your words` : ''} · {picked.size} selected</p>
             <div className="ks-sg-extract-list">
               {candidates.map((c, i) => (
                 <label key={i} className="ks-sg-extract-row">
@@ -21,6 +23,7 @@ export default function ExtractVocabModal({ candidates, onAdd, onClose }) {
                   <span className="ks-kr ks-sg-word-k">{c.hangul}</span>
                   <span className="ks-sg-word-m">{c.meaning}</span>
                   {c.part_of_speech && <span className="ks-sg-word-pos">{c.part_of_speech}</span>}
+                  {c.existing && <span className="ks-sg-known">In your words</span>}
                 </label>
               ))}
             </div>

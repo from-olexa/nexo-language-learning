@@ -241,6 +241,7 @@ export default function SongView({ song, onSave, onEdit, onBack, onDelete, onSav
     }
   };
 
+  const listed = useMemo(() => new Map(topLevel.map(w => [w.hangul.trim(), w])), [topLevel]); // your Words list by Korean
   const findWords = async () => {
     if (!apiKey) { setExtract(x => ({ ...x, error: 'Add an AI key in Settings → AI Settings to use this.' })); return; }
     const text = lines.filter(l => !l.isSection && l.korean).map(l => l.korean).join('\n');
@@ -248,18 +249,23 @@ export default function SongView({ song, onSave, onEdit, onBack, onDelete, onSav
     setExtract({ loading: true, error: '', open: false, candidates: [] });
     try {
       const vocab = await extractVocabFromLyrics(provider, apiKey, language, text);
+      // Words already linked to this song are left out; words already in your list are marked (c.existing).
       const have = new Set(words.map(w => w.hangul));
-      setExtract({ loading: false, error: '', open: true, candidates: vocab.filter(v => !have.has(v.hangul)) });
+      const list = (Array.isArray(vocab) ? vocab : []).filter(v => v?.hangul && !have.has(v.hangul.trim()));
+      setExtract({ loading: false, error: '', open: true, candidates: list.map(v => ({ ...v, existing: listed.get(v.hangul.trim()) || null })) });
     } catch (e) {
       setExtract({ loading: false, error: e.message || 'Could not find words', open: false, candidates: [] });
     }
   };
+  // New words become cards; a word already in your list is not duplicated, only linked to this song.
   const addFound = (picked) => {
-    const fresh = picked.map(c => createEntry({ type: 'word', hangul: c.hangul, meaning: c.meaning, part_of_speech: c.part_of_speech || '', formality: c.formality || '' }));
+    const fresh = picked.filter(c => !c.existing).map(c => createEntry({ type: 'word', hangul: c.hangul.trim(), meaning: c.meaning, part_of_speech: c.part_of_speech || '', formality: c.formality || '' }));
+    const linked = picked.filter(c => c.existing).map(c => c.existing);
     fresh.forEach(w => onSaveWord(w, []));
-    onSave({ ...song, progressLine: current, words: [...words, ...fresh.map(keepWord)] });
+    onSave({ ...song, progressLine: current, words: [...words, ...fresh.map(keepWord), ...linked.map(keepWord)] });
     setExtract(x => ({ ...x, open: false, candidates: [] }));
-    if (fresh.length) flash(`Added ${fresh.length} word${fresh.length === 1 ? '' : 's'}`, 'success');
+    const parts = [fresh.length && `added ${fresh.length} new`, linked.length && `linked ${linked.length} you already have`].filter(Boolean);
+    if (parts.length) flash(parts.join(' · ').replace(/^./, ch => ch.toUpperCase()), 'success');
   };
 
   return (
