@@ -3,3 +3,4 @@
   margin: -8px 0 0; padding: 8px 0 10px; background: var(--t-bg); }
 .ks-wd-sticky .ks-wd-filters { margin: 0; }
 @media (max-width: 860px) { .ks-wd-sticky { top: calc(64px + env(safe-area-inset-top, 0px)); } }
+.ks-wd-aiex { align-self: flex-start; margin-top: 8px; }

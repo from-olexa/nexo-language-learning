@@ -32,6 +32,17 @@ const RATES = [0.5, 0.75, 1];
 const readRate = () => { try { const r = Number(localStorage.getItem('nexo_song_rate')); return RATES.includes(r) ? r : 1; } catch { return 1; } };
 const writeRate = (r) => { try { localStorage.setItem('nexo_song_rate', String(r)); } catch { /* storage unavailable */ } };
 
+// YouTube player error codes (IFrame API onError) → what to tell the learner.
+const VIDEO_ERRORS = {
+  2: ['This link is broken', 'Check the YouTube link in Edit lyrics.'],
+  5: ['The video could not play', 'The browser could not play it. Try again, or open it on YouTube.'],
+  100: ['This video is gone', 'It was removed or made private. Link another upload in Edit lyrics.'],
+  // YouTube also answers 150 for a link that points to no video, so both causes are named.
+  101: ['YouTube won’t play it here', 'Usually the owner allows it only on YouTube, or the link is wrong. Link another upload (lyric video, audio) in Edit lyrics.'],
+  150: ['YouTube won’t play it here', 'Usually the owner allows it only on YouTube, or the link is wrong. Link another upload (lyric video, audio) in Edit lyrics.'],
+  153: ['YouTube refused to play it here', 'Try again, or open it on YouTube.'],
+};
+
 export default function SongView({ song, onSave, onEdit, onBack, onDelete, onSaveWord, flash, topLevel = [] }) {
   const { apiKey, provider } = useAISettings();
   const { language } = useLanguage();
@@ -45,6 +56,8 @@ export default function SongView({ song, onSave, onEdit, onBack, onDelete, onSav
   const [showTr, setShowTr] = useState(() => readPref('nexo_song_translations', true));
   const [follow, setFollow] = useState(() => readPref('nexo_song_follow', true));
   const [playerOpen, setPlayerOpen] = useState(false);
+  const [videoError, setVideoError] = useState(null); // YouTube error code, shown over the black player
+  const [playerKey, setPlayerKey] = useState(0);      // bumped by "Try again" to load the player afresh
   const [selection, setSelection] = useState('');
   const [wordModal, setWordModal] = useState(null); // { prefill } to add, { word } to edit
   const [extract, setExtract] = useState({ loading: false, error: '', open: false, candidates: [] });
@@ -274,10 +287,20 @@ export default function SongView({ song, onSave, onEdit, onBack, onDelete, onSav
 
       <section className="ks-card ks-sg-player" aria-label="Player">
         <div className={`ks-sg-video${playerOpen && ytId ? ' open' : ''}`}>
-          {playerOpen && ytId ? <SyncedYouTube ref={playerRef} videoId={ytId} onTime={onTime} onPlaying={onPlaying} rate={rate} /> : (
+          {playerOpen && ytId ? <SyncedYouTube key={playerKey} ref={playerRef} videoId={ytId} onTime={onTime} onPlaying={onPlaying} onError={setVideoError} rate={rate} /> : (
             <span className="ks-sg-thumb ks-wd-mesh m1 ks-dots">
               {ytId && <img src={`https://img.youtube.com/vi/${ytId}/mqdefault.jpg`} alt="" />}
             </span>
+          )}
+          {videoError !== null && (
+            <div className="ks-sg-verr" role="alert">
+              <b>{VIDEO_ERRORS[videoError]?.[0] || 'The video stopped'}</b>
+              <span>{VIDEO_ERRORS[videoError]?.[1] || 'YouTube could not play it here.'}</span>
+              <span className="ks-sg-verr-row">
+                <button onClick={() => { setVideoError(null); setPlayerKey(k => k + 1); }}>Try again</button>
+                <a href={`https://www.youtube.com/watch?v=${ytId}`} target="_blank" rel="noreferrer">Open on YouTube</a>
+              </span>
+            </div>
           )}
         </div>
         <div className="ks-sg-controls">

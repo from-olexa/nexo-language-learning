@@ -17,13 +17,14 @@ function loadApi() {
   return apiPromise;
 }
 
-// onTime(seconds) fires about four times a second while playing; onPlaying(bool) when play/pause changes.
+// onTime(seconds) fires about four times a second while playing; onPlaying(bool) when play/pause changes;
+// onError(code) when YouTube refuses or fails to play the video (otherwise the player just stays black).
 // rate: playback speed (1 = normal). getCurrentTime is in video time, so following the lyrics works at any speed.
-const SyncedYouTube = forwardRef(function SyncedYouTube({ videoId, onTime, onPlaying, autoplay = true, rate = 1 }, ref) {
+const SyncedYouTube = forwardRef(function SyncedYouTube({ videoId, onTime, onPlaying, onError, autoplay = true, rate = 1 }, ref) {
   const holder = useRef(null);
   const player = useRef(null);
-  const cb = useRef({ onTime, onPlaying, rate });
-  cb.current = { onTime, onPlaying, rate };
+  const cb = useRef({ onTime, onPlaying, onError, rate });
+  cb.current = { onTime, onPlaying, onError, rate };
 
   useImperativeHandle(ref, () => ({
     seekTo: (s) => { player.current?.seekTo?.(s, true); player.current?.playVideo?.(); },
@@ -42,6 +43,7 @@ const SyncedYouTube = forwardRef(function SyncedYouTube({ videoId, onTime, onPla
         playerVars: { autoplay: autoplay ? 1 : 0, playsinline: 1, rel: 0 },
         events: {
           onReady: (e) => e.target.setPlaybackRate(cb.current.rate),
+          onError: (e) => { clearInterval(timer); cb.current.onPlaying?.(false); cb.current.onError?.(e.data); },
           onStateChange: (e) => {
             const playing = e.data === YT.PlayerState.PLAYING;
             cb.current.onPlaying?.(playing);

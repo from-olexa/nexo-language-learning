@@ -6,6 +6,8 @@ import { uuid } from '../../lib/utils';
 import { FORMALITY_OPTIONS, POS_OPTIONS } from '../../constants';
 import { conjugate } from '../../lib/conjugate';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { useAISettings } from '../../hooks/useAISettings';
+import { generatePhrases, generateExamples } from '../../lib/ai';
 import '../../styles/ds-words-form.css';
 
 const STATUS_OPTIONS = ['new', 'learning', 'reviewing', 'mastered'];
@@ -43,6 +45,10 @@ function Chips({ options, value, onChange, clearable = true, label }) {
 // Children keep their SRS state when the word is edited (matched by their stored record).
 // `onSave(word, children, { another })`: `another` is true for "Save and add another" (add mode only);
 // the form then clears itself and stays open.
+const SparkIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" /><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" /></svg>
+);
+
 export default function WordForm({ existing, prefillHangul = '', entries = [], onSave, onCancel, headerExtra }) {
   // Callers pass { word, children }. Children are always read from the database, because
   // some callers (Songs) pass an empty list; trusting it would delete examples on save.
@@ -95,6 +101,28 @@ export default function WordForm({ existing, prefillHangul = '', entries = [], o
   const conjForms = generated.map(f => ({ ...f, form: conjEdits[f.key]?.form ?? f.form, off: !!conjEdits[f.key]?.off }));
   const showConj = canConjugate && generated.length > 0 && !hasSavedConj;
   const editConj = (key, patch) => setConjEdits(c => ({ ...c, [key]: { ...c[key], ...patch } }));
+
+  // AI enrich: fills in three phrases or two sentences for the word (shown only with an AI key).
+  const { apiKey, provider } = useAISettings();
+  const [aiBusy, setAiBusy] = useState(''); // 'phrase' | 'sentence' while waiting
+  const aiAdd = async (kind) => {
+    const hangul = form.hangul.trim();
+    if (!hangul) return setError('Add the Korean word first.');
+    setAiBusy(kind); setError('');
+    try {
+      const items = kind === 'phrase'
+        ? await generatePhrases(provider, apiKey, language, hangul, form.meaning.trim())
+        : await generateExamples(provider, apiKey, language, hangul, form.meaning.trim());
+      setRows(rs => {
+        const have = new Set(rs.map(r => r.hangul.trim()));
+        const fresh = (items || []).filter(i => i?.hangul && !have.has(i.hangul.trim()))
+          .map(i => ({ ...blankRow(), subtype: kind, hangul: i.hangul.trim(), meaning: (i.meaning || '').trim() }));
+        return [...rs.filter(r => r.hangul.trim() || r.meaning.trim()), ...fresh];
+      });
+    } catch (e) {
+      setError(`AI could not write ${kind === 'phrase' ? 'phrases' : 'sentences'}: ${e.message || 'try again'}`);
+    } finally { setAiBusy(''); }
+  };
 
   const updateRow = (key, patch) => setRows(rs => rs.map(r => (r.key === key ? { ...r, ...patch } : r)));
   const removeRow = (key) => setRows(rs => rs.filter(r => r.key !== key));
@@ -200,7 +228,13 @@ export default function WordForm({ existing, prefillHangul = '', entries = [], o
             <button type="button" className="ks-wf-close small" onClick={() => removeRow(r.key)} aria-label="Remove this phrase"><CloseIcon /></button>
           </div>
         ))}
-        <button type="button" className="ks-wf-add" onClick={() => setRows(rs => [...rs, blankRow()])}><PlusIcon /> Add a phrase</button>
+        <div className="ks-wf-addrow">
+          <button type="button" className="ks-wf-add" onClick={() => setRows(rs => [...rs, blankRow()])}><PlusIcon /> Add a phrase</button>
+          {apiKey && <>
+            <button type="button" className="ks-wf-add ai" onClick={() => aiAdd('phrase')} disabled={!!aiBusy || !form.hangul.trim()}><SparkIcon /> {aiBusy === 'phrase' ? 'Writing…' : 'AI phrases'}</button>
+            <button type="button" className="ks-wf-add ai" onClick={() => aiAdd('sentence')} disabled={!!aiBusy || !form.hangul.trim()}><SparkIcon /> {aiBusy === 'sentence' ? 'Writing…' : 'AI sentences'}</button>
+          </>}
+        </div>
       </div>
 
       {showConj && (

@@ -58,7 +58,29 @@ async function callGemini(apiKey, system, user, maxTokens = 1024) {
 }
 
 // ── Groq ───────────────────────────────────────────────────────────────────
-async function callGroq(apiKey, system, user, maxTokens = 1024) {
+// Groq retires models often, so the model is not fixed: the key's model list is asked once and the
+// first available one from this list (good at following JSON instructions) is used.
+const GROQ_PREFERRED = ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'moonshotai/kimi-k2', 'meta-llama/llama-4-maverick', 'qwen/qwen3-32b', 'meta-llama/llama-4-scout', 'openai/gpt-oss-20b', 'llama-3.1-8b-instant'];
+const NOT_CHAT = /whisper|guard|tts|playai|orpheus|compound|prompt-guard|distil/i;
+const groqModel = new Map(); // api key → model id
+const groqRefused = new Set(); // model ids a request was refused for (retired or not open to this key)
+
+async function pickGroqModel(apiKey) {
+  if (groqModel.has(apiKey)) return groqModel.get(apiKey);
+  const res = await fetchWithTimeout('https://api.groq.com/openai/v1/models', { headers: { authorization: `Bearer ${apiKey}` } }, 15000);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err?.error?.message || `Groq API error ${res.status}`);
+  }
+  const ids = ((await res.json()).data || []).filter(m => m.active !== false).map(m => m.id).filter(id => !NOT_CHAT.test(id) && !groqRefused.has(id));
+  const model = GROQ_PREFERRED.map(p => ids.find(id => id === p || id.startsWith(p))).find(Boolean) || ids[0];
+  if (!model) throw new Error('Groq has no chat model available for this key.');
+  groqModel.set(apiKey, model);
+  return model;
+}
+
+async function callGroq(apiKey, system, user, maxTokens = 1024, retried = false) {
+  const model = await pickGroqModel(apiKey);
   const res = await fetchWithTimeout('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: {
@@ -66,7 +88,7 @@ async function callGroq(apiKey, system, user, maxTokens = 1024) {
       'authorization': `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model: 'llama-3.3-70b-versatile',
+      model,
       max_tokens: maxTokens,
       messages: [
         { role: 'system', content: system },
@@ -76,7 +98,14 @@ async function callGroq(apiKey, system, user, maxTokens = 1024) {
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err?.error?.message || `Groq API error ${res.status}`);
+    const msg = err?.error?.message || `Groq API error ${res.status}`;
+    // The chosen model is retired or not open to this key: pick another from the list, once.
+    if (!retried && /model/i.test(msg) && /(not exist|decommission|not found|no longer)/i.test(msg)) {
+      groqModel.delete(apiKey);
+      groqRefused.add(model);
+      return callGroq(apiKey, system, user, maxTokens, true);
+    }
+    throw new Error(msg);
   }
   return (await res.json()).choices[0].message.content;
 }
@@ -143,6 +172,33 @@ Return a JSON array: [{"hangul":"...","meaning":"...","part_of_speech":"...","fo
       2048
     );
     results.push(...JSON.parse(stripFences(raw)));
+  }
+  return results;
+}
+
+// Example phrases and sentences for many words at once (Words → "AI examples", Library → "Add with AI examples").
+// words: [{ hangul, meaning }]. Returns [{ hangul, phrases: [{hangul, meaning}], sentences: [{hangul, meaning}] }],
+// in chunks so one long list doesn't hit the output limit.
+export async function generateExamplesBatch(provider, apiKey, language, words, { onChunk } = {}) {
+  const CHUNK = 8;
+  const results = [];
+  for (let i = 0; i < words.length; i += CHUNK) {
+    const chunk = words.slice(i, i + CHUNK).map(w => ({ word: w.hangul, meaning: w.meaning }));
+    const raw = await callAI(
+      provider, apiKey,
+      `You are a ${language} language teacher writing flashcards for a beginner. Return JSON only, no markdown fences, no explanation.`,
+      `For each word give 1 short common phrase or collocation (2-4 words) and 2 short natural example sentences that use the word.
+Keep them simple: everyday situations, very common vocabulary, the polite style a beginner textbook uses. Each with an English meaning.
+Words: ${JSON.stringify(chunk)}
+Return a JSON array in the same order: [{"word":"...","phrases":[{"hangul":"...","meaning":"..."}],"sentences":[{"hangul":"...","meaning":"..."},{"hangul":"...","meaning":"..."}]}]`,
+      3000
+    );
+    const list = JSON.parse(stripFences(raw));
+    chunk.forEach((w, k) => {
+      const r = list.find(x => x.word === w.word) || list[k] || {};
+      results.push({ hangul: w.word, phrases: r.phrases || [], sentences: r.sentences || [] });
+    });
+    onChunk?.(Math.min(i + CHUNK, words.length), words.length);
   }
   return results;
 }

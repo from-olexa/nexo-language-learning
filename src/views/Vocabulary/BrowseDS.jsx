@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { needsExamples } from '../../lib/aiExamples';
 import SpeakButton from '../../components/SpeakButton';
 import { FORMALITY_OPTIONS, FORMALITY_SHORT, POS_OPTIONS } from '../../constants';
 import { todayKey, dayKey } from '../../lib/utils';
@@ -33,7 +34,7 @@ function nextLabel(e) {
 }
 
 
-export default function BrowseDS({ topLevel, childrenByParent, onUpsertWithChildren, onDelete, flash, onPractise, onAddStarter }) {
+export default function BrowseDS({ topLevel, childrenByParent, onUpsertWithChildren, onDelete, flash, onPractise, onAddStarter, onAIExamples, aiBusy }) {
   const f = useWordFilters(topLevel, childrenByParent);
   const [selectedId, setSelectedId] = useState(null);
   const [panelOpen, setPanelOpen] = useState(() => { try { return localStorage.getItem('nexo_words_panel') !== 'hidden'; } catch { return true; } });
@@ -157,7 +158,10 @@ export default function BrowseDS({ topLevel, childrenByParent, onUpsertWithChild
             {sel.notes && <div className="ks-wd-notes">{sel.notes}</div>}
             <div>
               <span className="ks-td-lbl">Examples · {selChildren.length}</span>
-              {selChildren.length === 0 && <div className="ks-wd-noex">No phrases or sentences yet. Add some with Edit.</div>}
+              {selChildren.length === 0 && <div className="ks-wd-noex">No phrases or sentences yet. Add some with Edit{onAIExamples ? ', or let AI write them' : ''}.</div>}
+              {onAIExamples && needsExamples(sel, selChildren) && (
+                <button className="ks-btn-ghost ks-wd-aiex" onClick={() => onAIExamples(sel)} disabled={aiBusy}>{aiBusy ? 'Writing examples…' : 'Write examples with AI'}</button>
+              )}
               {selChildren.map(c => (
                 <div key={c.id} className="ks-wd-ex">
                   <div><div className="ks-kr ks-wd-ex-k">{c.hangul}</div><div className="ks-wd-ex-e">{c.meaning}</div></div>

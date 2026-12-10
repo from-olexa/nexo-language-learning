@@ -5,6 +5,8 @@ import BulkPaste from './BulkPaste';
 import { AddWordModal } from './WordModals';
 import { buildStarterData } from '../../lib/starter-data';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { useAISettings } from '../../hooks/useAISettings';
+import { writeAIExamples, needsExamples, summarize } from '../../lib/aiExamples';
 
 // Words: the word list with "Add word" as a dialog over it and "Import" as its own page.
 export default function Vocabulary({ entries, onAdd, onAddMany, onUpdate, onDelete, onUpsertWithChildren, flash, onPractise, startAdding = false }) {
@@ -33,6 +35,22 @@ export default function Vocabulary({ entries, onAdd, onAddMany, onUpdate, onDele
     flash(`Added ${items.filter(e => e.type === 'word').length} starter words`, 'success');
   } : undefined;
 
+  // "AI examples": one phrase and two sentences for every word that has fewer than two examples.
+  const { apiKey, provider } = useAISettings();
+  const [aiRun, setAiRun] = useState(null); // { done, total } while writing
+  const lacking = useMemo(() => topLevel.filter(w => needsExamples(w, childrenByParent[w.id])), [topLevel, childrenByParent]);
+  const addAIExamples = async (words = lacking) => {
+    if (!words.length || aiRun) return;
+    setAiRun({ done: 0, total: words.length });
+    try {
+      const cards = await writeAIExamples({ provider, apiKey, language, words, childrenOf: id => childrenByParent[id], onProgress: (done, total) => setAiRun({ done, total }) });
+      if (cards.length) await onAddMany(cards);
+      flash(cards.length ? summarize(cards) : 'AI wrote nothing new', cards.length ? 'success' : 'default');
+    } catch (e) {
+      flash(`AI examples failed: ${e.message || 'try again'}`, 'error');
+    } finally { setAiRun(null); }
+  };
+
   if (importing) {
     return (
       <>
@@ -48,11 +66,18 @@ export default function Vocabulary({ entries, onAdd, onAddMany, onUpdate, onDele
         title="Words"
         subtitle={subtitle}
         right={<>
+          {apiKey && lacking.length > 0 && (
+            <button className="ks-btn-ghost" onClick={() => addAIExamples()} disabled={!!aiRun}
+              title={`AI writes a phrase and two sentences for each of the ${lacking.length} words with fewer than two examples`}>
+              {aiRun ? `Writing examples… ${aiRun.done}/${aiRun.total}` : `AI examples for ${lacking.length} ${lacking.length === 1 ? 'word' : 'words'}`}
+            </button>
+          )}
           <button className="ks-btn-ghost" onClick={() => setImporting(true)}>Import</button>
           <button className="ks-btn" onClick={() => setAdding(true)}>Add word</button>
         </>}
       />
-      <BrowseDS topLevel={topLevel} childrenByParent={childrenByParent} onUpsertWithChildren={onUpsertWithChildren} onDelete={onDelete} flash={flash} onPractise={onPractise} onAddStarter={onAddStarter} />
+      <BrowseDS topLevel={topLevel} childrenByParent={childrenByParent} onUpsertWithChildren={onUpsertWithChildren} onDelete={onDelete} flash={flash} onPractise={onPractise} onAddStarter={onAddStarter}
+        onAIExamples={apiKey ? (w) => addAIExamples([w]) : undefined} aiBusy={!!aiRun} />
       {adding && (
         <AddWordModal
           topLevel={topLevel}

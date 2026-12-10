@@ -7,6 +7,9 @@ import { useGrammar } from '../../hooks/useGrammar';
 import Exercise from './Exercise';
 import WritingTask from './WritingTask';
 import { buildWordCards, findParentWord, sourceInfo } from './cards';
+import { useAISettings } from '../../hooks/useAISettings';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { writeAIExamples, needsExamples, summarize } from '../../lib/aiExamples';
 
 const TABS = [
   { id: 'words', label: 'Vocabulary' },
@@ -80,10 +83,29 @@ export default function BookUnit({ book, unit, entries, onAddMany, flash, onBack
 
   // Adds word cards for the given vocabulary items, skipping any already in the flashcards. Each new word
   // gets the unit's sentences that use it as child cards.
-  const addWords = async (items) => {
+  // With ai: true, words that got fewer than two of the book's sentences also get AI-written examples.
+  const { apiKey, provider } = useAISettings();
+  const { language } = useLanguage();
+  const [aiRun, setAiRun] = useState(null); // { done, total } while AI writes examples
+  const addWords = async (items, { ai = false } = {}) => {
     const fresh = [...new Map(items.filter(w => !known.has(w.ko.trim())).map(w => [w.ko.trim(), w])).values()];
     const cards = fresh.length ? buildWordCards(fresh, sentences, known, book, unit) : [];
     if (cards.length) await onAddMany(cards);
+    if (ai && cards.length) {
+      const kidsOf = (id) => cards.filter(c => c.parent_id === id);
+      const lacking = cards.filter(c => c.type === 'word' && needsExamples(c, kidsOf(c.id)));
+      if (lacking.length) {
+        setAiRun({ done: 0, total: lacking.length });
+        try {
+          const extra = await writeAIExamples({ provider, apiKey, language, words: lacking, childrenOf: kidsOf, onProgress: (done, total) => setAiRun({ done, total }) });
+          if (extra.length) await onAddMany(extra);
+          flash(`Added ${fresh.length} ${fresh.length === 1 ? 'word' : 'words'} · ${summarize(extra).replace(/^Added /, 'AI wrote ')}`, 'success');
+        } catch (e) {
+          flash(`Added ${fresh.length} words, but AI examples failed: ${e.message || 'try again'}. Use "AI examples" in Words.`, 'error');
+        } finally { setAiRun(null); setSelected(new Set()); }
+        return;
+      }
+    }
     const skipped = items.length - fresh.length, kids = cards.length - fresh.length;
     flash(fresh.length
       ? `Added ${fresh.length} ${fresh.length === 1 ? 'word' : 'words'}${kids ? ` with ${kids} example ${kids === 1 ? 'sentence' : 'sentences'}` : ''}${skipped ? ` · ${skipped} already there` : ''}`
@@ -231,9 +253,15 @@ export default function BookUnit({ book, unit, entries, onAddMany, flash, onBack
       {tab === 'words' && (
         <>
           <div className="ks-lib-toolbar">
-            <button className="ks-btn" disabled={!missing.length} onClick={() => addWords(missing)}>
+            <button className="ks-btn" disabled={!missing.length || !!aiRun} onClick={() => addWords(missing)}>
               {missing.length ? `Add all ${missing.length} unit words to flashcards` : 'All unit words are in flashcards'}
             </button>
+            {apiKey && missing.length > 0 && (
+              <button className="ks-btn-ghost" disabled={!!aiRun} onClick={() => addWords(missing, { ai: true })}
+                title="Adds the words with the book's sentences; AI writes a phrase and two sentences for words that have too few">
+                {aiRun ? `Writing examples… ${aiRun.done}/${aiRun.total}` : 'Add with AI examples'}
+              </button>
+            )}
             {missingSentences.length > 0 && (
               <button className="ks-btn-ghost" onClick={() => addSentences(missingSentences)}>Add all {missingSentences.length} sentences</button>
             )}
