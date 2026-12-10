@@ -37,6 +37,14 @@ function fetchWithTimeout(url, opts, ms = 45000) {
     .finally(() => clearTimeout(timer));
 }
 
+// Reads a provider's JSON reply. An empty or broken body (a dropped connection) becomes a clear error
+// that names who sent it, instead of the browser's "Unexpected end of JSON input".
+async function readReply(res, who) {
+  const text = await res.text();
+  if (!text.trim()) { const e = new Error(`${who} sent an empty answer. Try again.`); e.empty = true; throw e; }
+  try { return JSON.parse(text); } catch { const e = new Error(`${who} sent a broken answer. Try again.`); e.empty = true; throw e; }
+}
+
 // ── Anthropic ──────────────────────────────────────────────────────────────
 async function callAnthropic(apiKey, system, user, maxTokens = 1024) {
   const res = await fetchWithTimeout('https://api.anthropic.com/v1/messages', {
@@ -58,7 +66,9 @@ async function callAnthropic(apiKey, system, user, maxTokens = 1024) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err?.error?.message || `Anthropic API error ${res.status}`);
   }
-  return (await res.json()).content[0].text;
+  const text = (await readReply(res, 'Claude')).content?.[0]?.text;
+  if (!text) throw new Error('Claude returned an empty answer. Try again.');
+  return text;
 }
 
 // ── Google Gemini ──────────────────────────────────────────────────────────
@@ -84,9 +94,17 @@ async function geminiOnce(apiKey, model, system, user, maxTokens, thinking) {
     e.status = res.status;
     throw e;
   }
-  const data = await res.json();
+  const data = await readReply(res, `Gemini (${model})`);
   const text = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('');
-  if (!text) throw new Error('Gemini returned an empty answer. Try again.');
+  if (!text) {
+    // Gemini stops on song lyrics it thinks are copyrighted (RECITATION) or on its safety rules.
+    const why = data.candidates?.[0]?.finishReason || data.promptFeedback?.blockReason;
+    const e = new Error(why === 'RECITATION' ? 'Gemini refused: it treats these lyrics as copyrighted text. Try Groq or Claude in Settings.'
+      : why === 'SAFETY' || why === 'PROHIBITED_CONTENT' ? 'Gemini refused this text under its safety rules. Try Groq or Claude in Settings.'
+      : `Gemini (${model}) returned an empty answer. Try again.`);
+    e.empty = !why || why === 'MAX_TOKENS' || why === 'OTHER';
+    throw e;
+  }
   return text;
 }
 
@@ -108,7 +126,7 @@ async function callGemini(apiKey, system, user, maxTokens = 1024) {
     } catch (e) {
       lastErr = e;
       // Worth another model: timeouts, busy or missing models, a model's own quota. A bad key or request is not.
-      const retry = e.message === 'AI request timed out' || !e.status || e.status === 404 || e.status === 429 || e.status >= 500;
+      const retry = e.empty || e.message === 'AI request timed out' || !e.status || e.status === 404 || e.status === 429 || e.status >= 500;
       if (!retry) throw e;
     }
   }
@@ -118,7 +136,11 @@ async function callGemini(apiKey, system, user, maxTokens = 1024) {
 // ── Groq ───────────────────────────────────────────────────────────────────
 // Groq retires models often, so the model is not fixed: the key's model list is asked once and the
 // first available one from this list (good at following JSON instructions) is used.
-const GROQ_PREFERRED = ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'moonshotai/kimi-k2', 'meta-llama/llama-4-maverick', 'qwen/qwen3-32b', 'meta-llama/llama-4-scout', 'openai/gpt-oss-20b', 'llama-3.1-8b-instant'];
+// Plain models first: reasoning models (gpt-oss, qwen3) spend the output budget on hidden thinking.
+const GROQ_PREFERRED = ['llama-3.3-70b-versatile', 'moonshotai/kimi-k2', 'meta-llama/llama-4-maverick', 'meta-llama/llama-4-scout', 'openai/gpt-oss-120b', 'qwen/qwen3-32b', 'openai/gpt-oss-20b', 'llama-3.1-8b-instant'];
+// Reasoning models: as little thinking as they allow, and extra room so the answer itself still fits.
+const groqReasoning = (model) => (/gpt-oss/.test(model) ? { reasoning_effort: 'low', include_reasoning: false }
+  : /qwen3/.test(model) ? { reasoning_effort: 'none' } : null);
 const NOT_CHAT = /whisper|guard|tts|playai|orpheus|compound|prompt-guard|distil/i;
 const groqModel = new Map(); // api key → model id
 const groqRefused = new Set(); // model ids a request was refused for (retired or not open to this key)
@@ -147,7 +169,8 @@ async function callGroq(apiKey, system, user, maxTokens = 1024, retried = false)
     },
     body: JSON.stringify({
       model,
-      max_tokens: maxTokens,
+      max_tokens: groqReasoning(model) ? maxTokens + 4096 : maxTokens,
+      ...groqReasoning(model),
       messages: [
         { role: 'system', content: system },
         { role: 'user', content: user },
@@ -165,7 +188,13 @@ async function callGroq(apiKey, system, user, maxTokens = 1024, retried = false)
     }
     throw new Error(msg);
   }
-  return (await res.json()).choices[0].message.content;
+  const text = (await readReply(res, `Groq (${model})`).catch(e => { if (!retried) return null; throw e; }))?.choices?.[0]?.message?.content;
+  if (!text) {
+    // An empty answer (often a reasoning model that ran out of room): try another model, once.
+    if (!retried) { groqModel.delete(apiKey); groqRefused.add(model); return callGroq(apiKey, system, user, maxTokens, true); }
+    throw new Error(`Groq (${model}) returned an empty answer. Try again, or switch to Gemini in Settings.`);
+  }
+  return text;
 }
 
 // ── Router ─────────────────────────────────────────────────────────────────
