@@ -67,6 +67,13 @@ export function useMeta() {
     await db.meta.put({ key: 'font', value: val });
   }, []);
 
+  // Highlight colour for themes that take one (ACCENTS in src/lib/themes.js).
+  const accentRow = useLiveQuery(() => db.meta.get('accent'), []);
+  const accent = accentRow?.value || null;
+  const setAccent = useCallback(async (val) => {
+    await db.meta.put({ key: 'accent', value: val });
+  }, []);
+
   // The name the app greets you with; empty means "use the first name from the Google account".
   const displayNameRow = useLiveQuery(() => db.meta.get('display_name'), []);
   const displayName = displayNameRow?.value || '';
@@ -74,5 +81,5 @@ export function useMeta() {
     await db.meta.put({ key: 'display_name', value: String(val).trim() });
   }, []);
 
-  return { meta, markActivity, autoplayAudio, setAutoplayAudio, language, tts_voice, langCode, setLanguageConfig, newPerDay, setNewPerDay, darkMode, setDarkMode, theme, setTheme, font, setFont, displayName, setDisplayName };
+  return { meta, markActivity, autoplayAudio, setAutoplayAudio, language, tts_voice, langCode, setLanguageConfig, newPerDay, setNewPerDay, darkMode, setDarkMode, theme, setTheme, font, setFont, accent, setAccent, displayName, setDisplayName };
 }

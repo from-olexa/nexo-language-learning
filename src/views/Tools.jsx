@@ -3,7 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import PageHeader from '../components/PageHeader';
 import '../styles/ds-settings.css';
 import { todayKey } from '../lib/utils';
-import { THEMES, FONTS, resolveTheme } from '../lib/themes';
+import { THEMES, FONTS, ACCENTS, resolveTheme } from '../lib/themes';
 import { toCSV, parseCSV, downloadFile } from '../lib/parsers';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useMeta } from '../hooks/useMeta';
@@ -35,7 +35,7 @@ const LABEL_STYLES = {
   sentence: { background: 'var(--accent-soft)', color: 'var(--accent-text)', border: '1px solid var(--accent-deep)' },
 };
 
-export default function Tools({ entries, onAddMany, flash, clearAll, onSaveLanguageConfig, theme, onSetTheme, font, onSetFont, displayName, onSetDisplayName }) {
+export default function Tools({ entries, onAddMany, flash, clearAll, onSaveLanguageConfig, theme, onSetTheme, font, onSetFont, accent, onSetAccent, displayName, onSetDisplayName }) {
   const [csvText, setCsvText] = useState('');
   const [selectedFile, setSelectedFile] = useState(null);
   const [confirmWipe, setConfirmWipe] = useState(false);
@@ -177,7 +177,7 @@ export default function Tools({ entries, onAddMany, flash, clearAll, onSaveLangu
         <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>Colours</div>
         <p style={{ color: 'var(--text-2)', fontSize: 13, marginBottom: 16, marginTop: 0 }}>The palette and photo of the app. Combine it with any fonts below. Saved to your account.</p>
         <div className="ks-theme-grid" role="radiogroup" aria-label="Colours">
-          {Object.entries(THEMES).map(([id, t]) => (
+          {Object.keys(THEMES).map(id => [id, resolveTheme(id, null, accent)]).map(([id, t]) => (
             <button key={id} role="radio" aria-checked={theme === id} className={`ks-theme-opt${theme === id ? ' on' : ''}`} onClick={() => onSetTheme(id)}>
               <span className="ks-theme-swatch" style={{ background: t.bg }} aria-hidden="true">
                 <span className="side" style={{ background: t.side, borderRight: `1px solid ${t.line}` }} />
@@ -191,6 +191,21 @@ export default function Tools({ entries, onAddMany, flash, clearAll, onSaveLangu
             </button>
           ))}
         </div>
+        {THEMES[theme]?.accents && (
+          <div className="ks-accent">
+            <div className="ks-accent-hd"><b>Accent</b><span>The highlight colour of {THEMES[theme].name}: menu, main buttons, streak and tags.</span></div>
+            <div className="ks-accent-row" role="radiogroup" aria-label="Accent colour">
+              {Object.entries(ACCENTS).map(([id, a]) => (
+                <button key={id} role="radio" aria-checked={accent === id} className={`ks-accent-opt${accent === id ? ' on' : ''}`} onClick={() => onSetAccent(id)}>
+                  <span className="dot" style={{ background: a.accent }} aria-hidden="true">
+                    {accent === id && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><polyline points="5 12.5 10 17 19 7" /></svg>}
+                  </span>
+                  {a.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="ks-card" style={{ padding: 24, marginBottom: 14 }}>
@@ -198,7 +213,7 @@ export default function Tools({ entries, onAddMany, flash, clearAll, onSaveLangu
         <p style={{ color: 'var(--text-2)', fontSize: 13, marginBottom: 16, marginTop: 0 }}>Headings and text. Korean always uses Noto Sans KR.</p>
         <div className="ks-font-grid" role="radiogroup" aria-label="Fonts">
           {Object.entries(FONTS).map(([id, f]) => {
-            const r = resolveTheme(theme, id);
+            const r = resolveTheme(theme, id, accent);
             return (
               <button key={id} role="radio" aria-checked={font === id} className={`ks-theme-opt ks-font-opt${font === id ? ' on' : ''}`} onClick={() => onSetFont(id)}>
                 <span className="ks-font-sample" aria-hidden="true">

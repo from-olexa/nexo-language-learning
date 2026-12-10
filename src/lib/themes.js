@@ -55,9 +55,42 @@ export const THEMES = {
     fontDisplay: "'Manrope', sans-serif", displayWeight: 600, fontBody: "'Manrope', sans-serif",
     rL: '20px', rM: '14px', rBtn: '12px', cardBorder: '#E4E7EB',
   },
+  studio: {
+    name: 'Studio', description: 'Warm grey, a black main card, your accent colour',
+    bg: '#F1F1EE', surface: '#FFFFFF', surface2: '#F4F4F1', ink: '#121214', ink2: '#3C3C43', muted: '#62626A', line: '#EBEBE7',
+    primary: '#121214', onPrimary: '#FFFFFF',
+    tint2: '#F4F4F1', tint2Ink: '#3C3C43',
+    data: '#8C8C94', dataHi: '#121214', danger: '#B42A42', dangerSoft: '#FDECEF', good: '#2F7A3E', goodSoft: '#E4F2E2',
+    hero: '#121214', heroInk: '#FFFFFF', heroMuted: 'rgba(255,255,255,.74)', heroPanel: 'transparent', onHeroBtn: '#121214',
+    meshB: '#F1F1EE', meshC: '#FFFFFF',
+    side: '#121214', sideInk: 'rgba(255,255,255,.78)', sideMuted: 'rgba(255,255,255,.6)', onSideActive: '#121214',
+    fontDisplay: "'Onest', sans-serif", displayWeight: 600, fontBody: "'Onest', sans-serif",
+    rL: '24px', rM: '18px', rBtn: '999px', cardBorder: 'transparent',
+    accents: true, // the highlight colour comes from ACCENTS (Settings → Accent)
+  },
 };
 
 export const DEFAULT_THEME = 'sage';
+
+// Accent colours for themes with `accents: true`. One pastel drives every highlight: the active menu item,
+// the main button on the dark hero, the streak tile, tags and the gradients. Dark ink reads on all of them.
+export const ACCENTS = {
+  lavender: { name: 'Lavender', accent: '#E3C9FF', soft: '#F4EAFF', ink: '#5B2E91', mesh: '#EFE3FF' },
+  lime: { name: 'Lime', accent: '#D4EE7C', soft: '#F0F8D2', ink: '#475A0B', mesh: '#EAF5C4' },
+  sky: { name: 'Sky', accent: '#BCDDFB', soft: '#E7F2FD', ink: '#1F4F7A', mesh: '#DCEBFA' },
+  coral: { name: 'Coral', accent: '#FFC2AB', soft: '#FFEDE5', ink: '#8A3517', mesh: '#FFE1D6' },
+  butter: { name: 'Butter', accent: '#F7DC72', soft: '#FFF6D3', ink: '#665209', mesh: '#FCEDB4' },
+  mint: { name: 'Mint', accent: '#AEE5CC', soft: '#E2F5EC', ink: '#1D5C43', mesh: '#D2F0E2' },
+};
+export const DEFAULT_ACCENT = 'lavender';
+
+const withAccent = (t, accentId) => {
+  const a = ACCENTS[accentId] || ACCENTS[DEFAULT_ACCENT];
+  return {
+    ...t, tint1: a.soft, tint1Ink: a.ink, bar2: a.accent, heroBtn: a.accent, illus: a.accent,
+    meshA: a.accent, meshBase: a.mesh, sideActive: a.accent,
+  };
+};
 
 // Font pairs, chosen separately from the colours. 'theme' keeps the pair that comes with the colour theme.
 export const FONTS = {
@@ -71,17 +104,18 @@ export const FONTS = {
 };
 export const DEFAULT_FONT = 'theme';
 
-// Colours of one theme with the fonts of the chosen pair.
-export function resolveTheme(themeId, fontId) {
-  const t = THEMES[themeId] || THEMES[DEFAULT_THEME];
+// Colours of one theme (with its accent, when it takes one) and the fonts of the chosen pair.
+export function resolveTheme(themeId, fontId, accentId) {
+  let t = THEMES[themeId] || THEMES[DEFAULT_THEME];
+  if (t.accents) t = withAccent(t, accentId);
   const f = FONTS[fontId];
   return f && f.fontBody ? { ...t, fontDisplay: f.fontDisplay, displayWeight: f.displayWeight, fontBody: f.fontBody } : t;
 }
 
 // The theme as inline CSS variables for the app root: { '--t-bg': '#F1F2EC', '--t-tint1-ink': … }.
-export function themeVars(id, fontId) {
-  const t = resolveTheme(id, fontId);
+export function themeVars(id, fontId, accentId) {
+  const t = resolveTheme(id, fontId, accentId);
   return Object.fromEntries(Object.entries(t)
-    .filter(([k]) => k !== 'name' && k !== 'description')
+    .filter(([k]) => k !== 'name' && k !== 'description' && k !== 'accents')
     .map(([k, v]) => [`--t-${k.replace(/[A-Z]/g, m => '-' + m.toLowerCase())}`, String(v)]));
 }

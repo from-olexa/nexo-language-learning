@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import SpeakButton from '../components/SpeakButton';
 import StudyMore from '../components/StudyMore';
 import Illustration from '../components/Illustration';
@@ -7,9 +7,9 @@ import { computeStreak, todayKey, dayKey } from '../lib/utils';
 import { useMeta } from '../hooks/useMeta';
 import { useAuth } from '../contexts/AuthContext';
 
-// Today (layout A): heading, session hero with a card stack, Up next + This week (with word progress),
-// and a "Your day" column (streak, phrase of the day, weak words) whose cards line up with the hero.
-// On a desktop screen everything fits without scrolling; lists show as many rows as there is room for.
+// Today (layout B): everything as tiles on one board. The session hero with its card stack, streak,
+// weak words and the phrase of the day on top; Up next as word tiles and This week (chart + word progress) below.
+// On a desktop screen everything fits without scrolling.
 const SECONDS_PER_CARD = 20;
 const DAY = 86400000;
 
@@ -33,7 +33,6 @@ const Icon = ({ d, size = 18 }) => (
 );
 const FLAME = <path d="M12 2c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.5 1.5 1.5 2.5 3 2.5-1-2.5-1-5.5 0-8z" />;
 const ARROW = <><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></>;
-const PANEL = <><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M15 4v16" /></>;
 
 // Morning 5–11, afternoon 12–17, evening from 18 until the early hours.
 function greeting() {
@@ -54,8 +53,6 @@ function phraseOfTheDay(entries) {
 export default function Today({ entries, meta, setView, onLaunch, displayName, onAddWords }) {
   const { newPerDay } = useMeta();
   const { user } = useAuth();
-  const [panelOpen, setPanelOpen] = useState(() => { try { return localStorage.getItem('nexo_today_panel') !== 'hidden'; } catch { return true; } });
-  const togglePanel = () => setPanelOpen(o => { try { localStorage.setItem('nexo_today_panel', o ? 'hidden' : ''); } catch { /* storage unavailable */ } return !o; });
 
   const today = todayKey();
   const dueQueue = useMemo(() => buildDueQueue(entries, newPerDay), [entries, newPerDay]);
@@ -96,16 +93,14 @@ export default function Today({ entries, meta, setView, onLaunch, displayName, o
         <span>{dueQueue.length ? `${dueQueue.length} ${dueQueue.length === 1 ? 'card is' : 'cards are'} ready for today.` : words.length ? 'All done for today.' : 'Let’s add your first words.'}</span>
       </h1>
       <div className="ks-td-util">
-        {streak > 0 && !panelOpen && <span className="ks-td-chip"><span className="ks-td-flame"><Icon d={FLAME} size={16} /></span>{streak} {streak === 1 ? 'day' : 'days'}</span>}
         <button className="ks-btn-ghost" onClick={onAddWords}>Add words</button>
-        {!panelOpen && <button className="ks-td-rb" onClick={togglePanel} aria-label="Show your day panel" title="Show your day panel"><Icon d={PANEL} /></button>}
       </div>
     </header>
   );
 
   if (!words.length) {
     return (
-      <div className="ks-td no-panel">
+      <div className="ks-td empty">
         {head}
         <section className="ks-td-hero ks-dots">
           <div className="ks-td-hp">
@@ -122,122 +117,128 @@ export default function Today({ entries, meta, setView, onLaunch, displayName, o
     );
   }
 
+  const weekAvg = weekTotal / 7;
+  const activeDays = week.filter(d => d.active || d.n > 0).length;
+  const learnedPct = words.length ? Math.round(byStatus.mastered / words.length * 100) : 0;
+  const tiles = dueQueue.slice(0, 4);
+
   return (
-    <div className={`ks-td${panelOpen ? '' : ' no-panel'}`}>
+    <div className="ks-td">
       {head}
-      {panelOpen && (
-        <div className="ks-td-phead">
-          <h3>Your day</h3>
-          <button className="ks-td-rb" onClick={togglePanel} aria-label="Hide panel" title="Hide panel"><Icon d={PANEL} /></button>
-        </div>
-      )}
-
-      <section className="ks-td-hero ks-dots">
-        <div className="ks-td-hp">
-          <span className="ks-td-lbl">Today’s session · {dateStr}</span>
-          {dueQueue.length ? (
-            <>
-              <div className="ks-td-big">{dueQueue.length} {dueQueue.length === 1 ? 'card' : 'cards'}</div>
-              <div className="ks-td-ds">About {minutes} {minutes === 1 ? 'minute' : 'minutes'}. Reviews first, then new words.</div>
-              <div className="ks-td-comp" aria-hidden="true">
-                {reviewCount > 0 && <i style={{ flex: reviewCount, background: 'var(--t-hero-ink)' }} />}
-                {newCount > 0 && <i style={{ flex: newCount, background: 'var(--t-bar2)' }} />}
-              </div>
-              <div className="ks-td-leg">
-                <span><i style={{ background: 'var(--t-hero-ink)' }} />{reviewCount} to review</span>
-                <span><i style={{ background: 'var(--t-bar2)' }} />{newCount} new {newCount === 1 ? 'word' : 'words'}</span>
-              </div>
-              <div className="ks-td-hb-row">
-                <button className="ks-td-hb primary" onClick={() => launch('srs', dueQueue)}>Start session <Icon d={ARROW} size={16} /></button>
-                <button className="ks-td-hb light" onClick={() => launch('choose', dueQueue)}>Choose words</button>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="ks-td-big">Done</div>
-              <div className="ks-td-ds">Nothing is due. You can study more, or come back tomorrow.</div>
-              <div className="ks-td-hb-row"><StudyMore entries={entries} onStart={(items) => launch('srs', items)} align="start" /></div>
-            </>
-          )}
-        </div>
-        {first ? (
-          <div className="ks-td-stack" aria-hidden="true">
-            {third && <div className="ks-td-cs c3"><span className="ks-kr ks-td-cs-sm">{third.hangul}</span></div>}
-            {second && <div className="ks-td-cs c2" />}
-            <div className="ks-td-cs c1">
-              <div className="ks-td-cs-top"><span className="ks-td-cs-tag">1 of {dueQueue.length}</span></div>
-              <div className="ks-kr ks-td-cs-w" style={{ fontSize: Math.max(24, Math.min(50, Math.floor(190 / [...first.hangul].length))) }}>{first.hangul}</div>
-              <div className="ks-td-cs-r">{first.meaning}</div>
-            </div>
+      <div className="ks-td-board">
+        <section className="ks-td-hero ks-dots">
+          <div className="ks-td-hp">
+            <span className="ks-td-lbl">Today’s session · {dateStr}</span>
+            {dueQueue.length ? (
+              <>
+                <div className="ks-td-big">{dueQueue.length} {dueQueue.length === 1 ? 'card' : 'cards'}</div>
+                <div className="ks-td-ds">About {minutes} {minutes === 1 ? 'minute' : 'minutes'}. Reviews first, then new words.</div>
+                <div className="ks-td-comp" aria-hidden="true">
+                  {reviewCount > 0 && <i style={{ flex: reviewCount, background: 'var(--t-hero-ink)' }} />}
+                  {newCount > 0 && <i style={{ flex: newCount, background: 'var(--t-bar2)' }} />}
+                </div>
+                <div className="ks-td-leg">
+                  <span><i style={{ background: 'var(--t-hero-ink)' }} />{reviewCount} to review</span>
+                  <span><i style={{ background: 'var(--t-bar2)' }} />{newCount} new</span>
+                </div>
+                <div className="ks-td-hb-row">
+                  <button className="ks-td-hb primary" onClick={() => launch('srs', dueQueue)}>Start session <Icon d={ARROW} size={16} /></button>
+                  <button className="ks-td-hb light" onClick={() => launch('choose', dueQueue)}>Choose words</button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="ks-td-big">Done</div>
+                <div className="ks-td-ds">Nothing is due. You can study more, or come back tomorrow.</div>
+                <div className="ks-td-hb-row"><StudyMore entries={entries} onStart={(items) => launch('srs', items)} align="start" /></div>
+              </>
+            )}
           </div>
-        ) : <Illustration name="relaxed" size={230} className="ks-td-art" />}
-      </section>
+          {first ? (
+            <div className="ks-td-stack" aria-hidden="true">
+              {third && <div className="ks-td-cs c3"><span className="ks-kr ks-td-cs-sm">{third.hangul}</span></div>}
+              {second && <div className="ks-td-cs c2" />}
+              <div className="ks-td-cs c1">
+                <div className="ks-td-cs-top"><span className="ks-td-cs-tag">1 of {dueQueue.length}</span></div>
+                <div className="ks-kr ks-td-cs-w" style={{ fontSize: Math.max(24, Math.min(50, Math.floor(190 / [...first.hangul].length))) }}>{first.hangul}</div>
+                <div className="ks-td-cs-r">{first.meaning}</div>
+              </div>
+            </div>
+          ) : <Illustration name="relaxed" size={200} className="ks-td-art" />}
+        </section>
 
-      <div className="ks-td-grid">
+        <section className="ks-td-streak">
+          <div className="ks-td-hd"><span className="ks-td-lbl">Day streak</span><span className="ks-td-flame"><Icon d={FLAME} /></span></div>
+          <div className="ks-td-streak-n">{streak} {streak === 1 ? 'day' : 'days'}</div>
+          <div className="ks-td-days">{week.map(d => <span key={d.key} className={d.today ? 't' : d.active ? 'on' : ''} title={d.label}>{d.label[0]}</span>)}</div>
+        </section>
+
+        <section className="ks-card ks-td-card ks-td-weak">
+          <div className="ks-td-hd"><h3>Needs attention</h3>{leeches.length > 0 && <span className="ks-td-tag warn">{leeches.length} {leeches.length === 1 ? 'word' : 'words'}</span>}</div>
+          <div className="ks-td-rows">
+            {leeches.length === 0 && <div className="ks-td-empty">No trouble words right now.</div>}
+            {leeches.map(e => (
+              <div key={e.id} className="ks-td-weak-row">
+                <span className="ks-kr">{e.hangul}</span><span className="ks-td-row-m">{e.meaning}</span><span className="ks-td-miss">missed {e.miss_count}×</span>
+              </div>
+            ))}
+          </div>
+          {leeches.length > 0 && <button className="ks-btn-ghost ks-td-wide" onClick={() => launch('review', leeches)}>Drill weak words</button>}
+        </section>
+
+        <section className="ks-td-phrase ks-dots">
+          <div className="ks-td-glass">
+            <div className="ks-td-lbl">Phrase of the day</div>
+            <div className="ks-kr ks-td-phrase-k">{phrase.hangul}</div>
+            <div className="ks-td-phrase-e">{phrase.meaning}</div>
+            <div className="ks-td-phrase-foot"><span>Listen and say it aloud</span><SpeakButton text={phrase.hangul} /></div>
+          </div>
+        </section>
+
         <section className="ks-card ks-td-card ks-td-upnext">
           <div className="ks-td-hd"><h3>Up next</h3><button className="ks-td-link" onClick={() => setView('vocab')}>All words</button></div>
-          <div className="ks-td-rows">
-            {dueQueue.length === 0 && <div className="ks-td-empty">Nothing left for today.</div>}
-            {dueQueue.slice(0, 8).map(e => (
-              <div key={e.id} className="ks-td-row">
-                <span className="ks-kr ks-td-row-w">{e.hangul}</span>
-                <span className="ks-td-row-m">{e.meaning}</span>
-                <span className={`ks-td-tag${e.status === 'new' ? ' new' : ''}`}>{e.status === 'new' ? 'New' : 'Review'}</span>
-                <SpeakButton text={e.hangul} />
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="ks-card ks-td-card ks-td-week">
-          <div className="ks-td-hd"><h3>This week</h3><span className="ks-td-lbl">{weekTotal} cards reviewed</span></div>
-          <div className="ks-td-bars" role="img" aria-label={`Cards reviewed in the last 7 days: ${week.map(d => `${d.label} ${d.n}`).join(', ')}`}>
-            {week.map(d => (
-              <div key={d.key} className={[d.today && 't', d.today && !d.n && 'empty', !d.today && d.n === weekMax && d.n > 0 && 'h'].filter(Boolean).join(' ')}>
-                <span style={{ height: `${d.today && !d.n ? 85 : Math.max(10, Math.round(d.n / weekMax * 100))}%` }} />
-                {d.label}
-              </div>
-            ))}
-          </div>
-          <div className="ks-td-progress">
-            <div className="ks-td-hd"><span className="ks-td-lbl">Your words</span><b>{byStatus.mastered}<span> / {words.length} learned</span></b></div>
-            <div className="ks-td-pbar" aria-hidden="true">{STATUSES.map(([s, , c]) => byStatus[s] > 0 && <i key={s} style={{ flex: byStatus[s], background: c }} />)}</div>
-            <div className="ks-td-pleg">{STATUSES.map(([s, label, c]) => <span key={s}><i style={{ background: c }} />{label} {byStatus[s]}</span>)}</div>
-          </div>
-        </section>
-      </div>
-
-      {panelOpen && (
-        <aside className="ks-td-panel" aria-label="Your day">
-          <section className="ks-td-streak">
-            <div className="ks-td-hd"><span className="ks-td-lbl">Day streak</span><span className="ks-td-flame"><Icon d={FLAME} /></span></div>
-            <div className="ks-td-streak-n">{streak} {streak === 1 ? 'day' : 'days'}</div>
-            <div className="ks-td-days">{week.map(d => <span key={d.key} className={d.today ? 't' : d.active ? 'on' : ''} title={d.label}>{d.label[0]}</span>)}</div>
-          </section>
-
-          <section className="ks-td-phrase ks-dots">
-            <div className="ks-td-glass">
-              <div className="ks-td-lbl">Phrase of the day</div>
-              <div className="ks-kr ks-td-phrase-k">{phrase.hangul}</div>
-              <div className="ks-td-phrase-e">{phrase.meaning}</div>
-              <div className="ks-td-phrase-play"><SpeakButton text={phrase.hangul} /></div>
-            </div>
-          </section>
-
-          <section className="ks-card ks-td-card ks-td-weak">
-            <div className="ks-td-hd"><h3>Needs attention</h3>{leeches.length > 0 && <span className="ks-td-tag warn">{leeches.length} {leeches.length === 1 ? 'word' : 'words'}</span>}</div>
-            <div className="ks-td-rows">
-              {leeches.length === 0 && <div className="ks-td-empty">No trouble words right now.</div>}
-              {leeches.map(e => (
-                <div key={e.id} className="ks-td-weak-row">
-                  <span className="ks-kr">{e.hangul}</span><span className="ks-td-row-m">{e.meaning}</span><span className="ks-td-miss">missed {e.miss_count}×</span>
+          {tiles.length === 0 ? <div className="ks-td-empty">Nothing left for today.</div> : (
+            <div className="ks-td-tiles">
+              {tiles.map(e => (
+                <div key={e.id} className="ks-td-tile">
+                  <div className="ks-td-hd"><span className={`ks-td-tag${e.status === 'new' ? ' new' : ''}`}>{e.status === 'new' ? 'New' : 'Review'}</span><SpeakButton text={e.hangul} /></div>
+                  <span className="ks-kr ks-td-tile-w" style={{ fontSize: Math.max(17, Math.min(26, Math.floor(98 / [...e.hangul].length))) }}>{e.hangul}</span>
+                  <span className="ks-td-tile-m">{e.meaning}</span>
                 </div>
               ))}
             </div>
-            {leeches.length > 0 && <button className="ks-btn-ghost ks-td-wide" onClick={() => launch('review', leeches)}>Drill weak words</button>}
-          </section>
-        </aside>
-      )}
+          )}
+        </section>
+
+        <section className="ks-card ks-td-card ks-td-week">
+          <div className="ks-td-chart">
+            <div className="ks-td-hd"><h3>This week</h3><span className="ks-td-lbl">{weekTotal} cards <span className="ks-td-avgkey" aria-hidden="true" />avg {weekAvg < 10 ? weekAvg.toFixed(1).replace(/\.0$/, '') : Math.round(weekAvg)} a day</span></div>
+            <div className="ks-td-bars" role="img" aria-label={`Cards reviewed in the last 7 days: ${week.map(d => `${d.label} ${d.n}`).join(', ')}`}>
+              {weekAvg > 0 && <div className="ks-td-avg" style={{ '--f': weekAvg / weekMax }} />}
+              {week.map(d => (
+                <div key={d.key} className={`ks-td-bar${d.today ? ' t' : ''}`} title={`${d.label}: ${d.n} ${d.n === 1 ? 'card' : 'cards'}`}>
+                  <b className={d.today || (d.n === weekMax && d.n > 0) ? '' : 'quiet'}>{d.n}</b>
+                  <span className="col"><span style={{ height: d.n ? `${Math.max(4, d.n / weekMax * 100)}%` : 0 }} /></span>
+                  <em>{d.label}</em>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="ks-td-stats">
+            <div>
+              <span className="ks-td-lbl">Learned</span>
+              <b>{learnedPct}%</b>
+              <span className="ks-td-sub">{byStatus.mastered} of {words.length} words</span>
+              <div className="ks-td-pbar" aria-hidden="true">{STATUSES.map(([st, , c]) => byStatus[st] > 0 && <i key={st} style={{ flex: byStatus[st], background: c }} />)}</div>
+              <div className="ks-td-pleg">{STATUSES.map(([st, label, c]) => <span key={st}><i style={{ background: c }} />{label} {byStatus[st]}</span>)}</div>
+            </div>
+            <div>
+              <span className="ks-td-lbl">Active days</span>
+              <b>{activeDays}<small> / 7</small></b>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
   );
 }

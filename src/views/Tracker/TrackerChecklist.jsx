@@ -1,109 +1,94 @@
 import React, { useMemo, useState, useRef, useEffect } from 'react';
 import Illustration from '../../components/Illustration';
 
-function ProgressBar({ value, total }) {
-  const pct = total > 0 ? Math.round((value / total) * 100) : 0;
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-      <div style={{ flex: 1, height: 5, background: 'var(--border)', borderRadius: 4, overflow: 'hidden' }}>
-        <div style={{ width: `${pct}%`, height: '100%', background: 'var(--accent)', borderRadius: 4, transition: 'width 0.3s' }} />
-      </div>
-      <span style={{ fontSize: 11, color: 'var(--text-3)', whiteSpace: 'nowrap' }}>{value}/{total}</span>
-    </div>
-  );
-}
+// The roadmap as a path: each level is a stretch of milestones on one line. Done ones carry a check,
+// the first open one is "next" (outlined), the rest wait. Milestones are wide cards, so long items fit on one line.
+// Left: a summary of where you are (next milestone, overall and per-level progress).
 
-function EditableItem({ item, onToggle, onUpdate, onDelete }) {
+const CHECK = <polyline points="5 12.5 10 17 19 7" />;
+const X = <path d="M18 6 6 18M6 6l12 12" />;
+const PLUS = <path d="M12 5v14M5 12h14" />;
+const Icon = ({ d, size = 14, w = 2.2 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
+);
+
+function Milestone({ item, isNext, onToggle, onUpdate, onDelete }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const inputRef = useRef(null);
-
   useEffect(() => { if (editing) inputRef.current?.focus(); }, [editing]);
 
-  const startEdit = (e) => { e.preventDefault(); setDraft(item.text); setEditing(true); };
-  const save = () => { if (draft.trim()) onUpdate(item.id, draft.trim()); setEditing(false); };
-  const cancel = () => setEditing(false);
+  const save = () => { if (draft.trim() && draft.trim() !== item.text) onUpdate(item.id, draft.trim()); setEditing(false); };
+  const state = item.checked ? 'done' : isNext ? 'next' : 'todo';
 
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 8px', borderRadius: 6, minHeight: 32 }}
-      onMouseEnter={e => e.currentTarget.style.background = 'var(--surface-2)'}
-      onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
-      <input type="checkbox" checked={item.checked} onChange={e => onToggle(item.id, e.target.checked)}
-        style={{ flexShrink: 0, accentColor: 'var(--accent)', cursor: 'pointer', width: 15, height: 15 }} />
-
-      {editing ? (
-        <>
-          <input ref={inputRef} value={draft} onChange={e => setDraft(e.target.value)}
-            onKeyDown={e => { if (e.key === 'Enter') save(); if (e.key === 'Escape') cancel(); }}
-            onBlur={save}
-            style={{ flex: 1, fontSize: 14, padding: '2px 6px', border: '1px solid var(--accent)', borderRadius: 4, background: 'var(--surface)', color: 'var(--text-1)', outline: 'none' }} />
-        </>
-      ) : (
-        <>
-          <span onClick={startEdit} title="Click to edit"
-            style={{ flex: 1, fontSize: 14, lineHeight: 1.5, cursor: 'text',
-              color: item.checked ? 'var(--text-3)' : 'var(--text-1)',
-              textDecoration: item.checked ? 'line-through' : 'none' }}>
-            {item.text}
-          </span>
-          <button onClick={() => onDelete(item.id)} title="Delete item"
-            style={{ flexShrink: 0, fontSize: 14, color: 'var(--text-3)', background: 'none', border: 'none', cursor: 'pointer', lineHeight: 1, padding: '0 2px', borderRadius: 3 }}
-            onMouseEnter={e => e.currentTarget.style.color = 'var(--red)'}
-            onMouseLeave={e => e.currentTarget.style.color = 'var(--text-3)'}>
-            ×
-          </button>
-        </>
-      )}
-    </div>
+    <li className={`ks-tr-ms ${state}`}>
+      <button className="ks-tr-dot" role="checkbox" aria-checked={item.checked} onClick={() => onToggle(item.id, !item.checked)}
+        aria-label={`${item.checked ? 'Mark as not done' : 'Mark as done'}: ${item.text}`}>
+        {item.checked && <Icon d={CHECK} size={14} w={2.8} />}
+      </button>
+      <div className="ks-tr-card">
+        {editing ? (
+          <input ref={inputRef} className="ks-tr-edit" value={draft} onChange={e => setDraft(e.target.value)} onBlur={save}
+            onKeyDown={e => { if (e.key === 'Enter') save(); if (e.key === 'Escape') setEditing(false); }} aria-label="Milestone text" />
+        ) : (
+          <button className="ks-tr-text" onClick={() => { setDraft(item.text); setEditing(true); }} title="Click to edit">{item.text}</button>
+        )}
+        <span className="ks-tr-cat">{isNext ? 'Next' : item.category}</span>
+        <button className="ks-tr-del" onClick={() => onDelete(item.id)} aria-label={`Delete ${item.text}`} title="Delete"><Icon d={X} /></button>
+      </div>
+    </li>
   );
 }
 
-function AddItemRow({ level, category, onAdd }) {
+function AddMilestone({ level, categories, onAdd }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
+  const [cat, setCat] = useState(categories[categories.length - 1] || 'General');
   const inputRef = useRef(null);
-
   useEffect(() => { if (open) inputRef.current?.focus(); }, [open]);
-
-  const confirm = () => {
-    if (text.trim()) { onAdd(level, category, text.trim()); setText(''); setOpen(false); }
-  };
+  const confirm = () => { if (text.trim()) { onAdd(level, cat, text.trim()); setText(''); setOpen(false); } };
 
   if (!open) return (
-    <button onClick={() => setOpen(true)}
-      style={{ fontSize: 11, color: 'var(--text-3)', background: 'none', border: 'none', cursor: 'pointer', padding: '3px 8px 3px 33px', display: 'block', textAlign: 'left' }}
-      onMouseEnter={e => e.currentTarget.style.color = 'var(--accent)'}
-      onMouseLeave={e => e.currentTarget.style.color = 'var(--text-3)'}>
-      + add item
-    </button>
+    <li className="ks-tr-ms add">
+      <span className="ks-tr-dot" aria-hidden="true"><Icon d={PLUS} size={12} /></span>
+      <button className="ks-tr-addbtn" onClick={() => setOpen(true)}>Add a milestone to {level}</button>
+    </li>
   );
-
   return (
-    <div style={{ display: 'flex', gap: 8, padding: '4px 8px 4px 33px' }}>
-      <input ref={inputRef} value={text} onChange={e => setText(e.target.value)}
-        onKeyDown={e => { if (e.key === 'Enter') confirm(); if (e.key === 'Escape') { setOpen(false); setText(''); } }}
-        placeholder="new item…"
-        style={{ flex: 1, fontSize: 13, padding: '3px 8px', border: '1px solid var(--accent)', borderRadius: 4, background: 'var(--surface)', color: 'var(--text-1)', outline: 'none' }} />
-      <button className="ks-btn-mini" onClick={confirm} disabled={!text.trim()}>Add</button>
-      <button className="ks-btn-ghost" style={{ fontSize: 12 }} onClick={() => { setOpen(false); setText(''); }}>✕</button>
-    </div>
+    <li className="ks-tr-ms add">
+      <span className="ks-tr-dot" aria-hidden="true"><Icon d={PLUS} size={12} /></span>
+      <div className="ks-tr-card ks-tr-addform">
+        <input ref={inputRef} className="ks-tr-edit" value={text} onChange={e => setText(e.target.value)} placeholder="New milestone"
+          onKeyDown={e => { if (e.key === 'Enter') confirm(); if (e.key === 'Escape') { setOpen(false); setText(''); } }} aria-label="New milestone" />
+        <select className="ks-tr-select" value={cat} onChange={e => setCat(e.target.value)} aria-label="Category">
+          {categories.map(c => <option key={c} value={c}>{c}</option>)}
+        </select>
+        <button className="ks-btn" onClick={confirm} disabled={!text.trim()}>Add</button>
+        <button className="ks-btn-ghost" onClick={() => { setOpen(false); setText(''); }}>Cancel</button>
+      </div>
+    </li>
   );
 }
 
 export default function TrackerChecklist({ items, onToggle, onUpdate, onDelete, onAdd }) {
-  const grouped = useMemo(() => {
-    const levelMap = new Map();
+  // Levels in roadmap order; inside a level, milestones keep their category order.
+  const levels = useMemo(() => {
+    const map = new Map();
     for (const item of items) {
-      if (!levelMap.has(item.level)) levelMap.set(item.level, new Map());
-      const catMap = levelMap.get(item.level);
-      if (!catMap.has(item.category)) catMap.set(item.category, []);
-      catMap.get(item.category).push(item);
+      if (!map.has(item.level)) map.set(item.level, new Map());
+      const cats = map.get(item.level);
+      if (!cats.has(item.category)) cats.set(item.category, []);
+      cats.get(item.category).push(item);
     }
-    return levelMap;
+    return [...map].map(([level, cats]) => ({ level, categories: [...cats.keys()], items: [...cats.values()].flat() }));
   }, [items]);
 
   const total = items.length;
   const done = items.filter(i => i.checked).length;
+  const next = levels.flatMap(l => l.items).find(i => !i.checked);
+  const nextLevel = next && levels.find(l => l.items.includes(next));
+  const pct = total ? Math.round(done / total * 100) : 0;
 
   if (items.length === 0) {
     return (
@@ -119,51 +104,46 @@ export default function TrackerChecklist({ items, onToggle, onUpdate, onDelete, 
   }
 
   return (
-    <div>
-      <div style={{ background: '#1a1a22', borderRadius: 14, padding: '12px 18px', marginBottom: 16 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-          <span style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.85)' }}>Overall progress</span>
-          <span style={{ fontSize: 13, color: done === total ? 'var(--green)' : 'rgba(255,255,255,0.4)' }}>
-            {done === total ? 'Complete!' : `${Math.round((done / total) * 100)}%`}
-          </span>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <div style={{ flex: 1, height: 5, background: 'rgba(255,255,255,0.08)', borderRadius: 4, overflow: 'hidden' }}>
-            <div style={{ width: `${total > 0 ? Math.round((done / total) * 100) : 0}%`, height: '100%', background: 'var(--accent)', borderRadius: 4, transition: 'width 0.3s' }} />
-          </div>
-          <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.35)', whiteSpace: 'nowrap' }}>{done}/{total}</span>
-        </div>
+    <div className="ks-tr">
+      <aside className="ks-tr-side">
+        <section className="ks-card ks-tr-sum">
+          <span className="ks-td-lbl">{next ? 'Next milestone' : 'Roadmap'}</span>
+          <h2>{next ? next.text : 'All done'}</h2>
+          <p>{next ? `${nextLevel.level} · ${next.category}` : `You finished all ${total} milestones.`}</p>
+          <div className="ks-tr-big"><b>{pct}%</b><span>{done} of {total} done</span></div>
+          <div className="ks-tr-bar" aria-hidden="true"><i style={{ width: `${pct}%` }} /></div>
+        </section>
+        <section className="ks-card ks-tr-levels">
+          <h3>Levels</h3>
+          {levels.map(l => {
+            const d = l.items.filter(i => i.checked).length;
+            return (
+              <a key={l.level} href={`#tr-${encodeURIComponent(l.level)}`} className="ks-tr-lv"
+                onClick={e => { e.preventDefault(); document.getElementById(`tr-${l.level}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>
+                <span className="name">{l.level}</span><span className="n">{d}/{l.items.length}</span>
+                <span className="ks-tr-bar sm" aria-hidden="true"><i style={{ width: `${l.items.length ? d / l.items.length * 100 : 0}%` }} /></span>
+              </a>
+            );
+          })}
+        </section>
+      </aside>
+
+      <div className="ks-tr-path ks-dots">
+        {levels.map(l => {
+          const d = l.items.filter(i => i.checked).length;
+          return (
+            <section key={l.level} id={`tr-${l.level}`} className="ks-tr-level">
+              <div className="ks-tr-lvhead"><h3>{l.level}</h3><span>{d} of {l.items.length}</span></div>
+              <ol className="ks-tr-list">
+                {l.items.map(item => (
+                  <Milestone key={item.id} item={item} isNext={item === next} onToggle={onToggle} onUpdate={onUpdate} onDelete={onDelete} />
+                ))}
+                <AddMilestone level={l.level} categories={l.categories} onAdd={onAdd} />
+              </ol>
+            </section>
+          );
+        })}
       </div>
-
-      {Array.from(grouped.entries()).map(([level, catMap]) => {
-        const levelItems = Array.from(catMap.values()).flat();
-        const levelDone = levelItems.filter(i => i.checked).length;
-        return (
-          <div key={level} style={{ marginBottom: 20 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 12, paddingBottom: 10, borderBottom: '2px solid var(--accent)' }}>
-              <span style={{ fontSize: 16, fontWeight: 800, flex: 1 }}>{level}</span>
-              <div style={{ minWidth: 140 }}>
-                <ProgressBar value={levelDone} total={levelItems.length} />
-              </div>
-            </div>
-
-            {Array.from(catMap.entries()).map(([cat, catItems]) => {
-              const catDone = catItems.filter(i => i.checked).length;
-              return (
-                <div key={cat} style={{ marginBottom: 14, marginLeft: 2 }}>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4, padding: '0 8px' }}>
-                    {cat} <span style={{ fontWeight: 400 }}>{catDone}/{catItems.length}</span>
-                  </div>
-                  {catItems.map(item => (
-                    <EditableItem key={item.id} item={item} onToggle={onToggle} onUpdate={onUpdate} onDelete={onDelete} />
-                  ))}
-                  <AddItemRow level={level} category={cat} onAdd={onAdd} />
-                </div>
-              );
-            })}
-          </div>
-        );
-      })}
     </div>
   );
 }

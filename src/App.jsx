@@ -22,7 +22,7 @@ import LoadingScreen from './components/LoadingScreen';
 import { useAuth } from './contexts/AuthContext';
 import { NAV_MAIN } from './constants';
 import { todayKey, dayKey } from './lib/utils';
-import { themeVars, DEFAULT_THEME, DEFAULT_FONT } from './lib/themes';
+import { themeVars, DEFAULT_THEME, DEFAULT_FONT, DEFAULT_ACCENT } from './lib/themes';
 
 const VALID_VIEWS = new Set(NAV_MAIN.flatMap(g => g.items.map(i => i.id)));
 const hashView = () => {
@@ -50,7 +50,7 @@ export default function App() {
   });
 
   const { entries, addEntry, addEntries, updateEntry, upsertWordWithChildren, deleteEntry, clearAll } = useEntries();
-  const { meta, markActivity, language, tts_voice, langCode, setLanguageConfig, newPerDay, setNewPerDay, theme, setTheme, font, setFont, displayName, setDisplayName } = useMeta();
+  const { meta, markActivity, language, tts_voice, langCode, setLanguageConfig, newPerDay, setNewPerDay, theme, setTheme, font, setFont, accent, setAccent, displayName, setDisplayName } = useMeta();
 
   const SCRIPT_FONTS = { ko: 'Noto Sans KR', ja: 'Noto Sans JP', zh: 'Noto Sans SC', ar: 'Noto Sans Arabic', he: 'Noto Sans Hebrew' };
   const RTL_LANGS = new Set(['ar', 'he']);
@@ -60,9 +60,9 @@ export default function App() {
 
   const [cachedLook] = useState(() => { try { return JSON.parse(localStorage.getItem('nexo_look')) || {}; } catch { return {}; } });
   useEffect(() => {
-    if (!theme && !font) return;
-    try { localStorage.setItem('nexo_look', JSON.stringify({ theme, font })); } catch { /* storage unavailable */ }
-  }, [theme, font]);
+    if (!theme && !font && !accent) return;
+    try { localStorage.setItem('nexo_look', JSON.stringify({ theme, font, accent })); } catch { /* storage unavailable */ }
+  }, [theme, font, accent]);
 
   useEffect(() => {
     runMigration().catch(console.error);
@@ -164,8 +164,8 @@ export default function App() {
 
   // Every screen, including loading, sign-in and onboarding, uses the chosen theme (or the default one).
   // The last choice is kept in this browser too, so the first frame (before account data loads) has the right look.
-  const look = { theme: theme || cachedLook.theme || DEFAULT_THEME, font: font || cachedLook.font || DEFAULT_FONT };
-  const rootStyle = { ...(fontTarget ? { '--font-target': `'${fontTarget}'` } : {}), ...themeVars(look.theme, look.font) };
+  const look = { theme: theme || cachedLook.theme || DEFAULT_THEME, font: font || cachedLook.font || DEFAULT_FONT, accent: accent || cachedLook.accent || DEFAULT_ACCENT };
+  const rootStyle = { ...(fontTarget ? { '--font-target': `'${fontTarget}'` } : {}), ...themeVars(look.theme, look.font, look.accent) };
   // A plain function, not a component, so the screen inside is never remounted.
   const root = (children) => <div className="ks-root ks-ds" style={rootStyle}>{children}</div>;
 
@@ -213,7 +213,7 @@ export default function App() {
           {view === 'songs'    && <Songs onSaveWord={handleUpsertWordWithChildren} flash={flash} entries={entries} />}
 
           {view === 'writing'  && <Writing onOpenSettings={() => navigate('tools')} />}
-          {view === 'tools'    && <Tools entries={entries} onAddMany={handleAddEntries} flash={flash} clearAll={clearAll} onSaveLanguageConfig={setLanguageConfig} theme={look.theme} onSetTheme={setTheme} font={look.font} onSetFont={setFont} displayName={displayName} onSetDisplayName={setDisplayName} />}
+          {view === 'tools'    && <Tools entries={entries} onAddMany={handleAddEntries} flash={flash} clearAll={clearAll} onSaveLanguageConfig={setLanguageConfig} theme={look.theme} onSetTheme={setTheme} font={look.font} onSetFont={setFont} accent={look.accent} onSetAccent={setAccent} displayName={displayName} onSetDisplayName={setDisplayName} />}
         </div>
       </main>
 
