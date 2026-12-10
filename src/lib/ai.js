@@ -35,26 +35,57 @@ async function callAnthropic(apiKey, system, user, maxTokens = 1024) {
 }
 
 // ── Google Gemini ──────────────────────────────────────────────────────────
-async function callGemini(apiKey, system, user, maxTokens = 1024) {
-  // "gemini-flash-latest" always points at Google's current Flash model (the 1.5 models were retired).
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${apiKey}`;
+// Google moves "gemini-flash-latest" to newer models, which can be slow or busy on the free tier, so a
+// request that times out or fails on the server side tries the next model. The one that answered is kept per key.
+const GEMINI_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite'];
+const geminiWorks = new Map(); // api key → model that answered last
+
+async function geminiOnce(apiKey, model, system, user, maxTokens, thinking) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
   const res = await fetchWithTimeout(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
       contents: [{ role: 'user', parts: [{ text: `${system}\n\n${user}` }] }],
       // No hidden reasoning: it would use up the output budget and these tasks don't need it.
-      generationConfig: { maxOutputTokens: maxTokens, thinkingConfig: { thinkingBudget: 0 } },
+      generationConfig: { maxOutputTokens: maxTokens, ...(thinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}) },
     }),
-  });
+  }, maxTokens <= 64 ? 20000 : 45000);
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err?.error?.message || `Gemini API error ${res.status}`);
+    const e = new Error(err?.error?.message || `Gemini API error ${res.status}`);
+    e.status = res.status;
+    throw e;
   }
   const data = await res.json();
   const text = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('');
   if (!text) throw new Error('Gemini returned an empty answer. Try again.');
   return text;
+}
+
+async function callGemini(apiKey, system, user, maxTokens = 1024) {
+  const first = geminiWorks.get(apiKey);
+  const order = first ? [first, ...GEMINI_MODELS.filter(m => m !== first)] : GEMINI_MODELS;
+  let lastErr;
+  for (const model of order) {
+    try {
+      let text;
+      try { text = await geminiOnce(apiKey, model, system, user, maxTokens, true); }
+      catch (e) {
+        // A model that can't switch thinking off says so: ask again without that setting.
+        if (e.status === 400 && /thinking/i.test(e.message)) text = await geminiOnce(apiKey, model, system, user, maxTokens, false);
+        else throw e;
+      }
+      geminiWorks.set(apiKey, model);
+      return text;
+    } catch (e) {
+      lastErr = e;
+      // Worth another model: timeouts, busy or missing models, a model's own quota. A bad key or request is not.
+      const retry = e.message === 'AI request timed out' || !e.status || e.status === 404 || e.status === 429 || e.status >= 500;
+      if (!retry) throw e;
+    }
+  }
+  throw lastErr;
 }
 
 // ── Groq ───────────────────────────────────────────────────────────────────
@@ -119,7 +150,7 @@ function callAI(provider, apiKey, system, user, maxTokens = 1024) {
 
 // ── Public API ─────────────────────────────────────────────────────────────
 export async function testConnection(provider, apiKey) {
-  await callAI(provider, apiKey, 'You are a helpful assistant.', 'Reply with just "ok".');
+  await callAI(provider, apiKey, 'You are a helpful assistant.', 'Reply with just "ok".', 16);
 }
 
 export async function generatePhrases(provider, apiKey, language, word, meaning) {

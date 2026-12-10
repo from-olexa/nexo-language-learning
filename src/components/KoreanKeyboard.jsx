@@ -11,10 +11,21 @@ const ROWS = [
 ];
 const SHIFTED = { 'ㅂ': 'ㅃ', 'ㅈ': 'ㅉ', 'ㄷ': 'ㄸ', 'ㄱ': 'ㄲ', 'ㅅ': 'ㅆ', 'ㅐ': 'ㅒ', 'ㅔ': 'ㅖ' };
 
-export default function KoreanKeyboard({ value = '', onChange, onEnter, enterLabel = 'Enter', className = '' }) {
+// inputRef (optional): the field being typed in. With it, letters go in at the caret instead of at the end,
+// which matters in a long text; `newline` adds a ↵ key for multi-line fields.
+export default function KoreanKeyboard({ value = '', onChange, onEnter, enterLabel = 'Enter', className = '', inputRef, newline = false }) {
   const [shift, setShift] = useState(false);
   const keep = (e) => e.preventDefault(); // tapping a key keeps the caret in the field
-  const press = (jamo) => { onChange(addJamo(value, shift ? SHIFTED[jamo] || jamo : jamo)); setShift(false); };
+  // Applies fn to the text before the caret (or the selection), keeps the rest, and puts the caret after the change.
+  const edit = (fn) => {
+    const el = inputRef?.current;
+    if (!el || typeof el.selectionStart !== 'number') return onChange(fn(value));
+    const start = el.selectionStart, end = el.selectionEnd;
+    const before = fn(value.slice(0, start), start !== end), after = value.slice(end);
+    onChange(before + after);
+    requestAnimationFrame(() => { el.focus(); el.setSelectionRange(before.length, before.length); });
+  };
+  const press = (jamo) => { edit(b => addJamo(b, shift ? SHIFTED[jamo] || jamo : jamo)); setShift(false); };
 
   return (
     <div className={`ks-kb ${className}`} role="group" aria-label="Korean keyboard" onMouseDown={keep}>
@@ -25,11 +36,12 @@ export default function KoreanKeyboard({ value = '', onChange, onEnter, enterLab
             const label = shift ? SHIFTED[j] || j : j;
             return <button key={j} type="button" className="ks-kb-key ks-kr" onClick={() => press(j)} aria-label={label}>{label}</button>;
           })}
-          {r === 2 && <button type="button" className="ks-kb-key wide" onClick={() => onChange(removeJamo(value))} aria-label="Delete">⌫</button>}
+          {r === 2 && <button type="button" className="ks-kb-key wide" onClick={() => edit((b, selected) => (selected ? b : removeJamo(b)))} aria-label="Delete">⌫</button>}
         </div>
       ))}
       <div className="ks-kb-row">
-        <button type="button" className="ks-kb-key space" onClick={() => onChange(value + ' ')} aria-label="Space">space</button>
+        <button type="button" className="ks-kb-key space" onClick={() => edit(b => b + ' ')} aria-label="Space">space</button>
+        {newline && <button type="button" className="ks-kb-key enter" onClick={() => edit(b => b + '\n')} aria-label="New line">↵</button>}
         {onEnter && <button type="button" className="ks-kb-key enter" onClick={onEnter}>{enterLabel}</button>}
       </div>
     </div>

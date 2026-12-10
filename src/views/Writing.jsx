@@ -4,6 +4,7 @@ import { useEntries } from '../hooks/useEntries';
 import { useGrammar } from '../hooks/useGrammar';
 import { useAISettings } from '../hooks/useAISettings';
 import Illustration from '../components/Illustration';
+import KoreanKeyboard, { KeyboardToggle } from '../components/KoreanKeyboard';
 import { useLanguage } from '../contexts/LanguageContext';
 import { correctWriting } from '../lib/ai';
 import { dateFormat, todayKey } from '../lib/utils';
@@ -101,6 +102,7 @@ export default function Writing({ onOpenSettings }) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [confirmId, setConfirmId] = useState(null);
   const textRef = useRef(null);
+  const [kbOpen, setKbOpen] = useState(() => { try { return localStorage.getItem('nexo_writing_kb') === '1'; } catch { return false; } }); // on-screen Korean keyboard, remembered
 
   useEffect(() => {
     try {
@@ -293,6 +295,9 @@ export default function Writing({ onOpenSettings }) {
                 placeholder="Start writing in Korean…" aria-label="Your text" lang="ko"
               />
             )}
+            {!reviewing && kbOpen && (
+              <KoreanKeyboard className="ks-wr-kb" value={form.korean} onChange={v => setForm(f => ({ ...f, korean: v }))} inputRef={textRef} newline />
+            )}
 
             {detailsOpen && (
               <div className="ks-wr-details">
@@ -311,6 +316,7 @@ export default function Writing({ onOpenSettings }) {
                 {isDirty ? ' · not saved' : form.id ? ' · saved' : ''}
               </span>
               <div className="ks-wr-foot-actions">
+                {!reviewing && <KeyboardToggle open={kbOpen} onToggle={() => setKbOpen(o => { try { localStorage.setItem('nexo_writing_kb', o ? '' : '1'); } catch { /* storage unavailable */ } return !o; })} />}
                 <button className="ks-wr-link" onClick={() => setDetailsOpen(o => !o)} aria-expanded={detailsOpen}>{detailsOpen ? 'Hide notes' : 'Notes and tags'}</button>
                 {reviewing && <button className="ks-btn-ghost" onClick={() => setForm(f => ({ ...f, checkedText: null }))}>Edit text</button>}
                 {reviewing && fixCount > 0 && <button className="ks-btn-ghost" onClick={applyFixes}>Apply fixes</button>}
