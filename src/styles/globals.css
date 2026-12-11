@@ -1063,6 +1063,14 @@ html, body { height: 100%; margin: 0; padding: 0; background: #f6f6f8; }
 .ks-td-leg { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--t-hero-muted); }
 .ks-td-leg i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--t-hero-ink) 25%, transparent); }
 .ks-td-hb-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 14px; }
+/* Study more: "Learn new words" opens a small menu above the button (the hero clips anything below it) */
+.ks-sm-wrap { position: relative; }
+.ks-sm-menu { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 5; padding: 12px; border-radius: var(--t-r-m); background: #FFFFFF; color: #15171A; box-shadow: 0 16px 36px -12px rgba(0,0,0,.45); }
+.ks-sm-q { font-size: 13px; font-weight: 600; margin-bottom: 8px; white-space: nowrap; }
+.ks-sm-opts { display: flex; gap: 6px; }
+.ks-sm-opts button { min-width: 44px; min-height: 40px; padding: 0 12px; border: none; border-radius: var(--t-r-btn); background: #EFEFF1; color: #15171A; font: 600 14px var(--t-font-body); cursor: pointer; white-space: nowrap; }
+.ks-sm-opts button:hover { background: var(--t-primary); color: var(--t-on-primary); }
+.ks-sm-opts button:focus-visible { outline: 2px solid #15171A; outline-offset: 2px; }
 .ks-td-hb { min-height: 46px; display: inline-flex; align-items: center; gap: 10px; padding: 0 20px; border-radius: var(--t-r-btn); font: 600 14.5px var(--t-font-body); border: none; cursor: pointer; white-space: nowrap; }
 .ks-td-hb.primary { background: var(--t-hero-btn); color: var(--t-on-hero-btn); }
 .ks-td-hb.light { background: #FFFFFF; color: #15171A; }
