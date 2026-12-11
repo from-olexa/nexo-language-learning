@@ -33,14 +33,16 @@ const readRate = () => { try { const r = Number(localStorage.getItem('nexo_song_
 const writeRate = (r) => { try { localStorage.setItem('nexo_song_rate', String(r)); } catch { /* storage unavailable */ } };
 
 // YouTube player error codes (IFrame API onError) → what to tell the learner.
+// [title, one short line, can a retry help]. The overlay sits on a small player, so the text stays short.
+// 101/150: the owner allows playing only on YouTube (owners can change this at any time). YouTube gives the same
+// code for a link to no video. A retry won't help; another upload of the song (lyric video, audio) usually plays.
 const VIDEO_ERRORS = {
-  2: ['This link is broken', 'Check the YouTube link in Edit lyrics.'],
-  5: ['The video could not play', 'The browser could not play it. Try again, or open it on YouTube.'],
-  100: ['This video is gone', 'It was removed or made private. Link another upload in Edit lyrics.'],
-  // YouTube also answers 150 for a link that points to no video, so both causes are named.
-  101: ['YouTube won’t play it here', 'Usually the owner allows it only on YouTube, or the link is wrong. Link another upload (lyric video, audio) in Edit lyrics.'],
-  150: ['YouTube won’t play it here', 'Usually the owner allows it only on YouTube, or the link is wrong. Link another upload (lyric video, audio) in Edit lyrics.'],
-  153: ['YouTube refused to play it here', 'Try again, or open it on YouTube.'],
+  2: ['This link is broken', 'Check it in Edit lyrics.', false],
+  5: ['The video could not play', 'The browser could not play it.', true],
+  100: ['This video is gone', 'It was removed or made private.', false],
+  101: ['YouTube won’t play it here', 'The owner allows it only on YouTube, or the link is wrong.', false],
+  150: ['YouTube won’t play it here', 'The owner allows it only on YouTube, or the link is wrong.', false],
+  153: ['YouTube refused to play it', 'Try again in a moment.', true],
 };
 
 export default function SongView({ song, onSave, onEdit, onBack, onDelete, onSaveWord, flash, topLevel = [] }) {
@@ -189,7 +191,11 @@ export default function SongView({ song, onSave, onEdit, onBack, onDelete, onSav
   const toggleFollow = () => setFollow(v => { writePref('nexo_song_follow', !v); return !v; });
 
   const keepWord = (w) => ({ id: w.id, hangul: w.hangul, meaning: w.meaning, part_of_speech: w.part_of_speech || '' });
-  const saveWord = (word, children) => {
+  // Every word saved from a song carries the song's title as a tag, so Words and Practice can filter by song.
+  const songTag = (song.title || '').trim();
+  const withSongTag = (w) => (!songTag || (w.tags || []).includes(songTag) ? w : { ...w, tags: [...(w.tags || []), songTag] });
+  const saveWord = (word0, children) => {
+    const word = withSongTag(word0);
     onSaveWord(word, children);
     const exists = words.some(w => w.id === word.id);
     onSave({ ...song, progressLine: current, words: exists ? words.map(w => (w.id === word.id ? keepWord(word) : w)) : [...words, keepWord(word)] });
@@ -259,9 +265,11 @@ export default function SongView({ song, onSave, onEdit, onBack, onDelete, onSav
   };
   // New words become cards; a word already in your list is not duplicated, only linked to this song.
   const addFound = (picked) => {
-    const fresh = picked.filter(c => !c.existing).map(c => createEntry({ type: 'word', hangul: c.hangul.trim(), meaning: c.meaning, part_of_speech: c.part_of_speech || '', formality: c.formality || '' }));
+    const fresh = picked.filter(c => !c.existing).map(c => withSongTag(createEntry({ type: 'word', hangul: c.hangul.trim(), meaning: c.meaning, part_of_speech: c.part_of_speech || '', formality: c.formality || '' })));
     const linked = picked.filter(c => c.existing).map(c => c.existing);
     fresh.forEach(w => onSaveWord(w, []));
+    // Words you already have only get the tag; update() leaves their phrases and schedule alone.
+    linked.forEach(w => { const t = withSongTag(w); if (t !== w) db.entries.update(w.id, { tags: t.tags }); });
     onSave({ ...song, progressLine: current, words: [...words, ...fresh.map(keepWord), ...linked.map(keepWord)] });
     setExtract(x => ({ ...x, open: false, candidates: [] }));
     const parts = [fresh.length && `added ${fresh.length} new`, linked.length && `linked ${linked.length} you already have`].filter(Boolean);
@@ -303,7 +311,9 @@ export default function SongView({ song, onSave, onEdit, onBack, onDelete, onSav
               <b>{VIDEO_ERRORS[videoError]?.[0] || 'The video stopped'}</b>
               <span>{VIDEO_ERRORS[videoError]?.[1] || 'YouTube could not play it here.'}</span>
               <span className="ks-sg-verr-row">
-                <button onClick={() => { setVideoError(null); setPlayerKey(k => k + 1); }}>Try again</button>
+                {(VIDEO_ERRORS[videoError]?.[2] ?? true)
+                  ? <button onClick={() => { setVideoError(null); setPlayerKey(k => k + 1); }}>Try again</button>
+                  : <a className="main" href={`https://www.youtube.com/results?search_query=${q}%20lyrics`} target="_blank" rel="noreferrer">Find another</a>}
                 <a href={`https://www.youtube.com/watch?v=${ytId}`} target="_blank" rel="noreferrer">Open on YouTube</a>
               </span>
             </div>
