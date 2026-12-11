@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { useBooks, useLibraryItems } from '../../hooks/useBooks';
+import { useBooks, useLibraryItems, useBookProgress } from '../../hooks/useBooks';
 import BookUnit from './BookUnit';
 import ReviewTest from './ReviewTest';
 import LinkDialog, { KIND_LABEL } from './LinkDialog';
@@ -63,8 +63,28 @@ function Card({ kind, title, meta, notes, progress, onOpen, href, onEdit, index 
   );
 }
 
+// What a unit contains (three numbers with their labels), then how many of its exercises are done.
+// The topic line (titleEn) sits right under the Korean title, so it reads as the title's translation.
+function UnitStats({ stats, done, total }) {
+  return (
+    <>
+      <span className="ks-lib-ustats">
+        {stats.map(([n, label]) => <span key={label}><b>{n}</b>{label}</span>)}
+      </span>
+      <span className="ks-lib-uprog">
+        <span className="ks-lb-bar" role="progressbar" aria-label="Exercises done" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
+          <span style={{ width: `${total ? Math.round(done / total * 100) : 0}%` }} />
+        </span>
+        <span><b>{done}</b> of {total} done</span>
+      </span>
+    </>
+  );
+}
+
 function BookPage({ book, done, onOpenUnit, onOpenTest, onBack, onDelete }) {
   const [confirm, setConfirm] = useState(false);
+  const { progress } = useBookProgress(book.id);
+  const doneIn = (exercises) => exercises.filter(ex => { const sc = progress?.[ex.id]?.score; return sc?.total && sc.right === sc.total; }).length;
   return (
     <div className="ks-lib-unitview ks-lib-bookpage">
       <button className="ks-btn-ghost ks-lib-back" onClick={onBack}>← Library</button>
@@ -87,8 +107,9 @@ function BookPage({ book, done, onOpenUnit, onOpenTest, onBack, onDelete }) {
           <button key={u.id} className="ks-card ks-lib-unit" onClick={() => onOpenUnit(u.id)}>
             <span className="ks-lib-unit-n">Unit {u.number}</span>
             <span className="ks-lib-unit-title ks-kr">{u.title}</span>
-            <span className="ks-lib-muted">{u.titleEn}</span>
-            <span className="ks-lib-muted">{u.vocab.length} words · {u.grammar.length} grammar points · {u.exercises.length} exercises</span>
+            <span className="ks-lib-unit-en">{u.titleEn}</span>
+            <UnitStats stats={[[u.vocab.length, 'words'], [u.grammar.length, 'grammar'], [u.exercises.length, 'exercises']]}
+              done={doneIn(u.exercises)} total={u.exercises.length} />
           </button>
         ))}
       </div>
@@ -100,8 +121,9 @@ function BookPage({ book, done, onOpenUnit, onOpenTest, onBack, onDelete }) {
               <button key={t.id} className="ks-card ks-lib-unit ks-lb-test" onClick={() => onOpenTest(t.id)}>
                 <span className="ks-lib-unit-n">Review test {t.number}</span>
                 <span className="ks-lib-unit-title ks-kr">{t.title}</span>
-                <span className="ks-lib-muted">{t.titleEn}</span>
-                <span className="ks-lib-muted">{t.exercises.length} parts · WB p.{t.pages.wb[0]}–{t.pages.wb[1]}</span>
+                <span className="ks-lib-unit-en">{t.titleEn}</span>
+                <UnitStats stats={[[t.exercises.length, 'parts'], [`${t.pages.wb[0]}–${t.pages.wb[1]}`, 'workbook pages']]}
+                  done={doneIn(t.exercises)} total={t.exercises.length} />
               </button>
             ))}
           </div>

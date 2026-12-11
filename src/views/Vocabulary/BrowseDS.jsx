@@ -109,8 +109,10 @@ export default function BrowseDS({ topLevel, childrenByParent, onUpsertWithChild
               );
             })}
           </div>
-          <button className={`ks-wd-chip${showFilters || extraFilters ? ' on soft' : ''}`} onClick={() => setShowFilters(s => !s)} aria-expanded={showFilters}>
-            <Icon size={15}>{FILTER}</Icon> More
+          {/* Icon only, so the bar stays on one line; the number shows how many of these filters are on. */}
+          <button className={`ks-wd-chip ks-wd-fbtn${showFilters || extraFilters ? ' on soft' : ''}`} onClick={() => setShowFilters(s => !s)} aria-expanded={showFilters}
+            aria-label={`More filters${extraFilters ? ` (${extraFilters} on)` : ''}`} title="More filters: type, formality, tag, sort">
+            <Icon size={17}>{FILTER}</Icon>{extraFilters > 0 && <b>{extraFilters}</b>}
           </button>
           {!panelOpen && sel && <button className="ks-td-rb" onClick={togglePanel} aria-label="Show word details" title="Show word details"><Icon size={18}>{PANEL}</Icon></button>}
         </div>

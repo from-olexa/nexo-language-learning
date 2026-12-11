@@ -7,6 +7,20 @@
 .ks-wd-actions > .ks-wd-del { flex: 0 0 auto; width: 48px; min-height: 44px; display: grid; place-items: center; border-radius: var(--t-r-btn); border: none; cursor: pointer; background: var(--t-surface2); color: var(--t-ink2); }
 .ks-wd-del:hover { background: var(--t-danger-soft); color: var(--t-danger); }
 .ks-wd-del:focus-visible { outline: 2px solid var(--t-ink); outline-offset: 2px; }
+/* The search box gives way first, so status chips and the filter button stay on the same line.
+   width: 0 stops the input's own size (about 20 characters) from setting the box's smallest width. */
+.ks-wd-search { min-width: 150px; }
+.ks-wd-search input { width: 0; }
+/* When the column is too narrow for one line: search and the buttons on top, the status chips below. */
+.ks-wd-main { container: wdmain / inline-size; }
+@container wdmain (max-width: 680px) {
+  .ks-wd-bar > .ks-wd-search { flex: 1 1 0; }
+  .ks-wd-bar > .ks-wd-fbtn, .ks-wd-bar > .ks-td-rb { order: 1; }
+  .ks-wd-bar > .ks-wd-chips { order: 2; flex-basis: 100%; }
+}
+/* More filters: a square icon button at the end of the bar, with the number of filters that are on */
+.ks-wd-fbtn { position: relative; flex: 0 0 auto; width: 44px; padding: 0; justify-content: center; }
+.ks-wd-fbtn b { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--t-primary); color: var(--t-on-primary); font-size: 11px; line-height: 18px; text-align: center; }
 /* "Also saved as": other entries with the same Korean, each one to open, merge here or delete */
 .ks-wd-twins { display: flex; flex-direction: column; gap: 6px; }
 .ks-wd-twin { display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 0; border-radius: var(--t-r-m); }
