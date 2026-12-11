@@ -49,6 +49,27 @@ export default function BrowseDS({ topLevel, childrenByParent, onUpsertWithChild
   const sel = f.filtered.find(e => e.id === selectedId) || f.filtered[0] || null;
   const selChildren = sel ? childrenByParent[sel.id] || [] : [];
   const krSize = sel ? Math.max(26, Math.min(54, Math.floor(240 / [...sel.hangul].length))) : 54;
+  // Other entries with the same Korean (the "×2" mark). They can be opened, or merged into the open one.
+  const twins = sel ? topLevel.filter(e => e.hangul === sel.hangul && e.id !== sel.id) : [];
+
+  // Merging keeps the open word's status and schedule, joins the meanings and tags, moves the other
+  // entry's phrases and sentences over (skipping ones already there), then deletes the other entry.
+  const merge = async (other) => {
+    const parts = (m) => (m || '').split(/[,;]\s*/).map(s => s.trim()).filter(Boolean);
+    const meanings = [...parts(sel.meaning), ...parts(other.meaning)].filter((m, i, a) => a.findIndex(x => x.toLowerCase() === m.toLowerCase()) === i);
+    const have = new Set(selChildren.map(c => c.hangul.trim()));
+    const moved = (childrenByParent[other.id] || []).filter(c => !have.has(c.hangul.trim())).map(c => ({ ...c, parent_id: sel.id }));
+    const word = {
+      ...sel,
+      meaning: meanings.join(', '),
+      tags: [...new Set([...(sel.tags || []), ...(other.tags || [])])],
+      notes: [sel.notes, other.notes].filter(Boolean).filter((n, i, a) => a.indexOf(n) === i).join('\n'),
+      part_of_speech: sel.part_of_speech || other.part_of_speech,
+    };
+    await onUpsertWithChildren(word, [...selChildren, ...moved]); // first, so the moved examples aren't deleted with the other entry
+    await onDelete(other.id);
+    flash(`Merged into one ${sel.hangul}`, 'success');
+  };
 
   // On a phone the panel is a sheet that opens on tap and closes back to the list; on desktop it is hidden for good.
   const closePanel = () => (window.matchMedia('(max-width: 640px)').matches ? setSelectedId(null) : togglePanel());
@@ -156,6 +177,22 @@ export default function BrowseDS({ topLevel, childrenByParent, onUpsertWithChild
               {(sel.tags || []).map(t => <span key={t} className="ks-td-tag">{t}</span>)}
             </div>
             {sel.notes && <div className="ks-wd-notes">{sel.notes}</div>}
+            {twins.length > 0 && (
+              <div className="ks-wd-twins">
+                <span className="ks-td-lbl">Also saved as</span>
+                {twins.map(t => (
+                  <div key={t.id} className="ks-wd-twin">
+                    <button className="ks-wd-twin-m" onClick={() => setSelectedId(t.id)} title="Open this entry">
+                      {t.meaning || '—'}<small>{(childrenByParent[t.id] || []).length} examples · {STATUS_LABEL[t.status] || t.status}</small>
+                    </button>
+                    <button className="ks-wd-twin-b" onClick={() => merge(t)} title={`Move its meaning, tags and examples into this ${sel.hangul}, then remove it`}>Merge here</button>
+                    <button className="ks-wd-del" onClick={() => setConfirmDel(t)} aria-label={`Delete the other ${t.hangul}: ${t.meaning}`} title="Delete this entry">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></svg>
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
             <div>
               <div className="ks-wd-exhead">
                 <span className="ks-td-lbl">Examples · {selChildren.length}</span>

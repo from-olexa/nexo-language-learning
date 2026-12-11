@@ -7,6 +7,15 @@
 .ks-wd-actions > .ks-wd-del { flex: 0 0 auto; width: 48px; min-height: 44px; display: grid; place-items: center; border-radius: var(--t-r-btn); border: none; cursor: pointer; background: var(--t-surface2); color: var(--t-ink2); }
 .ks-wd-del:hover { background: var(--t-danger-soft); color: var(--t-danger); }
 .ks-wd-del:focus-visible { outline: 2px solid var(--t-ink); outline-offset: 2px; }
+/* "Also saved as": other entries with the same Korean, each one to open, merge here or delete */
+.ks-wd-twins { display: flex; flex-direction: column; gap: 6px; }
+.ks-wd-twin { display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 0; border-radius: var(--t-r-m); }
+.ks-wd-twin-m { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 44px; justify-content: center; padding: 0 12px; border: none; border-radius: var(--t-r-m); background: var(--t-surface2); color: var(--t-ink); font: 600 14px var(--t-font-body); text-align: left; cursor: pointer; }
+.ks-wd-twin-m small { font-size: 12px; font-weight: 400; color: var(--t-muted); }
+.ks-wd-twin-m:hover { background: var(--t-tint1); }
+.ks-wd-twin-b { flex: 0 0 auto; min-height: 44px; padding: 0 14px; border: none; border-radius: var(--t-r-btn); background: var(--t-primary); color: var(--t-on-primary); font: 600 13px var(--t-font-body); cursor: pointer; }
+.ks-wd-twin > .ks-wd-del { flex: 0 0 auto; width: 44px; min-height: 44px; display: grid; place-items: center; border-radius: var(--t-r-btn); border: none; cursor: pointer; background: var(--t-surface2); color: var(--t-ink2); }
+.ks-wd-twin :focus-visible { outline: 2px solid var(--t-ink); outline-offset: 2px; }
 /* Examples header: the label, and "Add with AI" as a small action on the right */
 .ks-wd-exhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; padding-bottom: 10px; }
 .ks-wd-aiex { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border-radius: 999px; border: none; cursor: pointer;

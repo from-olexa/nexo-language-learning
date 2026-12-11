@@ -68,8 +68,8 @@ export default function ShadowingMode({ allEntries, onExit }) {
           {SPEEDS.map(s => (
             <button key={s.v}
               className="ks-btn-ghost"
-              style={{ fontSize: 11, padding: '4px 10px', ...(speed === s.v ? { borderColor: 'var(--accent)', color: 'var(--accent)' } : {}) }}
-              onClick={() => changeSpeed(s.v)}>
+              style={{ fontSize: 11, padding: '4px 10px', ...(speed === s.v ? { background: 'var(--t-primary)', borderColor: 'var(--t-primary)', color: 'var(--t-on-primary)' } : {}) }}
+              aria-pressed={speed === s.v} onClick={() => changeSpeed(s.v)}>
               {s.label}
             </button>
           ))}

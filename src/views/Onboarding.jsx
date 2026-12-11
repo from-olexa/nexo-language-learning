@@ -98,9 +98,9 @@ export default function Onboarding({ onComplete }) {
                 return (
                   <button key={p.label} onClick={() => pickQuick(p)} style={{
                     padding: '6px 14px', borderRadius: 20, fontSize: 13, cursor: 'pointer',
-                    border: `1.5px solid ${active ? 'var(--accent)' : 'var(--border)'}`,
+                    border: `1.5px solid ${active ? 'var(--t-ink)' : 'var(--border)'}`,
                     background: active ? 'var(--accent-soft)' : 'var(--surface)',
-                    color: active ? 'var(--accent)' : 'var(--text-2)', fontWeight: active ? 700 : 400,
+                    color: active ? 'var(--t-ink)' : 'var(--text-2)', fontWeight: active ? 700 : 400,
                   }}>{p.label}</button>
                 );
               })}

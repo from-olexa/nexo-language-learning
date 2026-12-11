@@ -4,6 +4,31 @@ import KrInput from './KrInput';
 import { shuffle, disambiguationHint } from '../../lib/utils';
 import { useLanguage } from '../../contexts/LanguageContext';
 
+// What an entry is, for picking look-alike wrong answers: a word (by its type: verb, noun…), a phrase or a sentence.
+const kindOf = (e) => (e.type === 'word' ? 'word' : e.subtype || 'phrase');
+
+// Three wrong answers that look like the right one: the same kind and, for words, the same type first
+// (a verb gets verbs, a sentence gets sentences), then the same kind, then anything, so the answer
+// can't be guessed by its shape. `differs` drops entries that would also be right.
+function pickWrongs(item, pool, differs, n = 3) {
+  const kind = kindOf(item), pos = item.part_of_speech || '';
+  const ok = shuffle(pool.filter(x => x.id !== item.id && differs(x)));
+  const sameKind = ok.filter(x => kindOf(x) === kind);
+  const tiers = [
+    kind === 'word' && pos ? sameKind.filter(x => x.part_of_speech === pos) : [],
+    sameKind,
+    ok,
+  ];
+  // The tiers overlap, and two entries can share a spelling or a meaning: each option must read differently.
+  const out = [], seen = new Set(['h' + item.hangul, 'm' + item.meaning]);
+  for (const tier of tiers) for (const x of tier) {
+    if (out.length === n) return out;
+    if (seen.has('h' + x.hangul) || seen.has('m' + x.meaning)) continue;
+    seen.add('h' + x.hangul); seen.add('m' + x.meaning); out.push(x);
+  }
+  return out;
+}
+
 function buildTest(items, allItems, language) {
   const questions = [];
   const distractorPool = allItems.filter(e => e.meaning && e.hangul);
@@ -14,7 +39,7 @@ function buildTest(items, allItems, language) {
   items.forEach(item => {
     const r = Math.random();
     if (r < 0.4) {
-      const wrongs = shuffle(distractorPool.filter(x => x.id !== item.id && x.meaning !== item.meaning)).slice(0, 3);
+      const wrongs = pickWrongs(item, distractorPool, x => x.meaning !== item.meaning);
       if (wrongs.length < 3) return;
       const options = shuffle([
         { value: item.meaning, display: item.meaning, isKr: false },
@@ -22,7 +47,7 @@ function buildTest(items, allItems, language) {
       ]);
       questions.push({ itemId: item.id, kind: 'mc', kindLabel: 'Multiple choice', prompt: 'What does this mean?', promptDisplay: item.hangul, promptKr: true, hint: ambiguous.has(item.hangul) ? disambiguationHint(item) : null, options, correctValue: item.meaning, correctDisplay: item.meaning, check: (v) => v === item.meaning });
     } else if (r < 0.75) {
-      const wrongs = shuffle(distractorPool.filter(x => x.id !== item.id && x.hangul !== item.hangul)).slice(0, 3);
+      const wrongs = pickWrongs(item, distractorPool, x => x.hangul !== item.hangul);
       if (wrongs.length < 3) return;
       const options = shuffle([
         { value: item.hangul, display: item.hangul, isKr: true },
@@ -33,11 +58,11 @@ function buildTest(items, allItems, language) {
       questions.push({ itemId: item.id, kind: 'type', kindLabel: `Type the ${language}`, prompt: `Type the ${language} for:`, promptDisplay: item.meaning, promptKr: false, correctValue: item.hangul, correctDisplay: item.hangul, check: (v) => v.trim() === item.hangul.trim() });
     } else {
       const flip = Math.random() < 0.5;
-      const otherMeaning = shuffle(distractorPool.filter(x => x.meaning !== item.meaning))[0]?.meaning;
+      const otherMeaning = pickWrongs(item, distractorPool, x => x.meaning !== item.meaning, 1)[0]?.meaning;
       if (!otherMeaning) return;
       const shown = flip ? otherMeaning : item.meaning;
       const isTrue = !flip;
-      questions.push({ itemId: item.id, kind: 'tf', kindLabel: 'True or False', prompt: `Does "${item.hangul}" mean "${shown}"?`, promptDisplay: item.hangul, promptKr: true, hint: ambiguous.has(item.hangul) ? disambiguationHint(item) : null, correctValue: isTrue, correctDisplay: isTrue ? 'True' : 'False', check: (v) => v === isTrue });
+      questions.push({ itemId: item.id, kind: 'tf', kindLabel: 'True or False', prompt: `Does "${item.hangul}" mean "${shown}"?`, promptDisplay: item.hangul, promptKr: true, shown, hint: ambiguous.has(item.hangul) ? disambiguationHint(item) : null, correctValue: isTrue, correctDisplay: isTrue ? 'True' : 'False', check: (v) => v === isTrue });
     }
   });
 
@@ -82,7 +107,12 @@ export default function TestSession({ items, allItems, onExit, onMiss }) {
               <div key={i} style={{ padding: '14px 18px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 12 }}>
                 <span style={{ fontSize: 16, color: a?.correct ? 'var(--green)' : 'var(--red)' }}>{a?.correct ? '✓' : '✗'}</span>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 13, color: 'var(--text-2)' }}>Q{i + 1}: {q.prompt}</div>
+                  {/* What was asked about (the word or the English), not only the question type. True/false keeps its full question. */}
+                  <div style={{ fontSize: 13, color: 'var(--text-3)' }}>Q{i + 1} · {q.kind === 'tf' ? 'True or false' : q.prompt.replace(/:$/, '')}</div>
+                  <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)', marginTop: 2 }}>
+                    <span className={q.promptKr ? 'ks-kr' : ''}>{q.promptDisplay}</span>
+                    {q.kind === 'tf' && <span style={{ fontWeight: 400, color: 'var(--text-2)' }}> = {q.shown}?</span>}
+                  </div>
                   <div style={{ fontSize: 13, color: 'var(--text-3)', marginTop: 2 }}>
                     Correct: <span className="ks-kr" style={{ fontWeight: 500, color: 'var(--text)' }}>{q.correctDisplay}</span>
                     {!a?.correct && a?.userDisplay && <> · Your answer: <span style={{ color: 'var(--red)' }}>{a.userDisplay}</span></>}
@@ -120,11 +150,11 @@ export default function TestSession({ items, allItems, onExit, onMiss }) {
     if (q.kind === 'type') setTypedWrong(true);
     else setTried(t => [...t, userAnswer]);
   };
-  // Typed answers can be given up on: the answer is shown and the question counts as missed.
+  // Any question can be given up on ("I don't know"): the answer is shown and the question counts as missed.
   const giveUp = () => {
     if (!answers[idx]) {
       if (onMiss && q.itemId) onMiss(q.itemId);
-      setAnswers(a => ({ ...a, [idx]: { correct: false, userDisplay: typed.trim() || '—', userAnswer: typed.trim() } }));
+      setAnswers(a => ({ ...a, [idx]: { correct: false, userDisplay: typed.trim() || 'skipped', userAnswer: typed.trim() } }));
     }
     setSubmitted(true);
   };
@@ -178,7 +208,7 @@ export default function TestSession({ items, allItems, onExit, onMiss }) {
             {!submitted && (
               <div className="ks-pr-btnrow">
                 <button className="ks-btn" onClick={() => typed.trim() && submit(typed.trim(), typed.trim())} disabled={!typed.trim()}>Check</button>
-                {typedWrong && <button className="ks-btn-ghost" onClick={giveUp}>Show answer</button>}
+                <button className="ks-btn-ghost" onClick={giveUp}>{typedWrong ? 'Show answer' : 'I don’t know'}</button>
               </div>
             )}
           </div>
@@ -197,6 +227,9 @@ export default function TestSession({ items, allItems, onExit, onMiss }) {
               );
             })}
           </div>
+        )}
+        {q.kind !== 'type' && !submitted && (
+          <div className="ks-pr-btnrow"><button className="ks-btn-ghost" onClick={giveUp}>I don’t know</button></div>
         )}
       </div>
 

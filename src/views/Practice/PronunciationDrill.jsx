@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import SessionTop from './SessionTop';
 import SpeakButton from '../../components/SpeakButton';
 import { speak } from '../../lib/audio';
-import { isMicAvailable, createRecognition, normalizeKorean, checkMicPermission, requestMicPermission } from '../../lib/speech';
+import { isMicAvailable, createRecognition, soundsSame, RECOGNITION_ERRORS, checkMicPermission, requestMicPermission } from '../../lib/speech';
 import { shuffle } from '../../lib/utils';
 
 const LISTEN_TIMEOUT_MS = 10000;
@@ -16,9 +16,11 @@ export default function PronunciationDrill({ allEntries, onExit }) {
   const [score, setScore] = useState(0);
   const [micStatus, setMicStatus] = useState('checking'); // checking | prompt | granted | denied
   const [requesting, setRequesting] = useState(false);
+  const [live, setLive] = useState(''); // what the recogniser hears right now
+  const [recError, setRecError] = useState(null);
   const recRef = useRef(null);
   const timeoutRef = useRef(null);
-  const bestRef = useRef({ transcript: '', matched: false }); // accumulates across continuous results
+  const bestRef = useRef({ transcript: '', matched: false, interim: '', error: null }); // accumulates across continuous results
 
   useEffect(() => {
     if (!isMicAvailable()) return;
@@ -110,7 +112,7 @@ export default function PronunciationDrill({ allEntries, onExit }) {
       <>
         <SessionTop title="Pronunciation" onExit={onExit} />
         <div className="ks-card ks-empty" style={{ padding: '60px 20px' }}>
-          <div className="ks-display ks-kr" style={{ fontSize: 48, color: 'var(--accent)', marginBottom: 8, fontWeight: 300 }}>완료</div>
+          <div className="ks-display ks-kr" style={{ fontSize: 48, color: 'var(--t-tint1-ink)', marginBottom: 8, fontWeight: 300 }}>완료</div>
           <p className="ks-display" style={{ fontSize: 22, margin: '0 0 6px' }}>Session complete</p>
           <p style={{ color: 'var(--text-2)', margin: '0 0 20px', fontSize: 14 }}>{score} / {queue.length} recognized — {pct}%</p>
           <button className="ks-btn" onClick={onExit}>Back to practice</button>
@@ -126,15 +128,17 @@ export default function PronunciationDrill({ allEntries, onExit }) {
     if (!rec) return;
     rec.continuous = true; // keep listening after first fragment — don't cut off mid-word
     recRef.current = rec;
-    bestRef.current = { transcript: '', matched: false };
+    bestRef.current = { transcript: '', matched: false, interim: '', error: null };
 
     timeoutRef.current = setTimeout(() => rec.stop(), LISTEN_TIMEOUT_MS);
 
     rec.onresult = (e) => {
       for (let i = e.resultIndex; i < e.results.length; i++) {
-        if (!e.results[i].isFinal) continue;
         const transcripts = Array.from(e.results[i]).map(r => r.transcript.trim());
-        const isMatch = transcripts.some(t => normalizeKorean(t) === normalizeKorean(current.hangul));
+        if (!e.results[i].isFinal) { bestRef.current.interim = transcripts[0] || ''; setLive(transcripts[0] || ''); continue; }
+        bestRef.current.interim = '';
+        setLive(transcripts[0] || '');
+        const isMatch = transcripts.some(t => soundsSame(t, current.hangul));
         if (!bestRef.current.matched) bestRef.current.transcript = transcripts[0] || '';
         if (isMatch) {
           bestRef.current.matched = true;
@@ -146,20 +150,29 @@ export default function PronunciationDrill({ allEntries, onExit }) {
     rec.onerror = (e) => {
       clearTimeout(timeoutRef.current);
       if (e.error === 'not-allowed') setMicStatus('denied');
-      // ignore no-speech — continuous mode will keep trying; timeout handles true silence
+      // Kept for the result card: "nothing heard" alone doesn't say whether the mic, the browser or the network failed.
+      else if (e.error !== 'aborted') bestRef.current.error = e.error;
     };
     rec.onend = () => {
       clearTimeout(timeoutRef.current);
       setIsListening(false);
-      const { transcript, matched } = bestRef.current;
+      // Stop pressed before the recogniser settled: judge what it had heard so far.
+      let { transcript, matched } = bestRef.current;
+      const { interim, error } = bestRef.current;
+      if (!transcript && interim) { transcript = interim; matched = soundsSame(interim, current.hangul); }
       setHeard(transcript);
       setCorrect(matched);
+      setRecError(transcript ? null : error);
+      setLive('');
       if (matched) setScore(s => s + 1);
     };
 
     setIsListening(true);
     setHeard(null);
     setCorrect(null);
+    setRecError(null);
+    setLive('');
+    window.speechSynthesis?.cancel(); // the word read aloud would be heard by the mic too
     rec.start();
   };
 
@@ -201,9 +214,13 @@ export default function PronunciationDrill({ allEntries, onExit }) {
             border: `1.5px solid ${correct ? 'var(--green)' : 'var(--red)'}`,
           }}>
             <div style={{ fontSize: 11, color: 'var(--text-3)', marginBottom: 4 }}>You said:</div>
-            <div className="ks-kr" style={{ fontSize: 20, fontWeight: 700, color: correct ? 'var(--green)' : 'var(--red)' }}>
-              {heard || '(nothing heard — try speaking louder or closer to your mic)'}
-            </div>
+            {heard ? (
+              <div className="ks-kr" style={{ fontSize: 20, fontWeight: 700, color: correct ? 'var(--green)' : 'var(--red)' }}>{heard}</div>
+            ) : (
+              <div style={{ fontSize: 14, lineHeight: 1.45, color: 'var(--text)' }}>
+                <b>Nothing heard.</b> {RECOGNITION_ERRORS[recError] || 'Start speaking right after pressing the mic, a little slower and louder, then press stop.'}
+              </div>
+            )}
             {!correct && heard && (
               <div style={{ marginTop: 6, fontSize: 13, color: 'var(--text-2)' }}>
                 Expected: <span className="ks-kr" style={{ fontWeight: 600 }}>{current.hangul}</span>
@@ -217,8 +234,8 @@ export default function PronunciationDrill({ allEntries, onExit }) {
         {heard === null ? (
           <button onClick={isListening ? stopListening : startListening} style={{
             width: 64, height: 64, borderRadius: '50%', border: 'none', cursor: 'pointer',
-            background: isListening ? 'var(--red)' : 'var(--accent)',
-            color: 'white', fontSize: 24,
+            background: isListening ? 'var(--t-danger)' : 'var(--t-primary)',
+            color: isListening ? '#FFFFFF' : 'var(--t-on-primary)', fontSize: 24,
             boxShadow: isListening ? '0 0 0 8px rgba(239,68,68,0.2)' : 'none',
             transition: 'all 0.2s',
           }} title={isListening ? 'Stop listening' : 'Start speaking'}>
@@ -237,7 +254,7 @@ export default function PronunciationDrill({ allEntries, onExit }) {
       </div>
       {isListening && (
         <div style={{ textAlign: 'center', marginTop: 10, fontSize: 13, color: 'var(--red)', fontWeight: 600 }}>
-          Listening… press ⏹ when done speaking
+          {live ? <>Hearing: <span className="ks-kr">{live}</span></> : 'Listening… press stop when done speaking'}
         </div>
       )}
     </>
