@@ -1065,6 +1065,10 @@ html, body { height: 100%; margin: 0; padding: 0; background: #f6f6f8; }
 .ks-td-hb-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 14px; }
 /* Study more: "Learn new words" opens a small menu above the button (the hero clips anything below it) */
 .ks-sm-wrap { position: relative; }
+/* The two buttons stay side by side even in the narrow hero column */
+.ks-sm-row { flex-wrap: nowrap; }
+.ks-sm-row .ks-sm-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; font-size: 14px; white-space: nowrap; }
+@media (max-width: 480px) { .ks-sm-row { gap: 6px; } .ks-sm-row .ks-sm-btn { padding: 0 10px; font-size: 13.5px; } }
 .ks-sm-menu { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 5; padding: 12px; border-radius: var(--t-r-m); background: #FFFFFF; color: #15171A; box-shadow: 0 16px 36px -12px rgba(0,0,0,.45); }
 .ks-sm-q { font-size: 13px; font-weight: 600; margin-bottom: 8px; white-space: nowrap; }
 .ks-sm-opts { display: flex; gap: 6px; }

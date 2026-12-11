@@ -33,10 +33,10 @@ export default function StudyMore({ entries, onStart, align = 'center' }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: align === 'center' ? 'center' : 'flex-start', gap: 10 }}>
       <div style={{ fontSize: 13, color: 'var(--t-hero-muted, var(--text-2))' }}>Want to keep going?</div>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: align === 'center' ? 'center' : 'flex-start' }}>
+      <div className="ks-sm-row" style={{ display: 'flex', gap: 8, justifyContent: align === 'center' ? 'center' : 'flex-start' }}>
         {fresh.length > 0 && (
           <div className="ks-sm-wrap" ref={wrapRef}>
-            <button className="ks-btn-ghost" aria-haspopup="true" aria-expanded={open} onClick={() => setOpen(o => !o)}>
+            <button className="ks-btn-ghost ks-sm-btn" aria-haspopup="true" aria-expanded={open} onClick={() => setOpen(o => !o)}>
               Learn new words
               <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style={{ marginLeft: 6, transform: open ? 'rotate(180deg)' : 'none' }}>
                 <path d="M2.5 7.5 6 4l3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -57,7 +57,7 @@ export default function StudyMore({ entries, onStart, align = 'center' }) {
           </div>
         )}
         {ahead.length > 0 && (
-          <button className="ks-btn-ghost" onClick={() => onStart(ahead)}>Review ahead · {ahead.length}</button>
+          <button className="ks-btn-ghost ks-sm-btn" onClick={() => onStart(ahead)}>Review ahead · {ahead.length}</button>
         )}
       </div>
     </div>
