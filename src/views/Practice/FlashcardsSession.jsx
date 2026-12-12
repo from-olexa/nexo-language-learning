@@ -3,7 +3,7 @@ import SpeakButton from '../../components/SpeakButton';
 import SessionTop from './SessionTop';
 import { applySM2, extraNewWords, reviewAheadQueue } from '../../lib/srs';
 import { speak, isSpeechAvailable } from '../../lib/audio';
-import { todayKey, disambiguationHint, computeStreak } from '../../lib/utils';
+import { todayKey, dayKey, disambiguationHint, computeStreak } from '../../lib/utils';
 import { useMeta } from '../../hooks/useMeta';
 import { FORMALITY_SHORT } from '../../constants';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -54,7 +54,8 @@ export default function FlashcardsSession({ items, mode, onUpdate, onExit, onMor
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
       if (!current) return;
       if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setRevealed(r => !r); }
-      if (e.key === 'p' || e.key === 'P') speak(current.hangul);
+      // e.code is the physical key, so P works with a Russian or Korean keyboard layout too
+      if (e.code === 'KeyP' && !e.metaKey && !e.ctrlKey && !e.altKey) speak(current.hangul);
       if (revealed) {
         const g = GRADES.find(x => x.key === e.key);
         if (g) gradeRef.current(g.q);
@@ -191,8 +192,22 @@ function SessionDone({ mode, title, answers, total, startedAt, allEntries, meta,
   const streak = computeStreak(allEntries, meta);
   const fresh = useMemo(() => (mode === 'srs' ? extraNewWords(allEntries, 10) : []), [mode, allEntries]);
   const ahead = useMemo(() => (mode === 'srs' ? reviewAheadQueue(allEntries, 20) : []), [mode, allEntries]);
+  // Every card answered today (earlier sessions too), plus this session's in case the saved copy lags behind
+  const todays = useMemo(() => {
+    const today = todayKey();
+    const byId = new Map(allEntries.filter(e => e.last_reviewed && dayKey(e.last_reviewed) === today).map(e => [e.id, e]));
+    answers.forEach(a => { if (!byId.has(a.entry.id)) byId.set(a.entry.id, allEntries.find(e => e.id === a.entry.id) || a.entry); });
+    return [...byId.values()];
+  }, [allEntries, answers]);
   const date = new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' });
   const tone = { 1: 'again', 3: 'hard', 5: 'good' };
+  // One row per card, where it first came up; a card shown again lists every answer, and the last one sets its return date.
+  const rows = [];
+  const rowOf = new Map();
+  answers.forEach(a => {
+    if (!rowOf.has(a.entry.id)) { rowOf.set(a.entry.id, { entry: a.entry, tries: [] }); rows.push(rowOf.get(a.entry.id)); }
+    rowOf.get(a.entry.id).tries.push(a);
+  });
 
   return (
     <div className="ks-pr-done">
@@ -210,6 +225,8 @@ function SessionDone({ mode, title, answers, total, startedAt, allEntries, meta,
         <div className="ks-pr-done-actions">
           {fresh.length > 0 && <button className="ks-btn-ghost" onClick={() => onMore(fresh.slice(0, 5))}>Learn {Math.min(5, fresh.length)} new {Math.min(5, fresh.length) === 1 ? 'word' : 'words'}</button>}
           {ahead.length > 0 && <button className="ks-btn-ghost" onClick={() => onMore(ahead)}>Review ahead · {ahead.length}</button>}
+          {/* Free practice: going over today's words again does not move their schedule */}
+          {todays.length > 0 && <button className="ks-btn-ghost" onClick={() => onMore(todays, 'review')}>Review today’s words · {todays.length}</button>}
           <button className="ks-btn" onClick={onExit}>Back to Practice</button>
         </div>
       </section>
@@ -218,14 +235,24 @@ function SessionDone({ mode, title, answers, total, startedAt, allEntries, meta,
           <span className="ks-pr-legend"><span><i className="good" />Knew it</span><span><i className="hard" />Hard</span><span><i className="again" />Didn’t know</span></span>
         </div>
         <div className="ks-pr-answers">
-          {answers.map((a, i) => (
-            <div key={i} className="ks-pr-ans">
-              <span className="ks-kr ks-pr-ans-k">{a.entry.hangul}</span>
-              <span className="ks-pr-ans-m">{a.entry.meaning}</span>
-              <span className="ks-pr-ans-g"><i className={tone[a.q]} />{LABEL[a.q]}</span>
-              <span className="ks-pr-ans-b">{scheduled ? a.back.toLowerCase() : 'schedule unchanged'}</span>
-            </div>
-          ))}
+          {rows.map(({ entry, tries }) => {
+            const last = tries[tries.length - 1];
+            return (
+              <div key={entry.id} className="ks-pr-ans">
+                <span className="ks-kr ks-pr-ans-k">{entry.hangul}</span>
+                <span className="ks-pr-ans-m">{entry.meaning}</span>
+                <span className="ks-pr-ans-g">
+                  {tries.map((t, j) => (
+                    <React.Fragment key={j}>
+                      {j > 0 && <span className="ks-pr-ans-then" aria-label="then">→</span>}
+                      <span className={j < tries.length - 1 ? 'ks-pr-ans-early' : undefined}><i className={tone[t.q]} />{LABEL[t.q]}</span>
+                    </React.Fragment>
+                  ))}
+                </span>
+                <span className="ks-pr-ans-b">{scheduled ? last.back.toLowerCase() : 'schedule unchanged'}</span>
+              </div>
+            );
+          })}
         </div>
         {answers.some(a => a.q === 1) && <div className="ks-td-lbl ks-pr-ans-note">Cards you didn’t know came back later in the session.</div>}
       </section>

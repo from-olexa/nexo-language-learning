@@ -157,7 +157,11 @@
 .ks-pr-ans { display: grid; grid-template-columns: minmax(110px, 160px) 1fr auto 110px; gap: 14px; align-items: center; min-height: 54px; border-top: 1px solid #ECECE7; }
 .ks-pr-ans-k { font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ks-pr-ans-m { color: #3A3D43; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ks-pr-ans-g { font-weight: 600; }
+.ks-pr-ans-g { font-weight: 600; flex-wrap: wrap; justify-content: flex-end; }
+/* A card answered more than once: earlier answers quieter, an arrow to the last one */
+.ks-pr-ans-g > span { display: inline-flex; align-items: center; gap: 6px; }
+.ks-pr-ans-g > .ks-pr-ans-early { font-weight: 500; color: var(--t-muted); }
+.ks-pr-ans-g > .ks-pr-ans-then { color: var(--t-muted); font-weight: 400; }
 .ks-pr-ans-b { font-size: 13px; color: #4D5158; text-align: right; }
 .ks-pr-ans-note { margin-top: auto; padding-top: 14px; }
 

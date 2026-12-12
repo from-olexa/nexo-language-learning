@@ -168,8 +168,10 @@ export default function SongView({ song, onSave, onEdit, onBack, onDelete, onSav
       if (syncing && (e.key === ' ' || e.code === 'Space')) { e.preventDefault(); stamp(); return; }
       if (syncing && e.key === 'Escape') { cancelSync(); return; }
       if (!syncing && ytId && (e.key === ' ' || e.code === 'Space')) { e.preventDefault(); document.activeElement?.blur?.(); playPause(); return; }
-      if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); step(1); }
-      if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); step(-1); }
+      if (e.metaKey || e.ctrlKey || e.altKey) return; // leave browser shortcuts such as Cmd+J alone
+      // e.code is the physical key, so J / K work with any keyboard layout
+      if (e.key === 'ArrowDown' || e.code === 'KeyJ') { e.preventDefault(); step(1); }
+      if (e.key === 'ArrowUp' || e.code === 'KeyK') { e.preventDefault(); step(-1); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

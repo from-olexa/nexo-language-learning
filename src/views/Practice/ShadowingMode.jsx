@@ -2,6 +2,8 @@ import React, { useState, useMemo, useEffect } from 'react';
 import SessionTop from './SessionTop';
 import { speak, isSpeechAvailable } from '../../lib/audio';
 import { shuffle } from '../../lib/utils';
+import WritingShadow from './WritingShadow';
+import '../../styles/ds-shadow.css';
 
 const SPEEDS = [
   { label: 'Slow 0.7×', v: 0.7 },
@@ -9,7 +11,32 @@ const SPEEDS = [
   { label: 'Fast 1.1×', v: 1.1 },
 ];
 
+const MIC = <><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></>;
+const PEN = <><path d="M4 20h4L19 9l-4-4L4 16v4z" /><path d="m13.5 6.5 4 4" /></>;
+
+// Shadowing asks first how to repeat: out loud (speaking) or in writing, a word copied again and again in a row.
 export default function ShadowingMode({ allEntries, onExit }) {
+  const [kind, setKind] = useState(null);
+  if (kind === 'speaking') return <SpeakingShadow allEntries={allEntries} onExit={onExit} />;
+  if (kind === 'writing') return <WritingShadow allEntries={allEntries} onExit={onExit} onBack={() => setKind('speaking')} />;
+  const icon = (paths) => <span className="ks-sh-opt-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths}</svg></span>;
+  return (
+    <>
+      <SessionTop title="Shadowing" onExit={onExit} />
+      <div className="ks-sh-pick">
+        <h2>How do you want to repeat?</h2>
+        <button className="ks-sh-opt" onClick={() => setKind('speaking')} autoFocus>
+          {icon(MIC)}<b>Speaking shadowing</b><span>Listen to a sentence and say it out loud after the voice.</span>
+        </button>
+        <button className="ks-sh-opt" onClick={() => setKind('writing')}>
+          {icon(PEN)}<b>Writing shadowing</b><span>Write each word five times in a row, the last two from memory. A Korean keyboard is on screen.</span>
+        </button>
+      </div>
+    </>
+  );
+}
+
+function SpeakingShadow({ allEntries, onExit }) {
   // Prefer sentences → phrases → words for shadowing
   const queue = useMemo(() => {
     const sentences = allEntries.filter(e => e.subtype === 'sentence' && e.hangul);

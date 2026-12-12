@@ -66,8 +66,8 @@ export default function Practice({ entries, onUpdate, onMiss, practiceLaunch, on
 
   if (sessionItems && mode) {
     if (mode === 'srs' || mode === 'review') {
-      // "Study more" starts a fresh session with new items; the key resets the session state.
-      const more = (items) => { setSessionItems(items); setSessionKey(k => k + 1); };
+      // "Study more" starts a fresh session with new items, in this mode or the one given; the key resets the session state.
+      const more = (items, m = mode) => { setMode(m); setSessionItems(items); setSessionKey(k => k + 1); };
       return session(<FlashcardsSession key={sessionKey} items={sessionItems} mode={mode} onUpdate={onUpdate} onExit={back} onMore={more} allEntries={entries} />);
     }
     if (mode === 'match') return session(<MatchSession items={sessionItems} onExit={back} onMiss={onMiss} />);
@@ -92,7 +92,7 @@ export default function Practice({ entries, onUpdate, onMiss, practiceLaunch, on
     { id: 'fill', title: 'Fill in the blank', desc: sentenceCount ? 'Type the word missing from your example sentences.' : 'Needs example sentences on your words.', skill: 'Context', time: '4 min' },
     { id: 'conjugation', title: 'Conjugation drill', desc: conjugationCount ? 'Practise the verb forms you saved.' : 'Needs conjugation forms on your verbs.', skill: 'Grammar', time: '4 min' },
     { id: 'pronunciation', title: 'Pronunciation', desc: 'Hear a word, say it, get instant feedback.', skill: 'Speaking', time: '4 min' },
-    { id: 'shadowing', title: 'Shadowing', desc: 'Listen to a sentence and repeat it aloud.', skill: 'Listening', time: '6 min' },
+    { id: 'shadowing', title: 'Shadowing', desc: 'Repeat after the voice out loud, or write words again and again.', skill: 'Speaking · Writing', time: '6 min' },
     { id: 'review', title: 'Free practice', desc: 'Any words you choose, schedule unchanged.', skill: 'Any words', time: 'Open' },
   ];
 

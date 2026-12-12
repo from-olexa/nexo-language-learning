@@ -1,0 +1,43 @@
+/* Shadowing: the choice between speaking and writing */
+.ks-sh-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; max-width: 760px; margin: 8px auto 0; width: 100%; }
+.ks-sh-pick h2 { grid-column: 1 / -1; margin: 0 0 4px; font: var(--t-display-weight) 28px/1.15 var(--t-font-display); letter-spacing: -.02em; color: var(--t-ink); }
+.ks-sh-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 150px; padding: 22px; border: none; border-radius: var(--t-r-l); background: var(--t-surface); color: var(--t-ink); text-align: left; cursor: pointer; box-shadow: 0 1px 0 var(--t-line); }
+.ks-sh-opt:hover { background: var(--t-tint1); }
+.ks-sh-opt:focus-visible { outline: 2px solid var(--t-ink); outline-offset: 2px; }
+.ks-sh-opt-ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--t-primary); color: var(--t-on-primary); }
+.ks-sh-opt b { font: 600 18px var(--t-font-body); }
+/* :not() keeps the icon badge out of the muted description style */
+.ks-sh-opt > span:not(.ks-sh-opt-ic) { font-size: 14px; line-height: 1.45; color: var(--t-muted); }
+
+/* Writing shadowing: the word, a notebook line of copies, the field and the Korean keyboard */
+.ks-ws { display: flex; flex-direction: column; gap: 18px; max-width: 760px; width: 100%; margin: 0 auto; padding: 28px; }
+.ks-ws-model { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.ks-ws-word { font-size: clamp(40px, 6vw, 60px); font-weight: 700; line-height: 1.1; color: var(--t-ink); }
+.ks-ws-word.hidden { color: var(--t-muted); }
+.ks-ws-meaning { font-size: 16px; color: var(--t-muted); }
+.ks-ws-tools { display: flex; gap: 8px; margin-top: 6px; }
+.ks-ws-line { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.ks-ws-line li { display: grid; place-items: center; min-height: 64px; padding: 6px; border-radius: var(--t-r-m); border: 1.5px dashed var(--t-line); color: var(--t-muted); font-size: 13px; overflow: hidden; }
+.ks-ws-line li .ks-kr { font-size: 22px; font-weight: 600; color: var(--t-ink); overflow-wrap: anywhere; text-align: center; }
+.ks-ws-line li.done { border-style: solid; border-color: transparent; background: var(--t-tint1); }
+.ks-ws-line li.done .ks-kr { color: var(--t-tint1-ink); }
+.ks-ws-line li.cur { border-style: solid; border-color: var(--t-ink); color: var(--t-ink); }
+.ks-ws-hint { text-align: center; line-height: 1.2; }
+.ks-ws-row { display: flex; align-items: center; gap: 8px; }
+.ks-ws-row .ks-btn { flex-shrink: 0; min-height: 46px; }
+.ks-ws-input { flex: 1; min-width: 0; min-height: 46px; font-size: 20px; }
+.ks-ws-input.wrong { border-color: var(--t-danger); box-shadow: 0 0 0 1px var(--t-danger); }
+.ks-ws-err { margin-top: -8px; font-size: 14px; color: var(--t-danger); }
+.ks-ws-ok { flex: 1; font-weight: 600; color: var(--t-ink); }
+.ks-ws-kb { width: 100%; margin: 0 auto; }
+.ks-ws-done { max-width: 640px; margin: 0 auto; padding: 36px 32px; text-align: center; }
+.ks-ws-done h2 { margin: 0 0 8px; font: var(--t-display-weight) 26px/1.2 var(--t-font-display); color: var(--t-ink); text-wrap: balance; }
+.ks-ws-done p { margin: 0 0 22px; color: var(--t-muted); }
+.ks-ws-done-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+@media (max-width: 540px) {
+  .ks-ws { padding: 18px; }
+  .ks-ws-line { gap: 5px; }
+  .ks-ws-line li { min-height: 52px; }
+  .ks-ws-line li .ks-kr { font-size: 17px; }
+  .ks-ws-hint { font-size: 11px; }
+}
