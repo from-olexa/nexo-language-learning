@@ -256,9 +256,10 @@ export default function SongView({ song, onSave, onEdit, onBack, onDelete, onSav
     if (!text) return;
     setExtract({ loading: true, error: '', open: false, candidates: [] });
     try {
-      const vocab = await extractVocabFromLyrics(provider, apiKey, language, text);
-      // Words already linked to this song are left out; words already in your list are marked (c.existing).
-      const have = new Set(words.map(w => w.hangul));
+      // Words already linked to this song are left out (the AI is told too, so it brings new ones);
+      // words already in your list are marked (c.existing).
+      const have = new Set(words.map(w => w.hangul?.trim()).filter(Boolean));
+      const vocab = await extractVocabFromLyrics(provider, apiKey, language, text, [...have]);
       const list = (Array.isArray(vocab) ? vocab : []).filter(v => v?.hangul && !have.has(v.hangul.trim()));
       setExtract({ loading: false, error: '', open: true, candidates: list.map(v => ({ ...v, existing: listed.get(v.hangul.trim()) || null })) });
     } catch (e) {

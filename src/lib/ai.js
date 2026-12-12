@@ -290,14 +290,16 @@ Return a JSON array in the same order: [{"word":"...","phrases":[{"hangul":"..."
   return results;
 }
 
-export async function extractVocabFromLyrics(provider, apiKey, language, lyricsText) {
+// exclude: base forms already taken from this song, so asking again brings the next words instead of the same ones.
+export async function extractVocabFromLyrics(provider, apiKey, language, lyricsText, exclude = []) {
+  const skip = exclude.length ? `\nThe learner already has these words from this song; do not return them or other forms of them: ${exclude.join(', ')}.` : '';
   const raw = await callAI(
     provider, apiKey,
     `You are a ${language} language teacher. Return JSON only, no markdown fences.`,
-    `Extract the most useful vocabulary (at most 40 words) from these ${language} lyrics for a language learner. Return base forms only, deduplicated. Skip trivial particles and basic conjugation endings. For each word return hangul (base form), meaning (English), part_of_speech (noun/verb/adjective/adverb/particle/expression/other), formality (formal/informal/neutral).
+    `Extract the most useful vocabulary (at most 50 words) from these ${language} lyrics for a language learner. Return base forms only, deduplicated. Skip trivial particles and basic conjugation endings. For each word return hangul (base form), meaning (English), part_of_speech (noun/verb/adjective/adverb/particle/expression/other), formality (formal/informal/neutral).${skip}
 Lyrics:\n${lyricsText}
 Return: [{"hangul":"...","meaning":"...","part_of_speech":"...","formality":"..."}]`,
-    4096
+    6144
   );
   return parseJSON(raw);
 }
