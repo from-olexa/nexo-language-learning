@@ -6,6 +6,9 @@ import { isLeech, buildDueQueue } from '../lib/srs';
 import { computeStreak, todayKey, dayKey } from '../lib/utils';
 import { useMeta } from '../hooks/useMeta';
 import { useAuth } from '../contexts/AuthContext';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../db/database';
+import { REVIEW_LOG_KEY, parseReviewLog, countByDay, reviewsOn } from '../lib/reviewLog';
 
 // Today (layout B): everything as tiles on one board. The session hero with its card stack, streak,
 // weak words and the phrase of the day on top; Up next as word tiles and This week (chart + word progress) below.
@@ -64,19 +67,23 @@ export default function Today({ entries, meta, setView, onLaunch, displayName, o
   const byStatus = useMemo(() => Object.fromEntries(STATUSES.map(([s]) => [s, words.filter(w => w.status === s).length])), [words]);
   const phrase = useMemo(() => phraseOfTheDay(entries), [entries]);
 
-  // Last seven days: cards whose latest review fell on that day, and whether the learner was active.
+  // Last seven days: different cards reviewed on that day (from the review log, so a day keeps its count
+  // when its cards are reviewed again later), and whether the learner was active.
+  const logRow = useLiveQuery(() => db.meta.get(REVIEW_LOG_KEY), []);
   const week = useMemo(() => {
     const active = new Set(meta?.activity_dates || []);
+    const log = parseReviewLog(logRow?.value);
+    const counts = countByDay(entries);
     return Array.from({ length: 7 }, (_, i) => {
       const d = new Date(Date.now() - (6 - i) * DAY);
       const key = dayKey(d);
       return {
         key, label: d.toLocaleDateString('en-US', { weekday: 'short' }),
-        n: entries.filter(e => e.last_reviewed && dayKey(e.last_reviewed) === key).length,
+        n: reviewsOn(log, counts, key),
         active: active.has(key), today: key === today,
       };
     });
-  }, [entries, meta, today]);
+  }, [entries, meta, today, logRow]);
   const weekTotal = week.reduce((s, d) => s + d.n, 0);
   const weekMax = Math.max(1, ...week.map(d => d.n));
 

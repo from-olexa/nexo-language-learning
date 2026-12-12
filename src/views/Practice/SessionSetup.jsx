@@ -19,15 +19,16 @@ function toggle(set, value) {
   return next;
 }
 
-export default function SessionSetup({ mode, entries, onStart, onBack }) {
+// title and defaults let other modes reuse this screen (Shadowing: what to include and how many to start with).
+export default function SessionSetup({ mode, entries, onStart, onBack, title, defaults = {} }) {
   const { newPerDay } = useMeta();
-  const [incWords, setIncWords] = useState(true);
-  const [incPhrases, setIncPhrases] = useState(true);
-  const [incSentences, setIncSentences] = useState(false);
+  const [incWords, setIncWords] = useState(defaults.words ?? true);
+  const [incPhrases, setIncPhrases] = useState(defaults.phrases ?? true);
+  const [incSentences, setIncSentences] = useState(defaults.sentences ?? false);
   const [statusFilters, setStatusFilters] = useState(new Set());
   const [tagFilters, setTagFilters] = useState(new Set());
   const [typeFilters, setTypeFilters] = useState(new Set()); // part of speech: noun, verb, …
-  const [count, setCount] = useState(20);
+  const [count, setCount] = useState(defaults.count ?? 20);
 
   // Tags with how many cards carry them, most used first (TagPicker shows the top ones and hides the rest).
   const allTags = useMemo(() => {
@@ -59,14 +60,15 @@ export default function SessionSetup({ mode, entries, onStart, onBack }) {
       }
       if (typeFilters.size > 0 && !typeFilters.has(typeOf(e))) return false;
       if (tagFilters.size > 0 && !(e.tags || []).some(t => tagFilters.has(t))) return false;
-      if (!e.meaning?.trim()) return false;
+      // Shadowing only needs the Korean; the other modes ask for the meaning too
+      if (!(defaults.needsMeaning === false ? e.hangul?.trim() : e.meaning?.trim())) return false;
       return true;
     });
     if (mode !== 'srs') return filtered;
     return buildDueQueue(filtered, newPerDay);
-  }, [entries, mode, incWords, incPhrases, incSentences, statusFilters, typeFilters, tagFilters, newPerDay, byId]);
+  }, [entries, mode, incWords, incPhrases, incSentences, statusFilters, typeFilters, tagFilters, newPerDay, byId, defaults.needsMeaning]);
 
-  const modeTitle = { srs: 'Daily review', review: 'Free practice', match: 'Match', test: 'Quiz', type: 'Typing' }[mode];
+  const modeTitle = title || { srs: 'Daily review', review: 'Free practice', match: 'Match', test: 'Quiz', type: 'Typing' }[mode];
   const minNeeded = mode === 'match' ? 6 : mode === 'test' ? 4 : 1;
   const canStart = pool.length >= minNeeded;
 

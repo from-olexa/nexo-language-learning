@@ -1,8 +1,8 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import SessionTop from './SessionTop';
 import { speak, isSpeechAvailable } from '../../lib/audio';
-import { shuffle } from '../../lib/utils';
 import WritingShadow from './WritingShadow';
+import SessionSetup from './SessionSetup';
 import '../../styles/ds-shadow.css';
 
 const SPEEDS = [
@@ -15,10 +15,26 @@ const MIC = <><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z" /><
 const PEN = <><path d="M4 20h4L19 9l-4-4L4 16v4z" /><path d="m13.5 6.5 4 4" /></>;
 
 // Shadowing asks first how to repeat: out loud (speaking) or in writing, a word copied again and again in a row.
+// Then the same setup as the other modes picks the cards: what to include, status, type, tags and how many.
 export default function ShadowingMode({ allEntries, onExit }) {
   const [kind, setKind] = useState(null);
-  if (kind === 'speaking') return <SpeakingShadow allEntries={allEntries} onExit={onExit} />;
-  if (kind === 'writing') return <WritingShadow allEntries={allEntries} onExit={onExit} onBack={() => setKind('speaking')} />;
+  const [items, setItems] = useState(null);
+  // Speaking works best on sentences and phrases; fall back to words when there are none.
+  const hasLong = useMemo(() => allEntries.some(e => (e.subtype === 'sentence' || e.subtype === 'phrase') && e.hangul), [allEntries]);
+
+  if (kind && items) {
+    const choose = () => setItems(null);
+    if (kind === 'speaking') return <SpeakingShadow items={items} onExit={onExit} onChoose={choose} />;
+    return <WritingShadow words={items} onExit={onExit} onChoose={choose} />;
+  }
+  if (kind) {
+    const defaults = kind === 'speaking'
+      ? { words: !hasLong, phrases: true, sentences: true, count: 20, needsMeaning: false }
+      : { words: true, phrases: false, sentences: false, count: 10, needsMeaning: false };
+    return <SessionSetup key={kind} mode={`shadow-${kind}`} title={kind === 'speaking' ? 'Speaking shadowing' : 'Writing shadowing'}
+      defaults={defaults} entries={allEntries} onStart={setItems} onBack={() => setKind(null)} />;
+  }
+
   const icon = (paths) => <span className="ks-sh-opt-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths}</svg></span>;
   return (
     <>
@@ -36,16 +52,8 @@ export default function ShadowingMode({ allEntries, onExit }) {
   );
 }
 
-function SpeakingShadow({ allEntries, onExit }) {
-  // Prefer sentences → phrases → words for shadowing
-  const queue = useMemo(() => {
-    const sentences = allEntries.filter(e => e.subtype === 'sentence' && e.hangul);
-    if (sentences.length >= 3) return shuffle(sentences);
-    const phrases = allEntries.filter(e => e.subtype === 'phrase' && e.hangul);
-    const combined = [...sentences, ...phrases];
-    if (combined.length >= 2) return shuffle(combined);
-    return shuffle(allEntries.filter(e => e.hangul));
-  }, [allEntries]);
+function SpeakingShadow({ items, onExit, onChoose }) {
+  const queue = items;
 
   const [idx, setIdx] = useState(0);
   const [speed, setSpeed] = useState(0.9);
@@ -62,7 +70,7 @@ function SpeakingShadow({ allEntries, onExit }) {
   if (!isSpeechAvailable()) {
     return (
       <>
-        <SessionTop title="Shadowing" onExit={onExit} />
+        <SessionTop title="Speaking shadowing" onExit={onExit} />
         <div className="ks-card ks-empty" style={{ padding: '60px 20px' }}>
           <p style={{ marginBottom: 8 }}>TTS not available.</p>
           <p style={{ fontSize: 13, color: 'var(--text-3)', margin: 0 }}>Korean text-to-speech requires Chrome with a Korean voice installed.</p>
@@ -74,7 +82,7 @@ function SpeakingShadow({ allEntries, onExit }) {
   if (queue.length === 0) {
     return (
       <>
-        <SessionTop title="Shadowing" onExit={onExit} />
+        <SessionTop title="Speaking shadowing" onExit={onExit} />
         <div className="ks-card ks-empty" style={{ padding: '60px 20px' }}>No entries to shadow yet.</div>
       </>
     );
@@ -86,7 +94,7 @@ function SpeakingShadow({ allEntries, onExit }) {
 
   return (
     <>
-      <SessionTop title="Shadowing" onExit={onExit} />
+      <SessionTop title="Speaking shadowing" onExit={onExit} right={<button className="ks-btn-ghost" onClick={onChoose}>Change words</button>} />
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
         <span style={{ fontSize: 13, color: 'var(--text-3)', fontWeight: 600 }}>
           {count} {count === 1 ? 'sentence' : 'sentences'} practiced

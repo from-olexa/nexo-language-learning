@@ -2,7 +2,10 @@
 .ks-sh-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; max-width: 760px; margin: 8px auto 0; width: 100%; }
 .ks-sh-pick h2 { grid-column: 1 / -1; margin: 0 0 4px; font: var(--t-display-weight) 28px/1.15 var(--t-font-display); letter-spacing: -.02em; color: var(--t-ink); }
 .ks-sh-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 150px; padding: 22px; border: none; border-radius: var(--t-r-l); background: var(--t-surface); color: var(--t-ink); text-align: left; cursor: pointer; box-shadow: 0 1px 0 var(--t-line); }
-.ks-sh-opt:hover { background: var(--t-tint1); }
+/* Hover keeps the white card (a tint blends into the session's tinted backdrop) and draws an ink outline */
+.ks-sh-opt { transition: box-shadow .15s, transform .15s; }
+.ks-sh-opt:hover { box-shadow: 0 0 0 2px var(--t-ink); transform: translateY(-1px); }
+@media (prefers-reduced-motion: reduce) { .ks-sh-opt:hover { transform: none; } }
 .ks-sh-opt:focus-visible { outline: 2px solid var(--t-ink); outline-offset: 2px; }
 .ks-sh-opt-ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--t-primary); color: var(--t-on-primary); }
 .ks-sh-opt b { font: 600 18px var(--t-font-body); }
@@ -20,7 +23,7 @@
 .ks-ws-line li { display: grid; place-items: center; min-height: 64px; padding: 6px; border-radius: var(--t-r-m); border: 1.5px dashed var(--t-line); color: var(--t-muted); font-size: 13px; overflow: hidden; }
 .ks-ws-line li .ks-kr { font-size: 22px; font-weight: 600; color: var(--t-ink); overflow-wrap: anywhere; text-align: center; }
 .ks-ws-line li.done { border-style: solid; border-color: transparent; background: var(--t-tint1); }
-.ks-ws-line li.done .ks-kr { color: var(--t-tint1-ink); }
+.ks-ws-line li.done .ks-kr, .ks-ws-tick { color: var(--t-tint1-ink); }
 .ks-ws-line li.cur { border-style: solid; border-color: var(--t-ink); color: var(--t-ink); }
 .ks-ws-hint { text-align: center; line-height: 1.2; }
 .ks-ws-row { display: flex; align-items: center; gap: 8px; }

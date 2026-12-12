@@ -1,27 +1,17 @@
-import React, { useMemo, useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import SessionTop from './SessionTop';
 import KoreanKeyboard, { KeyboardToggle } from '../../components/KoreanKeyboard';
 import { speak, isSpeechAvailable } from '../../lib/audio';
 import { normalizeKorean } from '../../lib/speech';
-import { shuffle } from '../../lib/utils';
 import '../../styles/ds-shadow.css';
 
 // Writing shadowing: copy a word again and again in a row, like lines in a school notebook.
 // The first copies are made with the word in sight; the last ones from memory.
 const REPS = 5;
 const FROM_MEMORY = 2; // the last two copies hide the word
-const SET_SIZE = 10;
 
-// Words still being learned come first; mastered words only fill up a short list.
-function pickWords(entries) {
-  const words = entries.filter(e => e.type === 'word' && e.hangul);
-  const learning = shuffle(words.filter(e => e.status !== 'mastered'));
-  const rest = shuffle(words.filter(e => e.status === 'mastered'));
-  return [...learning, ...rest].slice(0, SET_SIZE);
-}
-
-export default function WritingShadow({ allEntries, onExit, onBack }) {
-  const [words, setWords] = useState(() => pickWords(allEntries));
+// words: the cards picked on the setup screen; onChoose goes back there to pick others.
+export default function WritingShadow({ words, onExit, onChoose }) {
   const [idx, setIdx] = useState(0);
   const [copies, setCopies] = useState([]); // what was written for the current word
   const [typed, setTyped] = useState('');
@@ -56,8 +46,8 @@ export default function WritingShadow({ allEntries, onExit, onBack }) {
           <h2>{words.length} {words.length === 1 ? 'word' : 'words'} written {REPS} times each.</h2>
           <p>Writing a word by hand, again and again, helps its spelling stick.</p>
           <div className="ks-ws-done-row">
-            <button className="ks-btn-ghost" onClick={onBack}>Speaking shadowing</button>
-            <button className="ks-btn-ghost" onClick={() => { setWords(pickWords(allEntries)); setIdx(0); setCopies([]); }}>Write {SET_SIZE} more</button>
+            <button className="ks-btn-ghost" onClick={onChoose}>Choose other words</button>
+            <button className="ks-btn-ghost" onClick={() => { setIdx(0); setCopies([]); }}>Write them again</button>
             <button className="ks-btn" onClick={onExit}>Back to Practice</button>
           </div>
         </div>
@@ -84,7 +74,7 @@ export default function WritingShadow({ allEntries, onExit, onBack }) {
 
   return (
     <>
-      <SessionTop title="Writing shadowing" onExit={onExit} done={idx} total={words.length} />
+      <SessionTop title="Writing shadowing" onExit={onExit} done={idx} total={words.length} right={<button className="ks-btn-ghost" onClick={onChoose}>Change words</button>} />
       <div className="ks-card ks-ws">
         <div className="ks-ws-model">
           <div className={`ks-kr ks-ws-word${hidden ? ' hidden' : ''}`} aria-live="polite">
@@ -101,7 +91,10 @@ export default function WritingShadow({ allEntries, onExit, onBack }) {
         <ol className="ks-ws-line" aria-label={`Copies: ${rep} of ${REPS}`}>
           {Array.from({ length: REPS }, (_, i) => (
             <li key={i} className={i < rep ? 'done' : i === rep ? 'cur' : i >= REPS - FROM_MEMORY ? 'memory' : ''}>
-              {i < rep ? <span className="ks-kr">{copies[i]}</span> : <span className="ks-ws-hint">{i >= REPS - FROM_MEMORY ? 'from memory' : i + 1}</span>}
+              {/* From memory, the copies already written hide too (a tick instead), so nothing can be copied off them */}
+              {i < rep ? (hidden
+                ? <svg className="ks-ws-tick" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="written"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                : <span className="ks-kr">{copies[i]}</span>) :<span className="ks-ws-hint">{i >= REPS - FROM_MEMORY ? 'from memory' : i + 1}</span>}
             </li>
           ))}
         </ol>

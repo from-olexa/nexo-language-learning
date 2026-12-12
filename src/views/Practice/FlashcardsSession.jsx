@@ -3,6 +3,7 @@ import SpeakButton from '../../components/SpeakButton';
 import SessionTop from './SessionTop';
 import { applySM2, extraNewWords, reviewAheadQueue } from '../../lib/srs';
 import { speak, isSpeechAvailable } from '../../lib/audio';
+import { recordReview } from '../../lib/reviewLog';
 import { todayKey, dayKey, disambiguationHint, computeStreak } from '../../lib/utils';
 import { useMeta } from '../../hooks/useMeta';
 import { FORMALITY_SHORT } from '../../constants';
@@ -92,6 +93,7 @@ export default function FlashcardsSession({ items, mode, onUpdate, onExit, onMor
     if (mode === 'srs') {
       const updated = applySM2(current, q);
       const wasNew = current.status === 'new';
+      recordReview(allEntries, current).catch(err => console.warn('[reviewLog]', err));
       onUpdate(current.id, wasNew ? { ...updated, first_reviewed: todayKey() } : updated);
     }
     // A card you didn't know comes back at the end of this session (in the daily review too, with its new schedule).
