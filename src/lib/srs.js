@@ -131,6 +131,21 @@ export function reviewAheadQueue(entries, count) {
     .slice(0, count);
 }
 
+// Cards answered today (any session, any mode that grades).
+export function reviewedTodayCards(entries) {
+  const today = todayKey();
+  return entries.filter(e => e.last_reviewed && dayKey(e.last_reviewed) === today);
+}
+
+// Today's set: what is still left in the daily queue, then what was already done today.
+// It stays filled after the session, so the learner can look back at today's words.
+export function todaysCards(entries, dailyLimit) {
+  const left = buildDueQueue(entries, dailyLimit);
+  const leftIds = new Set(left.map(e => e.id));
+  const done = reviewedTodayCards(entries).filter(e => !leftIds.has(e.id));
+  return { left, done, all: [...left, ...done] };
+}
+
 export function countNewIntroToday(entries) {
   const today = todayKey();
   return entries.filter(e => e.first_reviewed === today).length;

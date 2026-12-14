@@ -1,9 +1,10 @@
 import { useState, useMemo } from 'react';
 
 // Search, filters and sorting for the word list; shared by the current and the new Words screens.
-export function useWordFilters(topLevel, childrenByParent) {
+// todayIds: words in today's set; initialFilter: 'today' when Words is opened from Today.
+export function useWordFilters(topLevel, childrenByParent, todayIds = new Set(), initialFilter = 'all') {
   const [q, setQ] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'weak' | 'duplicate'
+  const [statusFilter, setStatusFilter] = useState(initialFilter); // 'all' | 'today' | 'weak' | 'duplicate'
   const [statuses, setStatuses] = useState([]);             // several statuses at once; empty = every status
   const toggleStatus = (s) => setStatuses(cur => (cur.includes(s) ? cur.filter(x => x !== s) : [...cur, s]));
   const [posFilter, setPosFilter] = useState('all');
@@ -26,7 +27,8 @@ export function useWordFilters(topLevel, childrenByParent) {
   const filtered = useMemo(() => {
     const qq = q.trim().toLowerCase();
     let out = topLevel.filter(e => {
-      if (statusFilter === 'weak') { if (!((e.miss_count || 0) >= 3 && e.status !== 'mastered')) return false; }
+      if (statusFilter === 'today') { if (!todayIds.has(e.id)) return false; }
+      else if (statusFilter === 'weak') { if (!((e.miss_count || 0) >= 3 && e.status !== 'mastered')) return false; }
       else if (statusFilter === 'duplicate') { if ((hangulCounts.get(e.hangul) || 0) <= 1) return false; }
       else if (statusFilter !== 'all' && e.status !== statusFilter) return false;
       if (statuses.length && !statuses.includes(e.status)) return false;
@@ -45,7 +47,7 @@ export function useWordFilters(topLevel, childrenByParent) {
     if (sortBy === 'due') out.sort((a, b) => new Date(a.srs_next_due) - new Date(b.srs_next_due));
     if (statusFilter === 'duplicate') out.sort((a, b) => a.hangul.localeCompare(b.hangul, 'ko'));
     return out;
-  }, [topLevel, childrenByParent, q, statusFilter, statuses, posFilter, formalityFilter, tagFilter, sortBy]);
+  }, [topLevel, childrenByParent, todayIds, q, statusFilter, statuses, posFilter, formalityFilter, tagFilter, sortBy]);
 
   const activeFilterCount = [statusFilter, posFilter, formalityFilter, tagFilter].filter(v => v !== 'all').length + (statuses.length ? 1 : 0);
   const clearFilters = () => { setStatusFilter('all'); setStatuses([]); setPosFilter('all'); setFormalityFilter('all'); setTagFilter('all'); };

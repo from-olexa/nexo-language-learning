@@ -2,6 +2,10 @@ import React, { useRef, useState } from 'react';
 import { useBooks, useLibraryItems, useBookProgress } from '../../hooks/useBooks';
 import BookUnit from './BookUnit';
 import ReviewTest from './ReviewTest';
+import BookTest from './BookTest';
+import { makeBookTest } from '../../lib/bookTest';
+import { useAISettings } from '../../hooks/useAISettings';
+import { useLanguage } from '../../contexts/LanguageContext';
 import LinkDialog, { KIND_LABEL } from './LinkDialog';
 import Illustration from '../../components/Illustration';
 import '../../styles/ds-library.css';
@@ -81,7 +85,7 @@ function UnitStats({ stats, done, total }) {
   );
 }
 
-function BookPage({ book, done, onOpenUnit, onOpenTest, onBack, onDelete }) {
+function BookPage({ book, done, onOpenUnit, onOpenTest, onOpenAiTest, onMakeAiTest, aiRun, hasAI, onBack, onDelete }) {
   const [confirm, setConfirm] = useState(false);
   const { progress } = useBookProgress(book.id);
   const doneIn = (exercises) => exercises.filter(ex => { const sc = progress?.[ex.id]?.score; return sc?.total && sc.right === sc.total; }).length;
@@ -113,6 +117,22 @@ function BookPage({ book, done, onOpenUnit, onOpenTest, onBack, onDelete }) {
           </button>
         ))}
       </div>
+      <h2 className="ks-lb-h2">Book test</h2>
+      <div className="ks-lib-units">
+        {/* One test over the whole book with new exercises written by AI; needs an AI key */}
+        <button className="ks-card ks-lib-unit ks-lb-test ks-lb-aitest" disabled={!!aiRun || (!book.aiTest && !hasAI)}
+          onClick={() => (book.aiTest ? onOpenAiTest() : onMakeAiTest())}>
+          <span className="ks-lib-unit-n">All {book.units.length} units · written by AI</span>
+          <span className="ks-lib-unit-title">{book.aiTest ? 'Book test' : 'Make a book test'}</span>
+          <span className="ks-lib-unit-en">
+            {aiRun ? `Writing… unit ${aiRun.done} of ${aiRun.total}`
+              : book.aiTest ? 'New exercises on the words and grammar of every unit'
+              : hasAI ? 'AI writes new exercises on every unit: words, grammar and use. About a minute.'
+              : 'Add an AI key in Settings → AI Settings to make one.'}
+          </span>
+          {book.aiTest && <UnitStats stats={[[book.aiTest.exercises.length, 'parts']]} done={doneIn(book.aiTest.exercises)} total={book.aiTest.exercises.length} />}
+        </button>
+      </div>
       {book.tests?.length > 0 && (
         <>
           <h2 className="ks-lb-h2">Review tests</h2>
@@ -134,7 +154,10 @@ function BookPage({ book, done, onOpenUnit, onOpenTest, onBack, onDelete }) {
 }
 
 export default function Library({ entries, onAddMany, flash }) {
-  const { books, importBook, deleteBook, doneByBook } = useBooks();
+  const { books, importBook, deleteBook, doneByBook, saveAiTest } = useBooks();
+  const { apiKey, provider } = useAISettings();
+  const { language } = useLanguage();
+  const [aiRun, setAiRun] = useState(null); // { bookId, done, total } while AI writes a book test
   const { items, saveItem, deleteItem } = useLibraryItems();
   const [filter, setFilter] = useState('all');
   const [dialog, setDialog] = useState(null); // null | 'new' | link item being edited
@@ -164,12 +187,29 @@ export default function Library({ entries, onAddMany, flash }) {
   const unit = open?.unitId && book?.units.find(u => u.id === open.unitId);
   const test = open?.testId && book?.tests?.find(t => t.id === open.testId);
   const backToBook = () => setOpen({ bookId: book.id });
+  const runFor = (b) => (aiRun?.bookId === b?.id ? aiRun : null);
+
+  // Writes a new AI book test for the open book, then opens it.
+  const makeAiTest = async (b) => {
+    if (aiRun || !apiKey) return;
+    setAiRun({ bookId: b.id, done: 0, total: b.units.length });
+    try {
+      const t = await makeBookTest({ provider, apiKey, language, book: b, onProgress: (done, total) => setAiRun({ bookId: b.id, done, total }) });
+      await saveAiTest(b.id, t);
+      flash(`Book test ready: ${t.exercises.length} parts`, 'success');
+      setOpen({ bookId: b.id, aiTest: true });
+    } catch (e) {
+      flash(`Could not write the test: ${e.message || 'try again'}`, 'error');
+    } finally { setAiRun(null); }
+  };
   if (unit) return <BookUnit book={book} unit={unit} entries={entries} onAddMany={onAddMany} flash={flash} onBack={backToBook} />;
   if (test) return <ReviewTest book={book} test={test} onBack={backToBook} />;
+  if (open?.aiTest && book?.aiTest) return <BookTest book={book} test={book.aiTest} run={runFor(book)} onRemake={() => makeAiTest(book)} onBack={backToBook} />;
   if (book) {
     return (
       <BookPage book={book} done={doneByBook[book.id] || 0} onBack={() => setOpen(null)}
         onOpenUnit={unitId => setOpen({ bookId: book.id, unitId })} onOpenTest={testId => setOpen({ bookId: book.id, testId })}
+        onOpenAiTest={() => setOpen({ bookId: book.id, aiTest: true })} onMakeAiTest={() => makeAiTest(book)} aiRun={runFor(book)} hasAI={!!apiKey}
         onDelete={() => { deleteBook(book.id); setOpen(null); flash('Book removed', 'default'); }} />
     );
   }

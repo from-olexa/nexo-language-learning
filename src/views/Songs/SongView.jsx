@@ -5,10 +5,11 @@ import { extractYouTubeId } from './YouTubePlayer';
 import { offsetForLyric, videoStart, matchLine, nudgeAt, resetTiming, hasTimingFix } from './songTiming';
 import SyncedYouTube from './SyncedYouTube';
 import ExtractVocabModal from './ExtractVocabModal';
+import LineExplainModal from './LineExplainModal';
 import PasteTranslationDialog, { needsTranslation } from './PasteTranslationDialog';
 import { useAISettings } from '../../hooks/useAISettings';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { extractVocabFromLyrics, translateLyrics } from '../../lib/ai';
+import { extractVocabFromLyrics, translateLyrics, explainLyricLine } from '../../lib/ai';
 import { createEntry } from '../../lib/srs';
 import { db } from '../../db/database';
 
@@ -63,6 +64,7 @@ export default function SongView({ song, onSave, onEdit, onBack, onDelete, onSav
   const [selection, setSelection] = useState('');
   const [wordModal, setWordModal] = useState(null); // { prefill } to add, { word } to edit
   const [extract, setExtract] = useState({ loading: false, error: '', open: false, candidates: [] });
+  const [explain, setExplain] = useState(null); // { i, loading, error, data } while "Explain this line" is open
   const lyricsRef = useRef(null);
   const lineRefs = useRef({});
   const playerRef = useRef(null);
@@ -164,7 +166,7 @@ export default function SongView({ song, onSave, onEdit, onBack, onDelete, onSav
   // Arrow keys (or J / K) move between lines, unless you are typing somewhere. While syncing, Space stamps a line.
   useEffect(() => {
     const onKey = (e) => {
-      if (wordModal || extract.open || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
+      if (wordModal || extract.open || explain || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
       if (syncing && (e.key === ' ' || e.code === 'Space')) { e.preventDefault(); stamp(); return; }
       if (syncing && e.key === 'Escape') { cancelSync(); return; }
       if (!syncing && ytId && (e.key === ' ' || e.code === 'Space')) { e.preventDefault(); document.activeElement?.blur?.(); playPause(); return; }
@@ -188,6 +190,25 @@ export default function SongView({ song, onSave, onEdit, onBack, onDelete, onSav
     document.addEventListener('selectionchange', onSel);
     return () => document.removeEventListener('selectionchange', onSel);
   }, []);
+
+  // "Explain this line": AI's breakdown, kept on the line so it opens instantly next time.
+  const explainLine = async (i, fresh = false) => {
+    const line = lines[i];
+    if (!line) return;
+    if (line.explain && !fresh) { setExplain({ i, data: line.explain }); return; }
+    if (!apiKey) { setExplain({ i, error: 'Explanations come from AI. Add a free key in Settings → AI Settings, then try again.' }); return; }
+    setExplain({ i, loading: true });
+    const near = (from, to) => lines.slice(Math.max(0, from), Math.max(0, to)).filter(l => !l.isSection && l.korean).map(l => l.korean);
+    try {
+      const data = await explainLyricLine(provider, apiKey, language, line.korean, {
+        title: song.title, artist: song.artist, before: near(i - 3, i), after: near(i + 1, i + 4), english: line.english || '',
+      });
+      setExplain(x => (x?.i === i ? { i, data } : x));
+      onSave({ ...song, lines: lines.map((l, k) => (k === i ? { ...l, explain: data } : l)) });
+    } catch (e) {
+      setExplain(x => (x?.i === i ? { i, error: `AI could not explain this line: ${e.message || 'try again'}` } : x));
+    }
+  };
 
   const toggleTr = () => setShowTr(v => { writePref('nexo_song_translations', !v); return !v; });
   const toggleFollow = () => setFollow(v => { writePref('nexo_song_follow', !v); return !v; });
@@ -419,7 +440,14 @@ export default function SongView({ song, onSave, onEdit, onBack, onDelete, onSav
                       <div className="ks-kr ks-sg-ko">{line.korean}{syncing && Number.isFinite(timed[i]) && <span className="ks-sg-time">{fmt(timed[i])}</span>}</div>
                       {showTr && line.english?.trim() && needsTranslation(line) && <div className="ks-sg-en">{line.english}</div>}
                     </div>
-                    {on && <span className="ks-sg-line-speak" onClick={e => e.stopPropagation()}><SpeakButton text={line.korean} /></span>}
+                    {on && !syncing && (
+                      <span className="ks-sg-line-speak" onClick={e => e.stopPropagation()}>
+                        <button className="ks-sg-explain-btn" onClick={() => explainLine(i)} title="Ask AI to explain this line: words, grammar, pronunciation">
+                          <Icon size={14}>{SPARK}</Icon>Explain
+                        </button>
+                        <SpeakButton text={line.korean} />
+                      </span>
+                    )}
                   </div>
                 );
               })}
@@ -452,6 +480,10 @@ export default function SongView({ song, onSave, onEdit, onBack, onDelete, onSav
         </aside>
       </div>
 
+      {explain && (
+        <LineExplainModal line={lines[explain.i]?.korean || ''} state={explain} onRetry={() => explainLine(explain.i, true)}
+          onAddWord={(w) => setWordModal({ prefill: w })} onClose={() => setExplain(null)} />
+      )}
       {wordModal && (wordModal.word
         ? <EditWordModal editing={{ word: wordModal.word, children: wordModal.children || [] }} topLevel={topLevel} onSave={saveWord} onClose={() => setWordModal(null)} />
         : <AddWordModal prefillHangul={wordModal.prefill} topLevel={topLevel} onSave={saveWord} onClose={() => setWordModal(null)} />)}

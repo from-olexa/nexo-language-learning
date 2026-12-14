@@ -40,6 +40,7 @@ export default function App() {
   // Bumped on every launch so Practice remounts and picks it up even when it is already open.
   const [launchNonce, setLaunchNonce] = useState(0);
   const [addOnOpen, setAddOnOpen] = useState(false); // Words opens with the Add word dialog
+  const [wordsPreset, setWordsPreset] = useState(null); // Words opens with a filter on ('today' from Today)
   const launchPractice = useCallback((launch) => { setPracticeLaunch(launch); setLaunchNonce(n => n + 1); }, []);
   // The side menu can collapse to an icon rail; remembered per browser.
   const [navCollapsed, setNavCollapsed] = useState(() => {
@@ -168,8 +169,9 @@ export default function App() {
     navigate('practice');
   };
 
-  const navigate = (id) => { setView(id); window.location.hash = id; setSidebarOpen(false); setAddOnOpen(false); };
+  const navigate = (id) => { setView(id); window.location.hash = id; setSidebarOpen(false); setAddOnOpen(false); setWordsPreset(null); };
   const openAddWord = () => { navigate('vocab'); setAddOnOpen(true); };
+  const openTodayWords = () => { navigate('vocab'); setWordsPreset('today'); };
 
   // Every screen, including loading, sign-in and onboarding, uses the chosen theme (or the default one).
   // The last choice is kept in this browser too, so the first frame (before account data loads) has the right look.
@@ -213,9 +215,9 @@ export default function App() {
 
       <main className="ks-main">
         <div className="ks-main-inner">
-          {view === 'today'    && <Today entries={entries} meta={meta} setView={navigate} onLaunch={launchPractice} displayName={displayName} onAddWords={openAddWord} />}
+          {view === 'today'    && <Today entries={entries} meta={meta} setView={navigate} onLaunch={launchPractice} displayName={displayName} onAddWords={openAddWord} onOpenTodayWords={openTodayWords} />}
           {view === 'tracker'  && <Tracker />}
-          {view === 'vocab'    && <Vocabulary entries={entries} onAdd={handleAddEntry} onAddMany={handleAddEntries} onUpdate={handleUpdateEntry} onDelete={handleDeleteEntry} onUpsertWithChildren={handleUpsertWordWithChildren} flash={flash} startAdding={addOnOpen} onPractise={(items) => { launchPractice({ mode: 'review', items }); navigate('practice'); }} />}
+          {view === 'vocab'    && <Vocabulary entries={entries} onAdd={handleAddEntry} onAddMany={handleAddEntries} onUpdate={handleUpdateEntry} onDelete={handleDeleteEntry} onUpsertWithChildren={handleUpsertWordWithChildren} flash={flash} startAdding={addOnOpen} preset={wordsPreset} onPractise={(items) => { launchPractice({ mode: 'review', items }); navigate('practice'); }} />}
           {view === 'grammar'  && <Grammar />}
           {view === 'practice' && <Practice key={launchNonce} entries={entries} onUpdate={handleUpdateEntry} onMiss={handleMiss} practiceLaunch={practiceLaunch} onClearLaunch={() => setPracticeLaunch(null)} />}
           {view === 'library'  && <Library entries={entries} onAddMany={handleAddEntries} flash={flash} />}

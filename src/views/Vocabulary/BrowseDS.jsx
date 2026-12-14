@@ -34,8 +34,8 @@ function nextLabel(e) {
 }
 
 
-export default function BrowseDS({ topLevel, childrenByParent, onUpsertWithChildren, onDelete, flash, onPractise, onAddStarter, onAIExamples, aiBusy }) {
-  const f = useWordFilters(topLevel, childrenByParent);
+export default function BrowseDS({ topLevel, childrenByParent, todayWordIds, preset, onUpsertWithChildren, onDelete, flash, onPractise, onAddStarter, onAIExamples, aiBusy }) {
+  const f = useWordFilters(topLevel, childrenByParent, todayWordIds, preset === 'today' ? 'today' : 'all');
   const [selectedId, setSelectedId] = useState(null);
   const [panelOpen, setPanelOpen] = useState(() => { try { return localStorage.getItem('nexo_words_panel') !== 'hidden'; } catch { return true; } });
   const [showFilters, setShowFilters] = useState(false);
@@ -44,6 +44,7 @@ export default function BrowseDS({ topLevel, childrenByParent, onUpsertWithChild
 
   // Filters set in "More" (the status chips are visible on their own).
   const extraFilters = [f.posFilter, f.formalityFilter, f.tagFilter].filter(v => v !== 'all').length + (['weak', 'duplicate'].includes(f.statusFilter) ? 1 : 0);
+  const todayOn = f.statusFilter === 'today';
   const togglePanel = () => setPanelOpen(o => { try { localStorage.setItem('nexo_words_panel', o ? 'hidden' : ''); } catch { /* storage unavailable */ } return !o; });
   const counts = Object.fromEntries(STATUS_CHIPS.map(([id]) => [id, id === 'all' ? topLevel.length : topLevel.filter(e => e.status === id).length]));
   const sel = f.filtered.find(e => e.id === selectedId) || f.filtered[0] || null;
@@ -100,10 +101,16 @@ export default function BrowseDS({ topLevel, childrenByParent, onUpsertWithChild
           </label>
           {/* Status chips combine: New + Learning shows both. "All" clears them. */}
           <div className="ks-wd-chips" role="group" aria-label="Status">
+            {/* Today: words due today or already done today; on its own, apart from the status chips */}
+            {todayWordIds?.size > 0 && (
+              <button aria-pressed={todayOn} className={`ks-wd-chip${todayOn ? ' on' : ''}`} onClick={() => f.setStatusFilter(todayOn ? 'all' : 'today')}>
+                Today<span>{todayWordIds.size}</span>
+              </button>
+            )}
             {STATUS_CHIPS.map(([id, label]) => {
-              const on = id === 'all' ? f.statuses.length === 0 : f.statuses.includes(id);
+              const on = id === 'all' ? f.statuses.length === 0 && !todayOn : f.statuses.includes(id);
               return (
-                <button key={id} aria-pressed={on} className={`ks-wd-chip${on ? ' on' : ''}`} onClick={() => (id === 'all' ? f.setStatuses([]) : f.toggleStatus(id))}>
+                <button key={id} aria-pressed={on} className={`ks-wd-chip${on ? ' on' : ''}`} onClick={() => { if (id === 'all') { f.setStatuses([]); if (todayOn) f.setStatusFilter('all'); } else f.toggleStatus(id); }}>
                   {label}<span>{counts[id]}</span>
                 </button>
               );

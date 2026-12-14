@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import SpeakButton from '../components/SpeakButton';
 import StudyMore from '../components/StudyMore';
 import Illustration from '../components/Illustration';
-import { isLeech, buildDueQueue } from '../lib/srs';
+import { isLeech, buildDueQueue, todaysCards } from '../lib/srs';
 import { computeStreak, todayKey, dayKey } from '../lib/utils';
 import { useMeta } from '../hooks/useMeta';
 import { useAuth } from '../contexts/AuthContext';
@@ -11,7 +11,7 @@ import { db } from '../db/database';
 import { REVIEW_LOG_KEY, parseReviewLog, countByDay, reviewsOn } from '../lib/reviewLog';
 
 // Today (layout B): everything as tiles on one board. The session hero with its card stack, streak,
-// weak words and the phrase of the day on top; Up next as word tiles and This week (chart + word progress) below.
+// weak words and the phrase of the day on top; Up for today as word tiles and This week (chart + word progress) below.
 // On a desktop screen everything fits without scrolling.
 const SECONDS_PER_CARD = 20;
 const DAY = 86400000;
@@ -53,12 +53,18 @@ function phraseOfTheDay(entries) {
   return list[seed % list.length];
 }
 
-export default function Today({ entries, meta, setView, onLaunch, displayName, onAddWords }) {
+export default function Today({ entries, meta, setView, onLaunch, displayName, onAddWords, onOpenTodayWords }) {
   const { newPerDay } = useMeta();
   const { user } = useAuth();
 
   const today = todayKey();
   const dueQueue = useMemo(() => buildDueQueue(entries, newPerDay), [entries, newPerDay]);
+  // Up for today: cards still left first, then the ones done today (most recent first). Stays filled after the session.
+  const todaySet = useMemo(() => {
+    const t = todaysCards(entries, newPerDay);
+    const done = [...t.done].sort((a, b) => new Date(b.last_reviewed) - new Date(a.last_reviewed));
+    return { left: t.left, done, all: [...t.left, ...done], doneIds: new Set(done.map(e => e.id)) };
+  }, [entries, newPerDay]);
   const reviewCount = dueQueue.filter(e => e.status !== 'new').length;
   const newCount = dueQueue.length - reviewCount;
   const streak = useMemo(() => computeStreak(entries, meta), [entries, meta]);
@@ -127,7 +133,7 @@ export default function Today({ entries, meta, setView, onLaunch, displayName, o
   const weekAvg = weekTotal / 7;
   const activeDays = week.filter(d => d.active || d.n > 0).length;
   const learnedPct = words.length ? Math.round(byStatus.mastered / words.length * 100) : 0;
-  const tiles = dueQueue.slice(0, 4);
+  const tiles = todaySet.all.slice(0, 4);
 
   return (
     <div className="ks-td">
@@ -157,7 +163,7 @@ export default function Today({ entries, meta, setView, onLaunch, displayName, o
               <>
                 <div className="ks-td-big">Done</div>
                 <div className="ks-td-ds">Nothing is due. You can study more, or come back tomorrow.</div>
-                <div className="ks-td-hb-row"><StudyMore entries={entries} onStart={(items) => launch('srs', items)} align="start" /></div>
+                <div className="ks-td-hb-row"><StudyMore entries={entries} onStart={(items, mode) => launch(mode || 'srs', items)} align="start" /></div>
               </>
             )}
           </div>
@@ -203,16 +209,29 @@ export default function Today({ entries, meta, setView, onLaunch, displayName, o
         </section>
 
         <section className="ks-card ks-td-card ks-td-upnext">
-          <div className="ks-td-hd"><h3>Up next</h3><button className="ks-td-link" onClick={() => setView('vocab')}>All words</button></div>
-          {tiles.length === 0 ? <div className="ks-td-empty">Nothing left for today.</div> : (
+          <div className="ks-td-hd">
+            <h3>Up for today{todaySet.all.length > 0 && <span className="ks-td-upn">{todaySet.done.length} / {todaySet.all.length} done</span>}</h3>
+            <button className="ks-td-link" onClick={() => (todaySet.all.length ? onOpenTodayWords?.() : setView('vocab'))}>
+              {todaySet.all.length ? `All ${todaySet.all.length} ${todaySet.all.length === 1 ? 'card' : 'cards'}` : 'All words'}
+            </button>
+          </div>
+          {tiles.length === 0 ? <div className="ks-td-empty">No cards for today yet.</div> : (
             <div className="ks-td-tiles">
-              {tiles.map(e => (
-                <div key={e.id} className="ks-td-tile">
-                  <div className="ks-td-hd"><span className={`ks-td-tag${e.status === 'new' ? ' new' : ''}`}>{e.status === 'new' ? 'New' : 'Review'}</span><SpeakButton text={e.hangul} /></div>
-                  <span className="ks-kr ks-td-tile-w" style={{ fontSize: Math.max(17, Math.min(26, Math.floor(98 / [...e.hangul].length))) }}>{e.hangul}</span>
-                  <span className="ks-td-tile-m">{e.meaning}</span>
-                </div>
-              ))}
+              {tiles.map(e => {
+                const done = todaySet.doneIds.has(e.id);
+                return (
+                  <div key={e.id} className={`ks-td-tile${done ? ' done' : ''}`}>
+                    <div className="ks-td-hd">
+                      <span className={`ks-td-tag${done ? ' done' : e.status === 'new' ? ' new' : ''}`}>
+                        {done ? <><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>Done</> : e.status === 'new' ? 'New' : 'Review'}
+                      </span>
+                      <SpeakButton text={e.hangul} />
+                    </div>
+                    <span className="ks-kr ks-td-tile-w" style={{ fontSize: Math.max(17, Math.min(26, Math.floor(98 / [...e.hangul].length))) }}>{e.hangul}</span>
+                    <span className="ks-td-tile-m">{e.meaning}</span>
+                  </div>
+                );
+              })}
             </div>
           )}
         </section>

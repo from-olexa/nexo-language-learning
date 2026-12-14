@@ -7,9 +7,11 @@ import { buildStarterData } from '../../lib/starter-data';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useAISettings } from '../../hooks/useAISettings';
 import { writeAIExamples, needsExamples, summarize } from '../../lib/aiExamples';
+import { todaysCards } from '../../lib/srs';
+import { useMeta } from '../../hooks/useMeta';
 
 // Words: the word list with "Add word" as a dialog over it and "Import" as its own page.
-export default function Vocabulary({ entries, onAdd, onAddMany, onUpdate, onDelete, onUpsertWithChildren, flash, onPractise, startAdding = false }) {
+export default function Vocabulary({ entries, onAdd, onAddMany, onUpdate, onDelete, onUpsertWithChildren, flash, onPractise, startAdding = false, preset = null }) {
   const [importing, setImporting] = useState(false);
   const [adding, setAdding] = useState(startAdding); // "Add words" on Today opens the dialog straight away
 
@@ -23,6 +25,14 @@ export default function Vocabulary({ entries, onAdd, onAddMany, onUpdate, onDele
     });
     return m;
   }, [entries]);
+
+  // Words in today's set (the word itself or one of its phrases/sentences is due today or was done today)
+  const { newPerDay } = useMeta();
+  const todayWordIds = useMemo(() => {
+    const ids = new Set();
+    todaysCards(entries, newPerDay).all.forEach(e => ids.add(e.type === 'word' ? e.id : e.parent_id));
+    return ids;
+  }, [entries, newPerDay]);
 
   const examples = entries.length - topLevel.length;
   const subtitle = `${topLevel.length} ${topLevel.length === 1 ? 'word' : 'words'}, ${examples} ${examples === 1 ? 'example' : 'examples'}`;
@@ -76,7 +86,7 @@ export default function Vocabulary({ entries, onAdd, onAddMany, onUpdate, onDele
           <button className="ks-btn" onClick={() => setAdding(true)}>Add word</button>
         </>}
       />
-      <BrowseDS topLevel={topLevel} childrenByParent={childrenByParent} onUpsertWithChildren={onUpsertWithChildren} onDelete={onDelete} flash={flash} onPractise={onPractise} onAddStarter={onAddStarter}
+      <BrowseDS topLevel={topLevel} childrenByParent={childrenByParent} todayWordIds={todayWordIds} preset={preset} onUpsertWithChildren={onUpsertWithChildren} onDelete={onDelete} flash={flash} onPractise={onPractise} onAddStarter={onAddStarter}
         onAIExamples={apiKey ? (w) => addAIExamples([w]) : undefined} aiBusy={!!aiRun} />
       {adding && (
         <AddWordModal

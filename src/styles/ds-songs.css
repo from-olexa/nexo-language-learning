@@ -239,3 +239,48 @@
 .ks-sg-verr-row button, .ks-sg-verr-row a.main { background: #FFFFFF; color: #121214; }
 .ks-sg-verr-row :focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
 .ks-sg-known { margin-left: auto; flex-shrink: 0; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--t-good-soft); color: var(--t-good); white-space: nowrap; }
+
+/* "Explain" on the current line, and the line breakdown dialog */
+.ks-sg-line-speak { display: inline-flex; align-items: center; gap: 6px; }
+.ks-sg-explain-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 12px; border: none; border-radius: 999px; background: var(--t-surface); color: var(--t-ink); font: 600 13px var(--t-font-body); cursor: pointer; }
+.ks-sg-explain-btn:hover { background: var(--t-ink); color: var(--t-surface); }
+.ks-sg-explain-btn:focus-visible { outline: 2px solid var(--t-ink); outline-offset: 2px; }
+.ks-sg-explain { max-width: 640px; width: 100%; max-height: min(86vh, 900px); display: flex; flex-direction: column; gap: 12px; }
+.ks-sg-ex-head { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--t-line); }
+.ks-sg-ex-line { flex: 1; min-width: 0; font-size: 24px; font-weight: 600; line-height: 1.35; color: var(--t-ink); }
+.ks-sg-ex-wait { padding: 28px 0; color: var(--t-muted); text-align: center; }
+.ks-sg-ex-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding-right: 4px; }
+.ks-sg-ex-body h3 { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--t-muted); }
+.ks-sg-ex-body p { margin: 0; line-height: 1.5; }
+.ks-sg-ex-tr { font-size: 17px; color: var(--t-ink); }
+.ks-sg-ex-lit { margin-top: 6px !important; font-size: 14px; color: var(--t-ink2); }
+.ks-sg-ex-lit span { margin-right: 8px; font-size: 12px; font-weight: 600; color: var(--t-muted); }
+.ks-sg-ex-words { display: flex; flex-direction: column; border-top: 1px solid var(--t-line); }
+.ks-sg-ex-word { display: grid; grid-template-columns: minmax(90px, 32%) 1fr auto; align-items: start; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--t-line); }
+.ks-sg-ex-wk { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ks-sg-ex-wk .ks-kr:first-child { font-size: 17px; font-weight: 700; color: var(--t-ink); }
+.ks-sg-ex-base { font-size: 13px; color: var(--t-muted); }
+.ks-sg-ex-wm { min-width: 0; font-size: 14px; color: var(--t-ink); }
+.ks-sg-ex-wm small { display: block; margin-top: 3px; font-size: 13px; line-height: 1.4; color: var(--t-ink2); }
+.ks-sg-ex-add { min-height: 32px; padding: 0 12px; font-size: 13px; }
+.ks-sg-ex-gr { padding: 12px 14px; border-radius: var(--t-r-m); background: var(--t-surface2); display: flex; flex-direction: column; gap: 6px; }
+.ks-sg-ex-gr + .ks-sg-ex-gr { margin-top: 8px; }
+.ks-sg-ex-grh { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.ks-sg-ex-grh b { font-size: 16px; color: var(--t-ink); }
+.ks-sg-ex-grh span { font-size: 14px; color: var(--t-ink2); }
+.ks-sg-ex-in { font-size: 13px; color: var(--t-muted); }
+.ks-sg-ex-in .ks-kr { color: var(--t-ink); font-weight: 600; }
+.ks-sg-ex-gr p { font-size: 14px; color: var(--t-ink); }
+.ks-sg-ex-eg { display: flex; flex-direction: column; gap: 2px; padding-left: 10px; border-left: 2px solid var(--t-line); font-size: 14px; }
+.ks-sg-ex-eg span:last-child { color: var(--t-ink2); }
+.ks-sg-ex-spoken { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.ks-sg-ex-spoken .ks-kr { font-size: 18px; font-weight: 600; color: var(--t-ink); }
+.ks-sg-ex-spoken small { font-size: 13px; color: var(--t-muted); }
+.ks-sg-ex-rules, .ks-sg-ex-notes { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.45; color: var(--t-ink); }
+.ks-sg-ex-rules .ks-kr { display: block; font-weight: 600; }
+.ks-sg-ex-foot { font-size: 12px; color: var(--t-muted); }
+@media (max-width: 540px) {
+  .ks-sg-ex-word { grid-template-columns: 1fr auto; }
+  .ks-sg-ex-wm { grid-column: 1 / -1; grid-row: 2; }
+  .ks-sg-explain-btn { padding: 0 10px; }
+}

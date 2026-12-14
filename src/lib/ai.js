@@ -304,6 +304,36 @@ Return: [{"hangul":"...","meaning":"...","part_of_speech":"...","formality":"...
   return parseJSON(raw);
 }
 
+// A full teacher's breakdown of one lyric line ("Explain this line" in Songs).
+// context: the lines around it, so the model reads the line inside the song, not on its own.
+export async function explainLyricLine(provider, apiKey, language, line, { title = '', artist = '', before = [], after = [], english = '' } = {}) {
+  const raw = await callAI(
+    provider, apiKey,
+    `You are an experienced ${language} teacher explaining song lyrics to an adult learner at a beginner to lower-intermediate level (about the second half of a first-year university course). You are precise: you never invent grammar, you name patterns the way textbooks do, and you explain what is special about song language (dropped particles, casual or poetic endings, contractions, slang). Write all explanations in clear, simple English. Return JSON only, no markdown fences.`,
+    `Song: ${title || 'unknown'}${artist ? ` by ${artist}` : ''}.
+Lines before: ${JSON.stringify(before)}
+THE LINE TO EXPLAIN: ${JSON.stringify(line)}
+Lines after: ${JSON.stringify(after)}${english ? `\nThe learner's translation of this line (may be imperfect): ${JSON.stringify(english)}` : ''}
+
+Break the line down completely:
+1. translation: natural English for this line, read in the context of the song.
+2. literal: a word-by-word literal gloss that shows the ${language} word order.
+3. words: EVERY word of the line, in order, none skipped (particles attached to a word stay with it). For each: text (exactly as written in the line), base (dictionary form), meaning (English, the sense used here), pos (noun/verb/adjective/adverb/particle/pronoun/expression/other), note (one short sentence: the ending or particle on it and what it does here; empty if nothing to say).
+4. grammar: every grammar pattern and ending used in the line, in textbook notation (for example "-고 싶다", "-(으)면", "-아/어서", "N에서", "-네요"). For each: pattern, inLine (the exact fragment from the line), meaning (short English gloss), explanation (2-3 sentences: what it does, how it is formed, why it is used here), example (one new simple sentence using the pattern, with English).
+5. pronunciation: spoken (the whole line written as it actually sounds, in Hangul inside brackets, with all sound changes applied, e.g. "[가치 가요]"), romanization (Revised Romanization of the spoken form), rules (each sound change in the line: where = the written fragment, sounds = how it sounds in brackets, rule = name of the rule and one sentence of explanation, e.g. linking 연음, nasalization 비음화, tensing 경음화, aspiration 격음화, palatalization 구개음화, ㅎ dropping). Empty rules array if the line has none.
+6. notes: 1-4 short points about what makes this line special: speech level and who is speaking to whom, omitted subjects or particles, poetic or casual forms and their standard equivalents, idioms, slang, wordplay, cultural references. Do not repeat what is already said above.
+
+Return: {"translation":"...","literal":"...","words":[{"text":"...","base":"...","meaning":"...","pos":"...","note":"..."}],"grammar":[{"pattern":"...","inLine":"...","meaning":"...","explanation":"...","example":{"ko":"...","en":"..."}}],"pronunciation":{"spoken":"...","romanization":"...","rules":[{"where":"...","sounds":"...","rule":"..."}]},"notes":["..."]}`,
+    4096
+  );
+  const r = parseJSON(raw);
+  return {
+    translation: r.translation || '', literal: r.literal || '',
+    words: Array.isArray(r.words) ? r.words : [], grammar: Array.isArray(r.grammar) ? r.grammar : [],
+    pronunciation: r.pronunciation || {}, notes: Array.isArray(r.notes) ? r.notes : [],
+  };
+}
+
 // Natural English for each lyric line, in order. Lines go in chunks with the whole song as context,
 // so a line is translated as part of the song, not on its own.
 export async function translateLyrics(provider, apiKey, language, lines, { title = '', artist = '' } = {}) {
@@ -368,4 +398,33 @@ Return: ["...", "..."]`,
   );
   const parsed = parseJSON(raw);
   return sentences.map((_, i) => (typeof parsed[i] === 'string' ? parsed[i] : ''));
+}
+
+// One unit's part of the AI book test (Library → "Book test"): new exercises, not the book's own, on the unit's
+// words and grammar, written in the Library's exercise format so the same checker marks them.
+// unit: { number, title, titleEn, words: [{ko, en}], grammar: [{pattern, meaning}] }; earlier: patterns from earlier units.
+export async function writeBookTestPart(provider, apiKey, language, bookTitle, unit, earlier = []) {
+  const raw = await callAI(
+    provider, apiKey,
+    `You are a ${language} teacher writing a review test for adult learners who finished the textbook "${bookTitle}". You write fresh exercises (never copied from the book), natural everyday sentences, the polite 해요/합니다 style the book teaches, and only vocabulary and grammar the learner has met: this unit's lists, earlier units' grammar, and very common basic words. Every blank must have one clearly right answer. Return JSON only, no markdown fences.`,
+    `Unit ${unit.number}: ${unit.title} (${unit.titleEn}).
+Words of this unit: ${JSON.stringify(unit.words)}
+Grammar of this unit: ${JSON.stringify(unit.grammar)}
+Grammar from earlier units (may be used, not tested): ${JSON.stringify(earlier)}
+
+Write exactly 3 exercises:
+1. section "Vocabulary": 6 items. Each item is one Korean sentence with a pick-one blank for a word of this unit: {{option1|option2|option3|option4=correct}} (4 options from this unit's words, same part of speech, exactly one fits).
+2. section "Grammar": 6 items that practise this unit's grammar, at least one item per pattern. Each item is a Korean sentence with a typed blank [[answer|other accepted answer]] for the conjugated form, followed by the dictionary form in parentheses as a hint, e.g. "어제 친구를 [[만났어요]] (만나다)". Inside an answer, "(x)" marks an optional part: [[친구(를) 만나요]]. List every natural correct answer.
+3. section "Use it": 4 multiple-choice questions. Each is a short situation or mini dialogue (A: ... B: ___) with 4 options; exactly one is correct and natural. Test the meaning and use of this unit's grammar and words, not spelling tricks.
+
+Rules: blanks only in the syntax above; never put a blank inside the hint; do not number items; Korean text in Hangul; titleEn is the instruction in English.
+Return: {"exercises":[
+ {"section":"Vocabulary","title":"알맞은 단어를 고르세요.","titleEn":"Choose the right word.","items":[{"text":"..."}]},
+ {"section":"Grammar","title":"알맞은 형태로 쓰세요.","titleEn":"Write the right form.","items":[{"text":"..."}]},
+ {"section":"Use it","title":"알맞은 것을 고르세요.","titleEn":"Choose the right answer.","choices":[{"q":"...","options":["...","...","...","..."],"answer":0}]}
+]}`,
+    4096
+  );
+  const parsed = parseJSON(raw);
+  return Array.isArray(parsed?.exercises) ? parsed.exercises : [];
 }

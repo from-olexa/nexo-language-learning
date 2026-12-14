@@ -12,8 +12,20 @@ export function useBooks() {
     let book;
     try { book = JSON.parse(await file.text()); } catch { throw new Error('This file is not a Nexo book.'); }
     if (book?.format !== 'nexo-book' || !book.id || !Array.isArray(book.units)) throw new Error('This file is not a Nexo book.');
-    await db.books.put({ ...book, imported_at: new Date().toISOString() });
+    // A new copy of the same book keeps the AI book test made for the old one.
+    const prev = await db.books.get(book.id);
+    await db.books.put({ ...book, ...(prev?.aiTest && !book.aiTest ? { aiTest: prev.aiTest } : {}), imported_at: new Date().toISOString() });
     return book;
+  }, []);
+
+  // Saves a new AI book test in place of the old one, and drops the answers given to the old one.
+  const saveAiTest = useCallback(async (bookId, test) => {
+    await db.transaction('rw', db.books, db.bookProgress, async () => {
+      const prev = await db.books.get(bookId);
+      const oldIds = new Set((prev?.aiTest?.exercises || []).map(e => e.id));
+      if (oldIds.size) await db.bookProgress.where('bookId').equals(bookId).filter(r => oldIds.has(r.exerciseId)).delete();
+      await db.books.update(bookId, { aiTest: test });
+    });
   }, []);
 
   const deleteBook = useCallback(async (id) => {
@@ -30,7 +42,7 @@ export function useBooks() {
     return out;
   }, []) || {};
 
-  return { books, importBook, deleteBook, doneByBook };
+  return { books, importBook, deleteBook, doneByBook, saveAiTest };
 }
 
 export function useBookProgress(bookId) {

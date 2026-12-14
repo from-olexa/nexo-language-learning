@@ -233,7 +233,7 @@ export default function Exercise({ ex, book, saved, onSave, onReset, lead }) {
     <section className={`ks-card ks-lib-section ks-lib-ex${done ? ' done' : ''}`}>
       <div className="ks-lib-ex-head">
         <div>
-          <div className="ks-lib-unit-n">{ex.book === 'SB' ? "Student's book" : 'Workbook'} p.{ex.page} · {ex.section}</div>
+          <div className="ks-lib-unit-n">{ex.book === 'AI' ? `Unit ${ex.unit} · ${ex.section} · written by AI` : `${ex.book === 'SB' ? "Student's book" : 'Workbook'} p.${ex.page} · ${ex.section}`}</div>
           <h3 className="ks-kr">{ex.title}</h3>
           <div className="ks-lib-muted">{ex.titleEn}</div>
         </div>
