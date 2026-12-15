@@ -91,6 +91,21 @@ export function isChildUnlocked(child, parent) {
   return !!parent && UNLOCKING_PARENT_STATUS.has(parent.status);
 }
 
+// New cards come in a mixed order that changes every day, so words added long ago and words
+// added yesterday have the same chance. The order is fixed within a day (a hash of the day and
+// the card id), so the queue does not reshuffle while the app re-renders.
+function dailyRank(id, day) {
+  let h = 2166136261;
+  const s = `${day}:${id}`;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+export function dailyMix(cards) {
+  const day = todayKey();
+  return cards.map(e => [dailyRank(e.id, day), e]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
+}
+
 // Daily cap: once you've reviewed dailyLimit items today, queue is empty.
 // Reviews go first (most overdue), new cards fill remaining slots up to the new-card budget.
 export function buildDueQueue(entries, dailyLimit) {
@@ -104,7 +119,7 @@ export function buildDueQueue(entries, dailyLimit) {
   const slotsLeft = dailyLimit - reviewedToday;
   const introduced = entries.filter(e => e.first_reviewed === today).length;
   const reviews = eligible.filter(e => isDue(e) && e.status !== 'new');
-  const newCards = eligible.filter(e => isDue(e) && e.status === 'new');
+  const newCards = dailyMix(eligible.filter(e => isDue(e) && e.status === 'new'));
 
   const reviewsToShow = reviews.slice(0, slotsLeft);
   const newSlots = Math.min(
@@ -115,11 +130,9 @@ export function buildDueQueue(entries, dailyLimit) {
 }
 
 // Extra study after the daily goal is done ("study more").
-// New words that have never been studied, oldest first, so they come in the order they were added.
+// New words that have never been studied, in the same daily mix as the queue (old and recent words together).
 export function extraNewWords(entries, count) {
-  return entries
-    .filter(e => e.type === 'word' && e.status === 'new' && !e.first_reviewed)
-    .sort((a, b) => new Date(a.date_added) - new Date(b.date_added))
+  return dailyMix(entries.filter(e => e.type === 'word' && e.status === 'new' && !e.first_reviewed))
     .slice(0, count);
 }
 
