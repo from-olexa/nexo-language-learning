@@ -29,12 +29,18 @@ export function parseJSON(raw) {
   throw new Error('The AI answer was cut off. Try again.');
 }
 
-function fetchWithTimeout(url, opts, ms = 45000) {
+// The browser says only "Failed to fetch" when a request never got an answer (connection dropped,
+// no internet, a VPN or blocker in the way). That is often brief, so it is tried once more.
+function fetchWithTimeout(url, opts, ms = 45000, retried = false) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
   return fetch(url, { ...opts, signal: controller.signal })
-    .catch(err => { throw err.name === 'AbortError' ? new Error('AI request timed out') : err; })
-    .finally(() => clearTimeout(timer));
+    .finally(() => clearTimeout(timer))
+    .catch(async err => {
+      if (err.name === 'AbortError') throw new Error('AI request timed out');
+      if (!retried) { await new Promise(r => setTimeout(r, 1500)); return fetchWithTimeout(url, opts, ms, true); }
+      throw new Error(`Could not reach ${new URL(url).hostname}: no answer came back. Check the internet connection, or turn off a VPN or ad blocker for this site, and try again.`);
+    });
 }
 
 // Reads a provider's JSON reply. An empty or broken body (a dropped connection) becomes a clear error
