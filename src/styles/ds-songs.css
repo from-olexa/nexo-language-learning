@@ -270,7 +270,13 @@
 .ks-sg-ex-grh span { font-size: 14px; color: var(--t-ink2); }
 .ks-sg-ex-in { font-size: 13px; color: var(--t-muted); }
 .ks-sg-ex-in .ks-kr { color: var(--t-ink); font-weight: 600; }
+.ks-sg-ex-frag { padding: 1px 2px; border-radius: 4px; background: var(--t-tint1); color: var(--t-tint1-ink); }
+.ks-sg-ex-mark { background: none; color: inherit; font-weight: 800; text-decoration: underline 2px; text-underline-offset: 3px; }
+.ks-sg-ex-eg .ks-sg-ex-mark { padding: 0 2px; border-radius: 3px; background: var(--t-tint1); color: var(--t-tint1-ink); text-decoration: none; }
 .ks-sg-ex-gr p { font-size: 14px; color: var(--t-ink); }
+.ks-sg-ex-steps { margin: 2px 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 14px; line-height: 1.45; }
+.ks-sg-ex-steps dt { padding-top: 2px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--t-muted); }
+.ks-sg-ex-steps dd { margin: 0; min-width: 0; color: var(--t-ink); }
 .ks-sg-ex-eg { display: flex; flex-direction: column; gap: 2px; padding-left: 10px; border-left: 2px solid var(--t-line); font-size: 14px; }
 .ks-sg-ex-eg span:last-child { color: var(--t-ink2); }
 .ks-sg-ex-spoken { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }

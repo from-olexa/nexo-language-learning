@@ -1,6 +1,27 @@
 import React, { useEffect } from 'react';
 import SpeakButton from '../../components/SpeakButton';
 
+// The part of `text` that carries a grammar pattern. AI names it (`mark`); a breakdown written before it did,
+// or a mark that is not really in the text, falls back to the pattern's own letters ("또 (부사)" → "또",
+// "N에서" → "에서"). A pattern hidden inside a syllable (-ㄴ in 속아버린) then gets no mark.
+function findMark(text, mark, pattern) {
+  if (!text) return '';
+  if (mark && text.includes(mark)) return mark;
+  const bare = String(pattern || '').replace(/\([^)]*\)/g, '').replace(/[-~NVA]/g, '').trim();
+  return [bare, ...bare.split(/[/,\s]+/)].find(c => /[가-힣]/.test(c) && text.includes(c)) || '';
+}
+
+// `text` with `frag` (where the pattern sits) shaded and `mark` (the pattern itself) picked out inside it.
+function Marked({ text, frag, mark }) {
+  const at = frag ? text.indexOf(frag) : -1;
+  const inner = (s) => {
+    const m = mark ? s.indexOf(mark) : -1;
+    return m < 0 ? s : <>{s.slice(0, m)}<mark className="ks-sg-ex-mark">{mark}</mark>{s.slice(m + mark.length)}</>;
+  };
+  if (at < 0) return <>{inner(text)}</>;
+  return <>{text.slice(0, at)}<span className="ks-sg-ex-frag">{inner(frag)}</span>{text.slice(at + frag.length)}</>;
+}
+
 // "Explain this line": AI's breakdown of one lyric line — translation, every word, the grammar,
 // how it sounds, and what is special about it. state: { loading } | { error } | { data }.
 // The breakdown is kept on the line, so opening it again is instant; "Ask again" writes a new one.
@@ -59,14 +80,33 @@ export default function LineExplainModal({ line, state, onRetry, onAddWord, onCl
             {d.grammar.length > 0 && (
               <section>
                 <h3>Grammar</h3>
-                {d.grammar.map((g, i) => (
-                  <div key={i} className="ks-sg-ex-gr">
-                    <div className="ks-sg-ex-grh"><b className="ks-kr">{g.pattern}</b>{g.meaning && <span>{g.meaning}</span>}</div>
-                    {g.inLine && <div className="ks-sg-ex-in">In the line: <span className="ks-kr">{g.inLine}</span></div>}
-                    {g.explanation && <p>{g.explanation}</p>}
-                    {g.example?.ko && <div className="ks-sg-ex-eg"><span className="ks-kr">{g.example.ko}</span><span>{g.example.en}</span></div>}
-                  </div>
-                ))}
+                {d.grammar.map((g, i) => {
+                  const inLine = line.includes(g.inLine || '\u0000');
+                  const lineMark = findMark(g.inLine, g.mark, g.pattern);
+                  return (
+                    <div key={i} className="ks-sg-ex-gr">
+                      <div className="ks-sg-ex-grh"><b className="ks-kr">{g.pattern}</b>{g.meaning && <span>{g.meaning}</span>}</div>
+                      {g.inLine && (
+                        <div className="ks-sg-ex-in">In the line: <span className="ks-kr">
+                          <Marked text={inLine ? line : g.inLine} frag={inLine ? g.inLine : ''} mark={lineMark} />
+                        </span></div>
+                      )}
+                      {g.what || g.how || g.why ? (
+                        <dl className="ks-sg-ex-steps">
+                          {g.what && <><dt>Means</dt><dd>{g.what}</dd></>}
+                          {g.how && <><dt>Built</dt><dd className="ks-kr">{g.how}</dd></>}
+                          {g.why && <><dt>Here</dt><dd>{g.why}</dd></>}
+                        </dl>
+                      ) : g.explanation && <p>{g.explanation}</p>}
+                      {g.example?.ko && (
+                        <div className="ks-sg-ex-eg">
+                          <span className="ks-kr"><Marked text={g.example.ko} mark={findMark(g.example.ko, g.example.mark, g.pattern)} /></span>
+                          <span>{g.example.en}</span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </section>
             )}
 

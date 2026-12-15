@@ -315,7 +315,14 @@ Return: [{"hangul":"...","meaning":"...","part_of_speech":"...","formality":"...
 export async function explainLyricLine(provider, apiKey, language, line, { title = '', artist = '', before = [], after = [], english = '' } = {}) {
   const raw = await callAI(
     provider, apiKey,
-    `You are an experienced ${language} teacher explaining song lyrics to an adult learner at a beginner to lower-intermediate level (about the second half of a first-year university course). You are precise: you never invent grammar, you name patterns the way textbooks do, and you explain what is special about song language (dropped particles, casual or poetic endings, contractions, slang). Write all explanations in clear, simple English. Return JSON only, no markdown fences.`,
+    `You are a friendly ${language} tutor explaining song lyrics to an adult beginner (about the second half of a first-year course). You are precise: you never invent grammar, and you point out what is special about song language (dropped particles, casual or poetic endings, contractions, slang).
+HOW YOU WRITE — this matters most:
+- Explain like you are talking to a friend who is not a linguist. Plain everyday English.
+- Short sentences, about 15 words at most. One idea per sentence.
+- No linguistics terms: never write words like attributive, adnominal, conjugated, modifier, nominalization, connective, declarative, honorific suffix, morpheme. Say what the thing DOES instead ("turns the verb into a describing word: 'the pain that …'").
+- No Korean grammar terms in brackets (no "(관형사형)", "(부사)", "(연결어미)").
+- Show, don't lecture: a tiny before → after chain teaches more than a paragraph.
+Return JSON only, no markdown fences.`,
     `Song: ${title || 'unknown'}${artist ? ` by ${artist}` : ''}.
 Lines before: ${JSON.stringify(before)}
 THE LINE TO EXPLAIN: ${JSON.stringify(line)}
@@ -324,12 +331,20 @@ Lines after: ${JSON.stringify(after)}${english ? `\nThe learner's translation of
 Break the line down completely:
 1. translation: natural English for this line, read in the context of the song.
 2. literal: a word-by-word literal gloss that shows the ${language} word order.
-3. words: EVERY word of the line, in order, none skipped (particles attached to a word stay with it). For each: text (exactly as written in the line), base (dictionary form), meaning (English, the sense used here), pos (noun/verb/adjective/adverb/particle/pronoun/expression/other), note (one short sentence: the ending or particle on it and what it does here; empty if nothing to say).
-4. grammar: every grammar pattern and ending used in the line, in textbook notation (for example "-고 싶다", "-(으)면", "-아/어서", "N에서", "-네요"). For each: pattern, inLine (the exact fragment from the line), meaning (short English gloss), explanation (2-3 sentences: what it does, how it is formed, why it is used here), example (one new simple sentence using the pattern, with English).
-5. pronunciation: spoken (the whole line written as it actually sounds, in Hangul inside brackets, with all sound changes applied, e.g. "[가치 가요]"), romanization (Revised Romanization of the spoken form), rules (each sound change in the line: where = the written fragment, sounds = how it sounds in brackets, rule = name of the rule and one sentence of explanation, e.g. linking 연음, nasalization 비음화, tensing 경음화, aspiration 격음화, palatalization 구개음화, ㅎ dropping). Empty rules array if the line has none.
-6. notes: 1-4 short points about what makes this line special: speech level and who is speaking to whom, omitted subjects or particles, poetic or casual forms and their standard equivalents, idioms, slang, wordplay, cultural references. Do not repeat what is already said above.
+3. words: EVERY word of the line, in order, none skipped (particles attached to a word stay with it). For each: text (exactly as written in the line), base (dictionary form), meaning (English, the sense used here), pos (noun/verb/adjective/adverb/particle/pronoun/expression/other), note (a few plain words on what the ending or particle on it adds, e.g. "-를: marks what she misses"; empty if nothing to say).
+4. grammar: every grammar pattern and ending used in the line, in textbook notation only (for example "-고 싶다", "-(으)면", "-아/어 버리다", "N에서", "-네요"; plain words like 또 are words, not grammar — leave them out). For each:
+   - pattern;
+   - inLine: the exact fragment from the line, copied character for character;
+   - mark: the part of inLine that carries the pattern, copied exactly from inLine, whole syllables (e.g. "린" in "속아버린" for -ㄴ, "고 싶어" in "가고 싶어" for -고 싶다, "에서" in "학교에서" for N에서);
+   - meaning: 2-6 plain English words, the feel of it (e.g. "the … that happened", "end up …, sadly");
+   - what: ONE short sentence, what it adds to the meaning, in plain words;
+   - how: the build-up as a chain with arrows, each step with a short English gloss, e.g. "속다 (be fooled) → 속아 버리다 (end up fooled) → 속아버린 (that ended up fooled)";
+   - why: ONE short sentence, why the singer uses it here (feeling, rhythm, who is talking);
+   - example: one new very simple sentence using the pattern, with English, and mark = the part of the example that carries the pattern, copied exactly from it.
+5. pronunciation: spoken (the whole line written as it actually sounds, in Hangul inside brackets, with all sound changes applied, e.g. "[가치 가요]"), romanization (Revised Romanization of the spoken form), rules (each sound change in the line: where = the written fragment, sounds = how it sounds in brackets, rule = a plain name and what happens in one short sentence, e.g. "Linking: the final ㄱ moves to the next syllable", "Nasal sound: ㄱ before ㄴ sounds like ㅇ"). Empty rules array if the line has none.
+6. notes: 1-4 short plain points about what makes this line special: who is talking to whom and how casual it is, dropped words, song-only or casual forms and their normal form, idioms, slang, wordplay, culture. One sentence each. Do not repeat what is already said above.
 
-Return: {"translation":"...","literal":"...","words":[{"text":"...","base":"...","meaning":"...","pos":"...","note":"..."}],"grammar":[{"pattern":"...","inLine":"...","meaning":"...","explanation":"...","example":{"ko":"...","en":"..."}}],"pronunciation":{"spoken":"...","romanization":"...","rules":[{"where":"...","sounds":"...","rule":"..."}]},"notes":["..."]}`,
+Return: {"translation":"...","literal":"...","words":[{"text":"...","base":"...","meaning":"...","pos":"...","note":"..."}],"grammar":[{"pattern":"...","inLine":"...","mark":"...","meaning":"...","what":"...","how":"...","why":"...","example":{"ko":"...","en":"...","mark":"..."}}],"pronunciation":{"spoken":"...","romanization":"...","rules":[{"where":"...","sounds":"...","rule":"..."}]},"notes":["..."]}`,
     4096
   );
   const r = parseJSON(raw);
