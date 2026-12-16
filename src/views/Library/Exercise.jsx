@@ -61,6 +61,11 @@ function Pick({ part, value, onChange, onCheck, status }) {
   );
 }
 
+// An answer shown with "show answer". Clicking it hides it again.
+const ShownAnswer = ({ children, onHide }) => (
+  <button type="button" className="ks-lib-answer ks-kr" onClick={onHide} title="Hide the answer" aria-label={`Answer: ${children}. Hide`}>{children}</button>
+);
+
 function Blank({ part, value, status, onChange, onCheck, onFocus, reveal }) {
   const feedback = (status === 'wrong' || status === 'spacing') && (
     <span className="ks-lib-hint">{HINT[status]} · <button type="button" onClick={reveal}>show answer</button></span>
@@ -94,7 +99,8 @@ function Blank({ part, value, status, onChange, onCheck, onFocus, reveal }) {
 export default function Exercise({ ex, book, saved, onSave, onReset, lead }) {
   const { apiKey, provider } = useAISettings();
   const { language } = useLanguage();
-  const [shown, setShown] = useState({}); // revealed answers
+  const [shown, setShown] = useState({}); // revealed answers; one goes away once the blank is answered right, or on click
+  const hide = (key) => setShown(s => ({ ...s, [key]: false }));
   const [scriptOpen, setScriptOpen] = useState({});
   const [keyboard, setKeyboard] = useState(false);
   const [focusKey, setFocusKey] = useState(null); // the typed blank the on-screen keyboard writes into
@@ -207,7 +213,7 @@ export default function Exercise({ ex, book, saved, onSave, onReset, lead }) {
           onChange={v => apply({ [key]: [v, undefined] })} onCheck={v => check(key, v)}
           onFocus={() => setFocusKey(key)}
           reveal={() => setShown(s => ({ ...s, [key]: true }))} />
-        {shown[key] && <span className="ks-lib-answer ks-kr">{p.kind === 'pick' ? p.answer : p.answers[0]}</span>}
+        {shown[key] && results[key] !== 'right' && <ShownAnswer onHide={() => hide(key)}>{p.kind === 'pick' ? p.answer : p.answers[0]}</ShownAnswer>}
       </React.Fragment>
     );
   });
@@ -323,7 +329,7 @@ export default function Exercise({ ex, book, saved, onSave, onReset, lead }) {
                 </button>
               ))}
               {results[key] && <span className="ks-lib-mark">{MARK[results[key]]} {results[key] === 'wrong' && <button type="button" className="ks-lib-linkbtn" onClick={() => setShown(s => ({ ...s, [key]: true }))}>show answer</button>}</span>}
-              {shown[key] && <span className="ks-lib-answer">{c.answer.map(a => '①②③④⑤'[a]).join(', ')}</span>}
+              {shown[key] && results[key] !== 'right' && <ShownAnswer onHide={() => hide(key)}>{c.answer.map(a => '①②③④⑤'[a]).join(', ')}</ShownAnswer>}
             </div>
           </div>
         );
