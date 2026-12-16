@@ -1,11 +1,14 @@
-import { useCallback } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/database';
 import { uuid, nowISO } from '../lib/utils';
+import { getBooksDownloading, onBooksDownloading } from '../lib/cloudSync';
 
-// Books live only in this browser (see database.js v7); answers are saved per exercise.
+// Books are the user's private copy, synced with their account (cloudSync); answers are saved per exercise.
+// `rev` changes on every write, so other devices know to download the book again.
 export function useBooks() {
   const books = useLiveQuery(() => db.books.toArray(), []);
+  const downloading = useSyncExternalStore(onBooksDownloading, getBooksDownloading);
 
   // Reads a .nexobook.json file chosen by the user. Throws with a readable message when it is not one.
   const importBook = useCallback(async (file) => {
@@ -14,7 +17,7 @@ export function useBooks() {
     if (book?.format !== 'nexo-book' || !book.id || !Array.isArray(book.units)) throw new Error('This file is not a Nexo book.');
     // A new copy of the same book keeps the AI book test made for the old one.
     const prev = await db.books.get(book.id);
-    await db.books.put({ ...book, ...(prev?.aiTest && !book.aiTest ? { aiTest: prev.aiTest } : {}), imported_at: new Date().toISOString() });
+    await db.books.put({ ...book, ...(prev?.aiTest && !book.aiTest ? { aiTest: prev.aiTest } : {}), imported_at: new Date().toISOString(), rev: uuid() });
     return book;
   }, []);
 
@@ -24,7 +27,7 @@ export function useBooks() {
       const prev = await db.books.get(bookId);
       const oldIds = new Set((prev?.aiTest?.exercises || []).map(e => e.id));
       if (oldIds.size) await db.bookProgress.where('bookId').equals(bookId).filter(r => oldIds.has(r.exerciseId)).delete();
-      await db.books.update(bookId, { aiTest: test });
+      await db.books.update(bookId, { aiTest: test, rev: uuid() });
     });
   }, []);
 
@@ -42,7 +45,7 @@ export function useBooks() {
     return out;
   }, []) || {};
 
-  return { books, importBook, deleteBook, doneByBook, saveAiTest };
+  return { books, importBook, deleteBook, doneByBook, saveAiTest, downloading };
 }
 
 export function useBookProgress(bookId) {

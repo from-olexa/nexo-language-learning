@@ -154,7 +154,7 @@ function BookPage({ book, done, onOpenUnit, onOpenTest, onOpenAiTest, onMakeAiTe
 }
 
 export default function Library({ entries, onAddMany, flash }) {
-  const { books, importBook, deleteBook, doneByBook, saveAiTest } = useBooks();
+  const { books, importBook, deleteBook, doneByBook, saveAiTest, downloading } = useBooks();
   const { apiKey, provider } = useAISettings();
   const { language } = useLanguage();
   const [aiRun, setAiRun] = useState(null); // { bookId, done, total } while AI writes a book test
@@ -244,11 +244,15 @@ export default function Library({ entries, onAddMany, flash }) {
         </div>
       )}
 
-      {!loading && all.length === 0 && (
+      {downloading > 0 && (
+        <div className="ks-lib-muted" role="status">Downloading your {downloading === 1 ? 'textbook' : `${downloading} textbooks`} from your account…</div>
+      )}
+
+      {!loading && !downloading && all.length === 0 && (
         <div className="ks-card ks-lib-empty">
           <Illustration name="reading" size={170} />
           <h3>Your library is empty</h3>
-          <p>Add the websites, YouTube channels and PDFs you learn from, or import a textbook file (<code>.nexobook.json</code>). Textbooks stay in this browser only; links are saved to your account.</p>
+          <p>Add the websites, YouTube channels and PDFs you learn from, or import a textbook file (<code>.nexobook.json</code>). Everything is saved to your account, so it is on all your devices. Textbooks are private: only you see them.</p>
           <div className="ks-lib-row">
             <button className="ks-btn" onClick={() => setDialog('new')}>Add a link</button>
             <button className="ks-btn-ghost" onClick={() => fileRef.current?.click()}>Import a book file</button>

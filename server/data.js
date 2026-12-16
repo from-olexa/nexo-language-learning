@@ -2,7 +2,10 @@ import { Router } from 'express';
 import { pool } from './db.js';
 
 // Dexie tables that are synced. Anything else is rejected.
-export const STORES = ['entries', 'grammarPatterns', 'songs', 'writingLog', 'trackerItems', 'libraryItems', 'meta'];
+export const STORES = ['entries', 'grammarPatterns', 'songs', 'writingLog', 'trackerItems', 'libraryItems', 'meta', 'bookProgress', 'books'];
+// Textbooks are several MB each, so the snapshot lists them ({ id, rev }) and each is fetched on its own.
+// They are the user's private copy: only that user's session can read them.
+const HEAVY = 'books';
 const MAX_OPS = 500;
 const MAX_ID_LENGTH = 200;
 
@@ -15,16 +18,36 @@ function requireUser(req, res, next) {
 
 dataRouter.use(requireUser);
 
-// Full snapshot of the user's data, grouped by store.
+// Full snapshot of the user's data, grouped by store. Books come as a list of { id, rev } only.
 dataRouter.get('/', async (req, res, next) => {
   try {
     const { rows } = await pool.query(
-      'select store, data from records where user_id = $1',
-      [req.session.user.id]
+      `select store, id, case when store = $2 then null else data end as data,
+              case when store = $2 then data->>'rev' end as rev
+       from records where user_id = $1`,
+      [req.session.user.id, HEAVY]
     );
-    const stores = Object.fromEntries(STORES.map(s => [s, []]));
-    for (const row of rows) stores[row.store]?.push(row.data);
-    res.json({ stores });
+    const stores = Object.fromEntries(STORES.filter(s => s !== HEAVY).map(s => [s, []]));
+    const books = [];
+    for (const row of rows) {
+      if (row.store === HEAVY) books.push({ id: row.id, rev: row.rev });
+      else stores[row.store]?.push(row.data);
+    }
+    res.json({ stores, books });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// One textbook, in full.
+dataRouter.get('/books/:id', async (req, res, next) => {
+  try {
+    const { rows } = await pool.query(
+      'select data from records where user_id = $1 and store = $2 and id = $3',
+      [req.session.user.id, HEAVY, req.params.id]
+    );
+    if (!rows.length) return res.status(404).json({ error: 'not_found' });
+    res.json({ book: rows[0].data });
   } catch (err) {
     next(err);
   }

@@ -2,10 +2,12 @@ import { db } from '../db/database';
 import { apiFetch } from './api';
 
 // Local Dexie tables that are mirrored to the account.
-export const SYNC_STORES = ['entries', 'grammarPatterns', 'songs', 'writingLog', 'trackerItems', 'libraryItems', 'meta'];
+// Textbooks (`books`) are the user's private copy, kept in their account so every device has them.
+export const SYNC_STORES = ['entries', 'grammarPatterns', 'songs', 'writingLog', 'trackerItems', 'libraryItems', 'meta', 'bookProgress', 'books'];
 
 // Meta keys that stay on this device only (API keys, bookkeeping). Never sent to the server.
-const LOCAL_ONLY_META = new Set(['ai_api_key', 'ai_provider', '_synced_user']);
+// _books_uploaded: books and answers that lived only in this browser before they synced have been sent.
+const LOCAL_ONLY_META = new Set(['ai_api_key', 'ai_provider', '_synced_user', '_books_uploaded']);
 const BATCH_SIZE = 200;
 const RETRY_MS = 15000;
 
@@ -16,9 +18,17 @@ let persistScheduled = false;
 let flushTimer = null;
 let flushChain = Promise.resolve();
 let onlineBound = false;
+const incoming = new Set(); // `${store}:${id}` rows being written from the server right now (not sent back)
+
+// Books downloading in the background after sync starts, for "Downloading your textbooks…".
+let booksDownloading = 0;
+const downloadListeners = new Set();
+export const getBooksDownloading = () => booksDownloading;
+export function onBooksDownloading(fn) { downloadListeners.add(fn); return () => downloadListeners.delete(fn); }
+function setBooksDownloading(n) { booksDownloading = n; downloadListeners.forEach(fn => fn()); }
 
 function enqueue(store, id, op) {
-  if (!enabled || suppressed) return;
+  if (!enabled || suppressed || incoming.has(`${store}:${id}`)) return;
   if (store === 'meta' && LOCAL_ONLY_META.has(id)) return;
   pending.push({ store, id, op });
   schedulePersist();
@@ -77,37 +87,72 @@ async function doFlush() {
     if (!rows.length) return;
 
     const ops = [];
+    const sent = [];
     for (const row of rows) {
       if (row.op === 'upsert') {
         const data = await db[row.store].get(row.id);
+        // A book is several MB: it goes in a request of its own.
+        if (row.store === 'books' && data !== undefined) {
+          if (ops.length) break;
+          sent.push(row);
+          ops.push({ store: row.store, op: 'upsert', id: row.id, data });
+          break;
+        }
+        sent.push(row);
         if (data === undefined) continue; // deleted locally; its delete op comes later in the outbox
         ops.push({ store: row.store, op: 'upsert', id: row.id, data });
       } else if (row.op === 'delete') {
+        sent.push(row);
         ops.push({ store: row.store, op: 'delete', id: row.id });
       } else if (row.op === 'clear') {
+        sent.push(row);
         ops.push({ store: row.store, op: 'clear' });
-      }
+      } else sent.push(row);
     }
 
     if (ops.length) await apiFetch('/data/batch', { method: 'POST', body: { ops } });
-    await db.outbox.bulkDelete(rows.map(r => r.seq));
+    await db.outbox.bulkDelete(sent.map(r => r.seq));
   }
 }
 
 // Replaces local synced data with the account's data. Local-only meta keys are kept.
+// Books come as a list ({ id, rev }): books gone from the account are removed here, and new or
+// changed ones are downloaded afterwards, in the background, so the app opens without waiting for them.
 export async function pullFromServer() {
-  const { stores } = await apiFetch('/data');
+  const { stores, books } = await apiFetch('/data');
+  const plain = SYNC_STORES.filter(s => s !== 'books');
   suppressed = true;
   try {
     await db.transaction('rw', SYNC_STORES.map(s => db[s]), async () => {
       const keep = await db.meta.bulkGet([...LOCAL_ONLY_META]);
-      for (const store of SYNC_STORES) await db[store].clear();
+      for (const store of plain) await db[store].clear();
       // A server from before a store existed sends no list for it.
-      for (const store of SYNC_STORES) await db[store].bulkPut(stores[store] || []);
+      for (const store of plain) await db[store].bulkPut(stores[store] || []);
       await db.meta.bulkPut(keep.filter(Boolean));
+      if (books) {
+        const ids = new Set(books.map(b => b.id));
+        await db.books.filter(b => !ids.has(b.id)).delete();
+      }
     });
   } finally {
     suppressed = false;
+  }
+  if (books) downloadBooks(books).catch(err => console.warn('[sync] downloading books failed:', err.message));
+}
+
+async function downloadBooks(list) {
+  const local = new Map((await db.books.toArray()).map(b => [b.id, b.rev ?? null]));
+  const todo = list.filter(b => !local.has(b.id) || local.get(b.id) !== (b.rev ?? null));
+  setBooksDownloading(todo.length);
+  try {
+    for (const { id } of todo) {
+      const { book } = await apiFetch(`/data/books/${encodeURIComponent(id)}`);
+      incoming.add(`books:${id}`);
+      try { await db.books.put(book); } finally { incoming.delete(`books:${id}`); }
+      setBooksDownloading(booksDownloading - 1);
+    }
+  } finally {
+    setBooksDownloading(0);
   }
 }
 
@@ -135,14 +180,20 @@ export async function startSync(userId) {
   enabled = true;
   const prev = (await db.meta.get('_synced_user'))?.value;
 
+  const booksUploaded = (await db.meta.get('_books_uploaded'))?.value;
   if (!prev) {
     await enqueueAllLocal();
   } else if (prev !== userId) {
     await clearLocalSynced();
+  } else if (!booksUploaded) {
+    // Books and answers saved before they synced are only in this browser: send them once,
+    // so the pull below does not drop them.
+    await enqueueAllLocal(['books', 'bookProgress']);
   }
 
   try {
     await flushOutbox();
+    await db.meta.put({ key: '_books_uploaded', value: true });
     await pullFromServer();
     await db.meta.put({ key: '_synced_user', value: userId });
   } catch (err) {
@@ -157,9 +208,9 @@ export async function startSync(userId) {
 }
 
 // First login in this browser: every local row is queued for upload (merged with the account).
-async function enqueueAllLocal() {
+async function enqueueAllLocal(stores = SYNC_STORES) {
   const ops = [];
-  for (const store of SYNC_STORES) {
+  for (const store of stores) {
     const key = store === 'meta' ? 'key' : 'id';
     const rows = await db[store].toArray();
     for (const row of rows) {

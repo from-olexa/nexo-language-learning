@@ -48,8 +48,8 @@ db.version(6).stores({
   outbox: '++seq, store',
 });
 
-// Imported textbooks and the answers typed into their exercises. Local only: book content is
-// copyrighted, so it is never sent to the server (cloudSync only watches the stores it lists).
+// Imported textbooks and the answers typed into their exercises. Since Dec 2026 both sync with the
+// account (the user's private copy, never public); see cloudSync SYNC_STORES.
 db.version(7).stores({
   entries: 'id, type, subtype, parent_id, status, srs_next_due, date_added',
   grammarPatterns: 'id, level, type, status, srs_next_due, date_added',
