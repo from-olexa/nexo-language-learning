@@ -34,7 +34,7 @@ No `window.storage` API — that was the old single-file prototype. Use Dexie ho
 - `server/data.js` — `GET /api/data` (full snapshot per store) and `POST /api/data/batch` (ordered upsert/delete/clear ops, one transaction).
 - `server/db.js` — pool and schema: `users`, `records (user_id, store, id, data jsonb)`.
 - Synced stores: `entries, grammarPatterns, songs, writingLog, trackerItems, libraryItems, meta, bookProgress, books` (`SYNC_STORES` in cloudSync.js and `STORES` in server/data.js must match). Everything else is local.
-- Local-only meta keys (never sent): `ai_api_key`, `ai_provider`, `_synced_user`.
+- Local-only meta keys (never sent): `_synced_user`, `_books_uploaded`, `_ai_uploaded`. The AI key and provider (`ai_api_key`, `ai_provider`) sync with the account since Dec 2026 (the user's choice).
 - Writes are captured by Dexie hooks registered in `cloudSync.js` (creating/updating/deleting). Dexie also fires `deleting` for each row on `table.clear()`; the explicit `cloudClear(store)` calls next to `clear()` additionally wipe the store on the server, so keep them when clearing a whole store.
 - Outbox table `outbox` (`++seq, store`): hooks queue ops, `flushOutbox()` sends them. Upserts send the current local row.
 - `startSync(userId)` runs after login: first login uploads local data and merges; same account pulls and replaces local; a different account clears local data first. `stopSync()` runs on logout and refuses to log out while changes are unsent.
@@ -119,7 +119,7 @@ Korean (and other CJK/target script) text: `.ks-kr` → `Noto Sans KR`. Body: `P
 
 ## AI layer (`src/lib/ai.js`)
 
-Pluggable: Gemini / Groq / Anthropic. API key stored in Dexie `meta` (local only, never synced). UI for AI features is hidden when no key is set.
+Pluggable: Gemini / Groq / Anthropic. API key stored in Dexie `meta` and synced to the user's account (`ai_api_key`, `ai_provider`). UI for AI features is hidden when no key is set.
 
 ## Textbooks
 

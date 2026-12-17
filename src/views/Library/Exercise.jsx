@@ -118,7 +118,15 @@ export default function Exercise({ ex, book, saved, onSave, onReset, lead }) {
   const [hintOpen, setHintOpen] = useState({});
   const toggleHint = (i) => setHintOpen(h => ({ ...h, [i]: !h[i] }));
   // Translations of the items, once the exercise is checked: from the book file, else from AI (saved with the answers).
-  const [translations, setTranslations] = useState(() => saved?.translations || null);
+  // A listening item is translated by its script (the item text is only "Dialogue → picture 5").
+  // trFor keeps the texts a saved translation was made from; an older save of a listening exercise was made
+  // from the item texts, so it is dropped and translated again.
+  const trSources = useMemo(() => items.map((it, i) => it.script || sentences[i]), [items, sentences]);
+  const [translations, setTranslations] = useState(() => {
+    if (!saved?.translations) return null;
+    const fresh = saved.trFor ? saved.trFor.join('\n') === trSources.join('\n') : !items.some(it => it.script);
+    return fresh ? saved.translations : null;
+  });
   const [trShown, setTrShown] = useState(false);
   const [tr, setTr] = useState({ busy: false, error: '' });
   const fromBook = (ex.items || []).map(it => it.en || '');
@@ -194,9 +202,9 @@ export default function Exercise({ ex, book, saved, onSave, onReset, lead }) {
     if (!apiKey) { setTr({ busy: false, error: 'Translations of exercises come from AI: add a key in Settings.' }); return; }
     setTr({ busy: true, error: '' });
     try {
-      const en = await translateSentences(provider, apiKey, language, sentences);
+      const en = await translateSentences(provider, apiKey, language, trSources);
       setTranslations(en); setTrShown(true); setTr({ busy: false, error: '' });
-      onSave({ translations: en });
+      onSave({ translations: en, trFor: trSources });
     } catch (e) {
       setTr({ busy: false, error: e.message || 'Translation failed. Try again.' });
     }

@@ -5,9 +5,12 @@ import { apiFetch } from './api';
 // Textbooks (`books`) are the user's private copy, kept in their account so every device has them.
 export const SYNC_STORES = ['entries', 'grammarPatterns', 'songs', 'writingLog', 'trackerItems', 'libraryItems', 'meta', 'bookProgress', 'books'];
 
-// Meta keys that stay on this device only (API keys, bookkeeping). Never sent to the server.
-// _books_uploaded: books and answers that lived only in this browser before they synced have been sent.
-const LOCAL_ONLY_META = new Set(['ai_api_key', 'ai_provider', '_synced_user', '_books_uploaded']);
+// Meta keys that stay on this device only (bookkeeping). Never sent to the server.
+// _books_uploaded / _ai_uploaded: books and answers, and the AI key and provider, that lived only in this
+// browser before they synced have been sent once. The AI key syncs since Dec 2026 (the user's choice), so a
+// browser that clears its data does not lose it.
+const LOCAL_ONLY_META = new Set(['_synced_user', '_books_uploaded', '_ai_uploaded']);
+const AI_META = ['ai_api_key', 'ai_provider'];
 const BATCH_SIZE = 200;
 const RETRY_MS = 15000;
 
@@ -181,6 +184,7 @@ export async function startSync(userId) {
   const prev = (await db.meta.get('_synced_user'))?.value;
 
   const booksUploaded = (await db.meta.get('_books_uploaded'))?.value;
+  const aiUploaded = (await db.meta.get('_ai_uploaded'))?.value;
   if (!prev) {
     await enqueueAllLocal();
   } else if (prev !== userId) {
@@ -190,10 +194,17 @@ export async function startSync(userId) {
     // so the pull below does not drop them.
     await enqueueAllLocal(['books', 'bookProgress']);
   }
+  if (prev === userId && !aiUploaded) {
+    // An AI key saved before keys synced: send it, unless the account already has one (set on another device).
+    const { stores } = await apiFetch('/data').catch(() => ({ stores: null }));
+    const inAccount = new Set((stores?.meta || []).map(m => m.key));
+    const local = stores ? (await db.meta.bulkGet(AI_META)).filter(m => m?.value && !inAccount.has(m.key)) : [];
+    if (local.length) await db.outbox.bulkAdd(local.map(m => ({ store: 'meta', id: m.key, op: 'upsert' })));
+  }
 
   try {
     await flushOutbox();
-    await db.meta.put({ key: '_books_uploaded', value: true });
+    await db.meta.bulkPut([{ key: '_books_uploaded', value: true }, { key: '_ai_uploaded', value: true }]);
     await pullFromServer();
     await db.meta.put({ key: '_synced_user', value: userId });
   } catch (err) {

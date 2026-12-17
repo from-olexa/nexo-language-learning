@@ -413,6 +413,7 @@ export async function translateSentences(provider, apiKey, language, sentences) 
     `You translate ${language} textbook sentences for a beginner. Return JSON only, no markdown fences.`,
     `Translate each item into natural English, one translation per item, same order, same count (${sentences.length}).
 An item may hold two parts separated by " · " (a table row) or "→" (a prompt and its answer): translate each part and keep the separator.
+An item may be a short dialogue with speaker labels "여:" (woman) and "남:" (man): translate every line and write the labels as "W:" and "M:".
 Items: ${JSON.stringify(sentences)}
 Return: ["...", "..."]`,
     4096

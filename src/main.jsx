@@ -5,6 +5,9 @@ import { AuthProvider } from './contexts/AuthContext';
 import ErrorBoundary from './components/ErrorBoundary';
 import App from './App';
 
+// Ask the browser to keep Nexo's data when space runs low (granted silently for sites people use often).
+navigator.storage?.persist?.().catch(() => {});
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <ErrorBoundary>
